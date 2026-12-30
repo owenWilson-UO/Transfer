@@ -13,7 +13,8 @@ using Object=UnityEngine.Object;
 public static class AscentChecks
 {
     const string Key="Transfer.checkJourney";
-    static int stage,step,frame;
+    static int stage,step,frame,shot;
+    static readonly bool record=Environment.GetCommandLineArgs().Contains("-roomPreview");
     static float wait;
     static bool failed;
     static Camera lens;
@@ -106,29 +107,86 @@ public static class AscentChecks
                         Object.FindAnyObjectByType<IgnitionAbilityPickup>().transform.position;
                     Debug.Log("Pickup "+stage+" "+station);
                     var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                    if(record)
+                    {
+                        var look=Object.FindAnyObjectByType<PlayerLook>();
+                        typeof(PlayerLook).GetField("yRotation",BindingFlags.Instance|BindingFlags.NonPublic)
+                            .SetValue(look,dock.transform.eulerAngles.y);
+                        Time.captureFramerate=30;
+                        shot=0;
+                        Place(dock.transform.position-dock.transform.forward*5.75f+Vector3.up*1.02f);
+                        wait=Time.unscaledTime+.65f;
+                        step=15;return;
+                    }
                     Place(dock.transform.position-dock.transform.forward*3.9f+Vector3.up*1.02f);
                     wait=Time.unscaledTime+.75f;
                     step=6;return;
                 }
             }
+            if(step==15)
+            {
+                // A staged approach through the active player camera. Hold
+                // short of the trigger, then move into it at the end.
+                var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                Shot($"Approach{stage}_{shot:D3}");
+                ++shot;
+                float depth=Mathf.SmoothStep(5.75f,2.91f,shot/39f);
+                if(shot>=55) depth=Mathf.SmoothStep(2.91f,1.91f,(shot-55)/15f);
+                body.position=dock.transform.position-dock.transform.forward*depth+Vector3.up*1.02f;
+                body.linearVelocity=Vector3.zero;
+                if(shot==45 && dock.indicator.text!="READY") throw new Exception("Presentation failed");
+                if(shot==92)
+                {
+                    Time.captureFramerate=0;
+                    step=7;
+                }
+                return;
+            }
             if(step==6)
             {
                 var dock=Object.FindAnyObjectByType<EquipmentDock>();
-                if(dock.indicator.text!="READY") throw new Exception("Locker not open "+stage+" "+dock.indicator.text+" "+body.position);
+                if(dock.indicator.text!="READY") throw new Exception("Room not open "+stage+" "+dock.indicator.text+" "+body.position);
+                var tool=dock.Instrument;
+                float length=tool.GetComponent<MeshFilter>().sharedMesh.bounds.size.y*tool.lossyScale.y;
+                float expected=stage==0?.365f:stage==1?.341f:.1122f;
+                if(Mathf.Abs(length-expected)>.002f || !tool.gameObject.activeInHierarchy)
+                    throw new Exception("Wrong instrument scale "+length);
+                Debug.Log($"PASS instrument {stage} size {length:F4} m");
+                // The room's collision must not seal the approach, warp lane
+                // or link wall. Probe body clearance excluding floor contact.
+                void Clear(Vector3 p)
+                {
+                    foreach(var hit in Physics.OverlapCapsule(p+Vector3.up*.54f,p+Vector3.up*1.46f,.43f,
+                        ~0,QueryTriggerInteraction.Ignore))
+                        if(hit.transform.IsChildOf(dock.transform))
+                            throw new Exception("Blocked lane at "+p+" by "+hit.name);
+                }
+                for(int i=0;i<12;i++)
+                {
+                    Clear(dock.transform.position-dock.transform.forward*(1.75f+i*.17f));
+                    if(stage==0) Clear(new(-.82f,-32.16f,84-i*.3f));
+                    if(stage==1) Clear(new(-25.4f+i*.3f,.08f,16.05f));
+                    if(stage==2) Clear(new(27,-18,104+i*.36f));
+                }
+                Debug.Log("PASS approach and exit clearance "+stage);
                 var savedPosition=lens.transform.position;
                 var savedRotation=lens.transform.rotation;
-                lens.transform.SetPositionAndRotation(dock.transform.position+Vector3.up*1.44f-dock.transform.forward*3.9f,dock.transform.rotation);
+                lens.transform.SetPositionAndRotation(dock.transform.position+Vector3.up*1.62f-dock.transform.forward*3.9f,dock.transform.rotation);
                 Shot("Pod"+stage);
-                lens.transform.position=dock.transform.position+Vector3.up*1.44f-dock.transform.forward*2.6f;
+                lens.transform.position=dock.transform.position+Vector3.up*1.62f-dock.transform.forward*2.75f;
                 Shot("Bay"+stage);
                 lens.transform.SetPositionAndRotation(savedPosition,savedRotation);
-                Place(station);step++;return;
+                Place(station-dock.transform.forward*.35f);step++;return;
             }
             if(step==7)
             {
                 if(Object.FindAnyObjectByType<EquipmentDock>().indicator.text!="ISSUED")
-                    throw new Exception("Locker did not dispense "+stage);
+                    throw new Exception("Room did not dispense "+stage);
+                var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                var rotation=lens.transform.rotation;
+                lens.transform.rotation=dock.transform.rotation;
                 Shot("Receive"+stage);
+                lens.transform.rotation=rotation;
                 step=stage==1?11:8;wait=Time.unscaledTime+1f;return;
             }
             if(step==11)
@@ -211,7 +269,7 @@ public static class AscentChecks
             if(!Physics.Raycast(new Vector3(0,-30,z),Vector3.down,out var tread,5,LayerMask.GetMask("Ground")) ||
                 Mathf.Abs(tread.point.y-expected)>.04f) throw new Exception("Broken approach at "+z);
         }
-        Debug.Log("PASS shaft ramp to locker");
+        Debug.Log("PASS shaft ramp to chamber");
         var m=body.GetComponent<PlayerMovement>();
         var wall=body.GetComponent<WallRun>();
         var sim=Physics.simulationMode;

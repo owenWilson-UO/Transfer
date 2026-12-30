@@ -40,10 +40,27 @@ public static class LabTool
         return blade && blade.bones.Length == 1 ? Mount(blade, blade.rootBone, "Transfer") : null;
     }
 
+    static GameObject Model(string tool)=>Resources.Load<GameObject>(
+        tool=="Transfer"?"ArcKnife":tool=="Ignition"?"EmberKnife":"Lab"+tool);
+
+    // Ready poses measured in the live hand rig, including the forge's
+    // framing correction. A pickup has no hand transform to supply the scale.
+    public static GameObject DisplayModel(AbilityFX.Effect kind,Transform parent)
+    {
+        var model=Object.Instantiate(Model(kind.ToString()),parent,false);
+        float scale=kind switch
+        {
+            AbilityFX.Effect.Transfer=>.961182f,
+            AbilityFX.Effect.Ignition=>.818616f,
+            _=>.55f
+        };
+        model.transform.localScale=Vector3.one*scale;
+        return model;
+    }
+
     static GameObject Mount(Renderer original, Transform parent, string tool)
     {
-        var source = Resources.Load<GameObject>(tool=="Transfer"?"ArcKnife":
-            tool=="Ignition"?"EmberKnife":"Lab"+tool);
+        var source = Model(tool);
         if (!source || !parent) return null;
         var model = Object.Instantiate(source, parent, false);
         var renderer = model.GetComponent<MeshRenderer>();

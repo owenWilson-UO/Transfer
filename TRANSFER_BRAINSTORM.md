@@ -126,13 +126,13 @@ Use this checklist when extending the current kit into the remaining connecting 
 | Signs of use | Put scuffs where the wrist meets its dock, chips along cart paths, and grease around service hinges. Leave sealed panels relatively clean. |
 | Lighting | Use broad work lights in testing rooms and smaller maintenance lights behind the walls. Keep doors, runnable surfaces, and landing points readable at full speed. |
 
-**Ability stations.** Numbered lab lockers present each tool on a retractable tray. Approach to open the shield, step into the pickup to receive the module and check the issued indicator on the empty locker. The planted floor introduces Ignition with roots breaking through a drain around the corner. EquipmentBays builds the scene geometry and EquipmentDock animates the locker. The pickup scripts own the unlock.
+**Ability rooms.** A split calibration ring presents Transfer, an induction furnace lifts Ignition out of the hot dies, and three magnetic poles suspend Psylink in a test cell. Approach to bring the tool forward. Crossing the trigger still awards it immediately. LabTool.DisplayModel shares the in-hand prefab selection and uses measured ready scales. At full extension, Transfer measures 365 mm and Ignition 341 mm from pommel to tip. Recheck these values if the hand rig or forge changes. The planted floor introduces Ignition with roots breaking through a drain around the corner. EquipmentBays builds the scene geometry and EquipmentDock animates the machinery and fields. The pickup scripts own the unlock.
 
 Give each area its own purpose. A test chamber might have measuring marks and observation windows. A service corridor could expose the pipes and cable trays that feed that chamber. A lockdown area could reuse those doors with shutters deployed and warning lights active. The changing conditions should make the escape feel like a journey through one facility.
 
 ## Environment checks from the preceding pass
 
-Run ChamberChecks for isolated scene entry and AscentChecks for continuous progression. The journey check stages the player at the three lockers, fires Ignition at the root tangle through its gameplay input handler and checks the lane clears. It also checks that reaching Level 3 preserves Ignition.
+Run ChamberChecks for isolated scene entry and AscentChecks for continuous progression. The journey check stages the player at the three instruments, fires Ignition at the root tangle through its gameplay input handler and checks the lane clears. It checks tool dimensions, approach clearance and retention of Ignition on Level 3. For a separate staged camera pass, run AscentChecks.Run in Unity batch mode with -roomPreview to write 92 frames per approach to Logs/Approach{stage}_{frame}.png at 30 fps. Omit the flag to run the size and clearance probes.
 
 | Fixed camera | Before, median ms | After, median ms | After, 90th percentile ms |
 | --- | ---: | ---: | ---: |

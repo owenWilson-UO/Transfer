@@ -99,10 +99,9 @@ public sealed class LabStation : MonoBehaviour
 
     void Build(bool compact)
     {
-        var model=Instantiate(Resources.Load<GameObject>("Lab"+Model),transform,false);
+        var model=LabTool.DisplayModel(kind,transform);
         tool=model.transform;
-        height=compact?1.32f:1.94f;
-        tool.localScale=Vector3.one*height;
+        height=tool.localScale.x;
         Attach(model,kind,false);
         glow=new GameObject("Beacon").AddComponent<Light>();
         glow.transform.SetParent(transform,false);
