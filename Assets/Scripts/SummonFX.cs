@@ -16,6 +16,7 @@ internal sealed class SummonFX
     readonly TransferAudio audio;
     readonly GameObject emitter;
     static readonly int Stage=Shader.PropertyToID("_Stage"),Erosion=Shader.PropertyToID("_Erosion");
+    internal float Discharge { get; private set; }
     float previous;
     bool active;
 
@@ -64,6 +65,7 @@ internal sealed class SummonFX
         if(lamp) lamp.enabled=false;
         if(active && view) { ribbons.Begin(view); ribbons.End(); }
         if(audio) audio.StopChannel(arc);
+        Discharge=0;
         previous=0; active=false;
     }
     public void Dispose()
@@ -132,7 +134,9 @@ internal sealed class SummonFX
         float pulse=(.9f+.1f*Sin(Time.time*37))*tune.electricalIntensity;
         var blue=new Color(.015f,.53f,1.8f,energy*pulse);
         ribbons.Glow(tip,.047f,blue);
-        // The released blade draws the live connection after its flight pose.
+        // Use the original release window and fingertip pulse. The projectile
+        // reads this after its visible mesh has been positioned for the frame.
+        Discharge=age>=.096f && age<=.208f?blue.a:0;
         if(age>=0 || t>.184f) return;
         var end=hand.Thumb;
         for(int i=0;i<3;i++)

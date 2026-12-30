@@ -186,7 +186,7 @@ public static class PrototypeBodyChecks
     static Vector3 previousAxis;
     // Check the actual ribbon in world space. Mesh and rigidbody positions
     // differ during the release, and the knife continues spinning in flight.
-    static void CheckTransferArc()
+    static void CheckTransferArc(int expected)
     {
         var knife=Projectile(true);
         var mesh=knife.Find("Light ribbons").GetComponent<MeshFilter>();
@@ -196,19 +196,25 @@ public static class PrototypeBodyChecks
             .Single(b=>b && b.name.EndsWith(":RightHandIndex3"));
         Vector3 finger=index.position+index.up*.022f;
 
+        var indices=mesh.sharedMesh.triangles;
+        int strands=0;
         Vector3 Centre(int i)=>mesh.transform.TransformPoint((vertices[i]+vertices[i+1])*.5f);
-        for(int i=0;i+1<vertices.Length;i+=2)
+        // Each quad contributes six indices. Count each continuous strip
+        // once even when its first few bends overlap the pinched fingertip.
+        for(int k=0;k<indices.Length;)
         {
-            if(Vector3.Distance(Centre(i),finger)>.001f) continue;
-            // Check the far end of this same strip, not a separate spark.
-            var indices=mesh.sharedMesh.triangles;
-            int end=i;
-            for(int k=0;k<indices.Length;k+=6)
-                if(indices[k]==end && indices[k+1]==end+2) end+=2;
+            int start=indices[k],end=indices[k+1];
+            k+=6;
+            while(k<indices.Length && indices[k]==end)
+            {
+                end=indices[k+1];
+                k+=6;
+            }
+            if(Vector3.Distance(Centre(start),finger)>.001f) continue;
             var p=knife.InverseTransformPoint(Centre(end));
-            if(end>i && Mathf.Abs(p.x)<.001f && Mathf.Abs(p.z)<.001f && p.y>=.044f && p.y<=.220f) return;
+            if(Mathf.Abs(p.x)<.001f && Mathf.Abs(p.z)<.001f && p.y>=.044f && p.y<=.220f) strands++;
         }
-        throw new Exception($"Transfer lightning missed the finger or blade at {step}");
+        if(strands!=expected) throw new Exception($"Transfer lightning at {step} has {strands} connected strands, expected {expected}");
     }
 
     static void CheckRoll(int elapsed)
@@ -302,10 +308,11 @@ public static class PrototypeBodyChecks
                     Debug.Log($"PASS Transfer follow-through, aim error {deviation:F1} degrees, thumb below tip by {clearance:P1} of view");
             }
         }
-        if(step>=arc+7 && step<=arc+23)
+        if(step>=arc+5 && step<=arc+23)
         {
-            CheckTransferArc();
-            if(step==arc+23) Debug.Log("PASS Transfer lightning joins fingertip to spinning blade");
+            // At 60 Hz the 96–208 ms release flash spans frames 6 through 12.
+            CheckTransferArc(step>=arc+6 && step<=arc+12?3:0);
+            if(step==arc+23) Debug.Log("PASS three Transfer arcs during release, clear from frame 13");
         }
         if(step==ember+13)
         {

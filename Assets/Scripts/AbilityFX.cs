@@ -152,7 +152,7 @@ public sealed class AbilityFX : MonoBehaviour
         =>point+(view.position-point).normalized*(.024f*scale);
 
     // Runs after the arm solve and ThrowableDetection's visual handoff.
-    // Both strands terminate on the visible steel, not the physics origin.
+    // All three strands terminate on the visible steel, not the physics origin.
     void TransferBolt(Vector3 from,Vector3 to,float seed,float power)
     {
         float near=Vector3.Dot(from-view.position,view.forward);
@@ -161,24 +161,27 @@ public sealed class AbilityFX : MonoBehaviour
         var sight=(to-view.position)/far-(from-view.position)/near;
         float span=sight.magnitude;
         if(span<.005f) return;
-        var sideways=Vector3.Cross(sight,view.forward).normalized;
-        float spread=Min(.026f,span*.14f);
-        draw.Glow(from,.032f*near,Fade(Ice,power));
+        // Preserve the original fan of sparks as the blade recedes. Narrow
+        // it while the tip and finger still overlap during the handoff.
+        float spread=Min(.082f,span*.55f);
         draw.Glow(to,Min(.115f,.012f*far),Fade(Ice,power));
-        for(int strand=0;strand<2;strand++)
+        var tint=new Color(.015f,.53f,1.8f,power);
+        for(int strand=0;strand<3;strand++)
         {
-            var tint=Fade(strand==0?Ice:Blue,power*(strand==0?1:.67f));
-            for(int j=0;j<=16;j++)
+            float phase=seed+17*strand;
+            for(int j=0;j<=12;j++)
             {
-                float u=j/16f;
+                float u=j/12f;
                 // Space the bends evenly in the image as the knife recedes.
                 float t=u*near/((1-u)*far+u*near);
                 float depth=Lerp(near,far,t);
-                float noise=Hash(seed+strand*43+j*2.73f)-.5f;
                 var p=Vector3.Lerp(from,to,t);
-                if(j>0 && j<16)
-                    p+=sideways*(depth*spread*noise*Sin(PI*u)*(strand==0?1:1.8f));
-                draw.Stroke(p,sight,depth*(strand==0?.0058f:.0036f),tint,j==0);
+                if(j>0 && j<12)
+                {
+                    var jitter=view.right*(Hash(phase+j)-.5f)+view.up*(Hash(phase+j+71)-.5f);
+                    p+=jitter*(depth*spread*Sin(PI*u));
+                }
+                draw.Stroke(p,sight,depth*(strand==0?.0045f:.0027f),tint,j==0);
             }
         }
     }
@@ -219,7 +222,7 @@ public sealed class AbilityFX : MonoBehaviour
             // thin tip disappears edge-on as the blade recedes.
             var contact=Vector3.Lerp(tip,emitter.TransformPoint(0,.045f,0),
                 SmoothStep(0,1,InverseLerp(.012f,.067f,elapsed)));
-            TransferBolt(finger,contact,seed,power);
+            TransferBolt(finger,contact,Floor(t*27),power);
         }
         // The Transfer blade rides the grip during the first part of the flick.
         float flight = t-born-TrailDelay;

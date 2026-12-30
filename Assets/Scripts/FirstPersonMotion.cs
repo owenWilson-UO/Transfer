@@ -200,12 +200,11 @@ public sealed class FirstPersonMotion : MonoBehaviour
         intensity=0;
         if(!isActiveAndEnabled || right.released<0 || !transfer || !transfer.HasActiveTransfer ||
             transfer.TransferLockout || !right.wrist || !right.wrist.gameObject.activeInHierarchy) return false;
+        intensity=right.fx?.Discharge??0;
+        if(intensity<=0) return false;
         flight=(Time.time-right.released)*right.releaseRate-DetachTime(true);
-        if(flight<=0) return false;
         finger=right.performance.Tip;
-        // Bright at separation, then leave a finer connection until warp.
-        intensity=settings.electricalIntensity*Lerp(1,.52f,Ease(.07f,.24f,flight));
-        return intensity>0;
+        return true;
     }
 
     public bool Regripping(bool isRight)=>(isRight?right:left).state==State.Releasing;
