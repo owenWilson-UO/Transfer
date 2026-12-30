@@ -9,7 +9,7 @@ public sealed class LabFoley : MonoBehaviour
     public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle,Takeoff }
     const int Steps=5,JumpTakes=3;
     // Leave room for weapon and traversal cues without changing player preferences.
-    const float MovementTrim=.5f;
+    const float MovementTrim=.43f;
     const int FloorTakes=3;
     const int FloorCount=(int)FootstepSurface.Kind.Rubber+1;
     readonly AudioClip[,] responses=new AudioClip[FloorCount,FloorTakes];
@@ -92,23 +92,24 @@ public sealed class LabFoley : MonoBehaviour
             foot.minDistance=1.9f;
             foot.maxDistance=16;
             foot.dopplerLevel=0;
-            foot.reverbZoneMix=.88f;
+            // Bay and hall takes already contain the first short reflections.
+            foot.reverbZoneMix=.68f;
         }
         room=gameObject.AddComponent<AudioReverbZone>();
         room.reverbPreset=AudioReverbPreset.User;
         room.minDistance=3;
         room.maxDistance=5;
-        room.roomHF=-560;
-        room.decayHFRatio=.62f;
-        room.reflections=-520;
-        room.reverb=160;
+        room.roomHF=-820;
+        room.decayHFRatio=.55f;
+        room.reflections=-720;
+        room.reverb=-390;
         room.density=95;
         room.diffusion=91;
         glide=Voice(true);
         glide.bypassReverbZones=false;
         glide.spatialBlend=.58f;
         glide.dopplerLevel=0;
-        glide.reverbZoneMix=.47f;
+        glide.reverbZoneMix=.35f;
         air=Voice(true);
         glideBay=Resources.Load<AudioClip>("ControlAudio/GlideBay");
         glideHall=Resources.Load<AudioClip>("ControlAudio/GlideHall");
@@ -254,7 +255,7 @@ public sealed class LabFoley : MonoBehaviour
         // A corridor can be open at both ends and still have strong returns.
         float escape=1-enclosure;
         room.room=Mathf.RoundToInt(-830-2370*escape*escape);
-        room.decayTime=.32f+size*1.54f*enclosure;
+        room.decayTime=.24f+size*.96f*enclosure;
         room.reflectionsDelay=Mathf.Lerp(room.reflectionsDelay,firstReturn,blend);
         room.reverbDelay=.009f+.022f*size;
     }

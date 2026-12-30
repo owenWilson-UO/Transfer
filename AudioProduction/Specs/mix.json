@@ -1046,59 +1046,59 @@
     ]
   },
   "ArmDrive0": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 0.37, 1.055, 1.07, 0, -5, "highpass=f=470,lowpass=f=3200,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3252:d=0.315:curve=hsin"],
-      ["RotorFoley", 1.32, 1.531, 0.91, 0.034, -11, "atempo=0.56,highpass=f=340,lowpass=f=1890,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1741:d=0.24:curve=hsin"]
+      ["Slipstream", 0.37, 1.055, 1.07, 0, -7, "highpass=f=310,lowpass=f=2000,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3252:d=0.315:curve=hsin"],
+      ["RotorFoley", 1.32, 1.531, 0.91, 0.034, -11, "atempo=0.56,highpass=f=270,lowpass=f=1590,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1741:d=0.24:curve=hsin"]
     ]
   },
   "LegDrive0": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 0.95, 1.653, 0.92, 0, -6, "highpass=f=165,lowpass=f=1640,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.3971:d=0.367:curve=hsin"],
-      ["KneeDrive", 0.663, 0.908, 0.79, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1260,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2387:d=0.296:curve=hsin"]
+      ["Slipstream", 0.95, 1.653, 0.92, 0, -8, "highpass=f=155,lowpass=f=1270,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.3971:d=0.367:curve=hsin"],
+      ["KneeDrive", 0.663, 0.908, 0.79, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1110,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2387:d=0.296:curve=hsin"]
     ]
   },
   "ArmDrive1": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 1.63, 2.315, 1.02, 0, -5, "highpass=f=470,lowpass=f=3200,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3566:d=0.315:curve=hsin"],
-      ["RotorFoley", 3.237, 3.448, 0.88, 0.034, -11, "atempo=0.56,highpass=f=340,lowpass=f=1890,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1882:d=0.24:curve=hsin"]
+      ["Slipstream", 1.63, 2.315, 1.02, 0, -7, "highpass=f=310,lowpass=f=2000,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3566:d=0.315:curve=hsin"],
+      ["RotorFoley", 3.237, 3.448, 0.88, 0.034, -11, "atempo=0.56,highpass=f=270,lowpass=f=1590,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1882:d=0.24:curve=hsin"]
     ]
   },
   "LegDrive1": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 2.24, 2.943, 0.89, 0, -6, "highpass=f=165,lowpass=f=1640,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.4229:d=0.367:curve=hsin"],
-      ["KneeDrive", 2.718, 2.963, 0.81, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1260,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2255:d=0.296:curve=hsin"]
+      ["Slipstream", 2.24, 2.943, 0.89, 0, -8, "highpass=f=155,lowpass=f=1270,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.4229:d=0.367:curve=hsin"],
+      ["KneeDrive", 2.718, 2.963, 0.81, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1110,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2255:d=0.296:curve=hsin"]
     ]
   },
   "ArmDrive2": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 2.71, 3.395, 1.1, 0, -5, "highpass=f=470,lowpass=f=3200,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3077:d=0.315:curve=hsin"],
-      ["RotorFoley", 5.125, 5.336, 0.95, 0.034, -11, "atempo=0.56,highpass=f=340,lowpass=f=1890,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1566:d=0.24:curve=hsin"]
+      ["Slipstream", 2.71, 3.395, 1.1, 0, -7, "highpass=f=310,lowpass=f=2000,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3077:d=0.315:curve=hsin"],
+      ["RotorFoley", 5.125, 5.336, 0.95, 0.034, -11, "atempo=0.56,highpass=f=270,lowpass=f=1590,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1566:d=0.24:curve=hsin"]
     ]
   },
   "LegDrive2": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 3.54, 4.243, 0.93, 0, -6, "highpass=f=165,lowpass=f=1640,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.3889:d=0.367:curve=hsin"],
-      ["KneeDrive", 4.902, 5.147, 0.85, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1260,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.201:d=0.296:curve=hsin"]
+      ["Slipstream", 3.54, 4.243, 0.93, 0, -8, "highpass=f=155,lowpass=f=1270,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.3889:d=0.367:curve=hsin"],
+      ["KneeDrive", 4.902, 5.147, 0.85, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1110,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.201:d=0.296:curve=hsin"]
     ]
   },
   "ArmDrive3": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 4.12, 4.805, 1.05, 0, -5, "highpass=f=470,lowpass=f=3200,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3374:d=0.315:curve=hsin"],
-      ["RotorFoley", 6.708, 6.919, 0.93, 0.034, -11, "atempo=0.56,highpass=f=340,lowpass=f=1890,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1651:d=0.24:curve=hsin"]
+      ["Slipstream", 4.12, 4.805, 1.05, 0, -7, "highpass=f=310,lowpass=f=2000,afade=t=in:d=0.162:curve=hsin,afade=t=out:st=0.3374:d=0.315:curve=hsin"],
+      ["RotorFoley", 6.708, 6.919, 0.93, 0.034, -11, "atempo=0.56,highpass=f=270,lowpass=f=1590,afade=t=in:d=0.105:curve=hsin,afade=t=out:st=0.1651:d=0.24:curve=hsin"]
     ]
   },
   "LegDrive3": {
-    "profile": "body", "peak": -23, "rms": -33, "publish": true,
+    "profile": "body", "peak": -26, "rms": -36, "publish": true,
     "layers": [
-      ["Slipstream", 4.75, 5.453, 0.91, 0, -6, "highpass=f=165,lowpass=f=1640,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.4055:d=0.367:curve=hsin"],
-      ["KneeDrive", 6.796, 7.041, 0.77, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1260,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2526:d=0.296:curve=hsin"]
+      ["Slipstream", 4.75, 5.453, 0.91, 0, -8, "highpass=f=155,lowpass=f=1270,afade=t=in:d=0.185:curve=hsin,afade=t=out:st=0.4055:d=0.367:curve=hsin"],
+      ["KneeDrive", 6.796, 7.041, 0.77, 0.03, -12, "atempo=0.58,highpass=f=146,lowpass=f=1110,afade=t=in:d=0.13:curve=hsin,afade=t=out:st=0.2526:d=0.296:curve=hsin"]
     ]
   }
 }

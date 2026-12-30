@@ -78,7 +78,8 @@ internal sealed class JointFoley
             voice.minDistance=1.95f;
             voice.maxDistance=9;
             voice.dopplerLevel=0;
-            voice.reverbZoneMix=hand?.12f:.2f;
+            // The drives sit under the suit. Let floor contact carry the room.
+            voice.reverbZoneMix=hand?.07f:.12f;
             voice.priority=170;
             voice.outputAudioMixerGroup=movement;
             drives[i]=new Drive{joint=joint,basis=hand?view:joint.parent,voice=voice};
