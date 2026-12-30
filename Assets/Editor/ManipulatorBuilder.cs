@@ -11,7 +11,8 @@ public sealed class ManipulatorBuilder
     readonly List<BoneWeight> weights = new();
     readonly List<int>[] faces = { new(), new(), new(), new(),new(),new(),new() };
     readonly List<Vector2> uv=new();
-    const int Seal=0, Shell=1, Metal=2, Signal=3;
+    const int Seal=0, Shell=1, Metal=2, Signal=3, Cloth=4, Reflector=5;
+    readonly List<(int first,int last)> seams=new();
     readonly Matrix4x4[] bind;
     readonly Transform[] bones;
     Vector3 Joint(int index) => bind[index].inverse.MultiplyPoint3x4(Vector3.zero);
@@ -59,27 +60,74 @@ public sealed class ManipulatorBuilder
         }
     }
 
-    void Sleeve(int bone,Vector3 a,Vector3 b)
+    // Two gathered cloth sections share the elbow pivot. Rounded, nested
+    // ends keep the outside of a bent elbow closed even with one-bone skinning.
+    void Sleeve(int bone,Vector3 a,Vector3 b,bool upper)
     {
         var dir=(b-a).normalized;
         var x=Vector3.Cross(dir,Vector3.up).normalized;
         var y=Vector3.Cross(dir,x);
-        const int rows=36, sides=28;
-        for(int j=0;j<=rows;j++)
-        for(int i=0;i<=sides;i++)
+        float length=Vector3.Distance(a,b);
+        float start=upper?.078f:.066f, end=upper?.064f:.051f;
+        const int rows=36, sides=28, capRows=6;
+        var weight=new BoneWeight{boneIndex0=bone,weight0=1};
+        int previous=-1;
+
+        void Ring(float distance,float radius,float gather,int material=Cloth)
         {
-            float t=(float)j/rows, u=(float)i/sides, angle=u*2*Mathf.PI;
-            float fold=Mathf.Sin(6*angle+2*t)*.002f+
-                Mathf.Sin(35*t+2*Mathf.Sin(3*angle+5*t))*.0042f+
-                Mathf.Sin(84*t+3*Mathf.Sin(2*angle))*.001f;
-            float radius=.063f-.012f*t+fold*Mathf.Sin(Mathf.PI*t);
-            int k=vertices.Count;
-            vertices.Add(Vector3.Lerp(a,b,t)+radius*(x*Mathf.Cos(angle)+y*Mathf.Sin(angle)));
-            weights.Add(new BoneWeight{boneIndex0=bone,weight0=1});
-            uv.Add(new(u*2,t));
-            if(i>0 && j>0)
-                faces[4].AddRange(new[]{k-sides-2,k-sides-1,k,k-sides-2,k,k-1});
+            int row=vertices.Count;
+            float v=distance/.21f;
+            for(int i=0;i<=sides;i++)
+            {
+                float u=(float)i/sides, angle=u*2*Mathf.PI;
+                float fold=Mathf.Sin(6*angle+2*v)*.002f+
+                    Mathf.Sin(35*v+2*Mathf.Sin(3*angle+5*v))*.0042f+
+                    Mathf.Sin(84*v+3*Mathf.Sin(2*angle))*.001f;
+                var radial=x*Mathf.Cos(angle)+y*Mathf.Sin(angle);
+                vertices.Add(a+dir*distance+radial*(radius+fold*gather));
+                weights.Add(weight);
+                uv.Add(new(u*2,v));
+                if(previous<0 || i==0) continue;
+                int p=previous+i, k=row+i;
+                faces[material].AddRange(new[]{p-1,p,k,p-1,k,k-1});
+            }
+            seams.Add((row,row+sides));
+            previous=row;
         }
+
+        void Pole(float distance,bool reverse)
+        {
+            int k=vertices.Count;
+            vertices.Add(a+dir*distance);
+            weights.Add(weight);
+            uv.Add(new(1,distance/.21f));
+            for(int i=previous;i<previous+sides;i++)
+                faces[Cloth].AddRange(reverse?new[]{k,i+1,i}:new[]{k,i,i+1});
+        }
+
+        for(int j=capRows-1;j>0;j--)
+        {
+            float angle=j*Mathf.PI/(2*capRows);
+            Ring(-start*Mathf.Sin(angle),start*Mathf.Cos(angle),0);
+            if(j==capRows-1) Pole(-start,true);
+        }
+        for(int j=0;j<=rows;j++)
+        {
+            float t=(float)j/rows;
+            float gather=Mathf.Sin(Mathf.PI*t);
+            float radius=Mathf.Lerp(start,end,t)+(upper?.006f:0)*gather;
+            // Sew the reflective band into the fabric so its corners cannot
+            // float outside the sleeve when seen along a fully extended arm.
+            bool stripe=!upper && j>=30 && j<=31;
+            Ring(t*length,radius,gather,stripe?Reflector:Cloth);
+        }
+        if(!upper) return; // The cuff ends inside the wrist receiver.
+        for(int j=1;j<capRows;j++)
+        {
+            float angle=j*Mathf.PI/(2*capRows);
+            Ring(length+end*Mathf.Sin(angle),end*Mathf.Cos(angle),0);
+        }
+        Pole(length+end,false);
     }
 
     // Turn the end of the sleeve into a continuous load-bearing collar.
@@ -123,13 +171,11 @@ public sealed class ManipulatorBuilder
         var elbow=Joint(fore);
         var wrist=Joint(hand);
         var palm=(Joint(Index("HandIndex1"))+Joint(Index("HandPinky1")))*.5f;
-        Vector3 Fore(float t) => Vector3.LerpUnclamped(elbow,wrist,t);
         Vector3 Palm(float t) => Vector3.LerpUnclamped(wrist,palm,t);
-        Plate(arm,Joint(arm),elbow,.104f,.109f,Seal,.85f);
-        Plate(fore,Fore(-.09f),Fore(1.07f),.087f,.087f,Seal,.63f);
         var axis=(wrist-elbow).normalized;
-        Sleeve(fore,Fore(.04f),wrist-axis*.051f);
-        Plate(fore,Fore(.64f),Fore(.687f),.12f,.12f,5,.98f);
+        Sleeve(arm,Joint(arm),elbow,true);
+        Sleeve(fore,elbow,wrist-axis*.051f,false);
+        Plate(fore,wrist-axis*.049f,wrist+axis*.015f,.056f,.056f,Seal,.97f);
         Receiver(fore,wrist,axis);
         Plate(hand,Palm(-.04f),Palm(1.03f),.052f,.077f,Seal,1.13f);
         Plate(hand,Palm(.09f)+Vector3.up*.012f,Palm(.83f)+Vector3.up*.012f,.041f,.078f,Shell,1.06f);
@@ -164,6 +210,10 @@ public sealed class ManipulatorBuilder
         mesh.subMeshCount=faces.Length;
         for(int i=0;i<faces.Length;i++) mesh.SetTriangles(faces[i],i);
         mesh.RecalculateNormals();
+        var normals=mesh.normals;
+        foreach(var (first,last) in seams)
+            normals[first]=normals[last]=(normals[first]+normals[last]).normalized;
+        mesh.normals=normals;
         mesh.RecalculateBounds();
         EditorUtility.SetDirty(mesh);
         var template = new GameObject("Manipulator"+side);

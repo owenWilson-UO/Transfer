@@ -44,6 +44,32 @@ public static class PrototypeBodyChecks
         EditorApplication.delayCall+=EditorApplication.EnterPlaymode;
     }
 
+    static void CheckSleeve(SkinnedMeshRenderer live,string side)
+    {
+        var mesh=live.sharedMesh;
+        int cloth=Array.FindIndex(live.sharedMaterials,m=>m && m.name=="Coverall");
+        if(cloth<0) throw new Exception("Missing coverall on "+side);
+        var bind=mesh.bindposes;
+        var points=mesh.vertices;
+        var weights=mesh.boneWeights;
+        var fabric=mesh.GetTriangles(cloth).Distinct().ToArray();
+        var bones=live.bones;
+        int Index(string part)=>Array.FindIndex(bones,b=>b && b.name.EndsWith(":"+side+part));
+        Vector3 Pivot(int bone)=>bind[bone].inverse.MultiplyPoint3x4(Vector3.zero);
+        void CheckSpan(int bone,int next,float cuff)
+        {
+            var origin=Pivot(bone);
+            var delta=Pivot(next)-origin;
+            var fabricAlongBone=fabric.Where(i=>weights[i].boneIndex0==bone)
+                .Select(i=>Vector3.Dot(points[i]-origin,delta.normalized)).ToArray();
+            if(fabricAlongBone.Length==0 || fabricAlongBone.Min()>-.01f ||
+                fabricAlongBone.Max()<delta.magnitude-cuff)
+                throw new Exception("Incomplete sleeve on "+bones[bone].name);
+        }
+        CheckSpan(Index("Arm"),Index("ForeArm"),0);
+        CheckSpan(Index("ForeArm"),Index("Hand"),.054f);
+    }
+
     static void SetUp()
     {
         player=Object.FindAnyObjectByType<PlayerMovement>();
@@ -57,14 +83,17 @@ public static class PrototypeBodyChecks
            suit.bones.Length!=8 || shadow.sharedMesh.subMeshCount!=1 ||
            player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s=>s.enabled && s.sharedMesh.name=="Ch32"))
             throw new Exception("Body or shadow duplication");
-        foreach(string part in new[]{"ForeArm","Hand","HandIndex3","HandThumb3"})
-            foreach(string arm in new[]{"Left","Right"})
+        foreach(string arm in new[]{"Left","Right"})
+        {
+            var live=player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>()
+                .Single(s=>s.sharedMesh.name=="Manipulator"+arm);
+            CheckSleeve(live,arm);
+            foreach(string part in new[]{"ForeArm","Hand","HandIndex3","HandThumb3"})
             {
-                var live=player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>()
-                    .Single(s=>s.sharedMesh.name=="Manipulator"+arm);
                 var bone=live.bones.Single(b=>b && b.name.EndsWith(":"+arm+part));
                 if(!shadow.bones.Contains(bone)) throw new Exception("Detached shadow "+bone.name);
             }
+        }
         body.position=new(0,1.02f,9);
         pad=InputSystem.AddDevice<Gamepad>();
         Time.captureFramerate=30;
@@ -82,7 +111,7 @@ public static class PrototypeBodyChecks
         key.shadowBias=.18f;
         key.shadowNormalBias=.19f;
         key.enabled=false;
-        Debug.Log("PASS one suit, one shadow, shared fingers");
+        Debug.Log("PASS one suit, one shadow, full sleeves, shared fingers");
     }
 
     static void Capture(string name)
