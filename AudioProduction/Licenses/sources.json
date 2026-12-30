@@ -1,0 +1,92 @@
+{
+  "Blade": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "64ed6ba98c2e62369163815b6df2b70c1e3aa067cd99953f3122b2cedc6893aa",
+    "brief": "Specs/generation.json#Blade",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Chamber": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "3e929526adf4455fea32cffb77f3b73cb97159e704ff32db5ded16ae41cfba0e",
+    "brief": "Specs/generation.json#Chamber",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Coil": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "17de08e9554357c57179eca2c61698833ce06e977de1b6c1cab30fc8591bc714",
+    "brief": "Specs/generation.json#Coil",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Embers": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "1ac7e805ff513f188f9723faafe07059757befecab1b95a3732bf950967685a5",
+    "brief": "Specs/generation.json#Embers",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Glass": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "46826a692e365367f8db3138dd98d1975db9def13f7937cd98198662f7ca1140",
+    "brief": "Specs/generation.json#Glass",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Induction": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "fa785f1ac49a2da9830a4f491a9d45efb2884efa443a7685314175dd3d5d513d",
+    "brief": "Specs/generation.json#Induction",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Keys": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "c87084924eaa287bcb51549f58799cba8c85f83af930bf80c0022aa85a1806c9",
+    "brief": "Specs/generation.json#Keys",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Pilot": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "68d1d654d988341f8d1b8299d7ee4419e3c2733e6939c8cf51f4eed878620e4a",
+    "brief": "Specs/generation.json#Pilot",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Piston": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "c1615b7159a3d4ab855ff02b9f4dd22d57866d6c4ee2a7382d84dea53987eb7b",
+    "brief": "Specs/generation.json#Piston",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Pressure": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "e17af9f85022ddf3ce35df498824e6feb141be61db2501a12d7c53b5e680548c",
+    "brief": "Specs/generation.json#Pressure",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Rift": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "7499a0f369ef67f4bb0b33ca65f73eb946d2a89666aa366b522ea4675783afee",
+    "brief": "Specs/generation.json#Rift",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Shear": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "5673ba544ebe60566d44a29eff7cca3cd858f4b7e9caed1701a6abcfc71f9054",
+    "brief": "Specs/generation.json#Shear",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Suspension": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "cec0dae312b09b29d89e282f6bfdad1314b9367ccda6892b472dd84347fd4424",
+    "brief": "Specs/generation.json#Suspension",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Vent": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "2a1d68ceffba2ec3187d3b5e176d4216591fa7d8ad7ebbc3d37a3b2a4df9919f",
+    "brief": "Specs/generation.json#Vent",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Burner": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "809db887fc51bdc8066634bb3115e5d9d8ead4743609f8f45f98ec50a0fa7627",
+    "brief": "Specs/generation.json#Burner",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  }
+}

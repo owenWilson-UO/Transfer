@@ -1,0 +1,8 @@
+{
+  "key": "highpass=f=115,lowpass=f=8400,acompressor=threshold=0.17:ratio=2:attack=3:release=52",
+  "body": "highpass=f=52,lowpass=f=11900,acompressor=threshold=0.21:ratio=2.4:attack=6:release=90",
+  "room": "highpass=f=40,lowpass=f=7600,acompressor=threshold=0.24:ratio=1.7:attack=24:release=210",
+  "score": "highpass=f=32,equalizer=f=320:t=q:w=1:g=-1.6,acompressor=threshold=0.24:ratio=1.6:attack=45:release=315",
+  "thermal": "highpass=f=85,lowpass=f=7000,acompressor=threshold=0.075:ratio=3:attack=1:release=55",
+  "shift": "highpass=f=33,lowpass=f=13200,acompressor=threshold=0.17:ratio=2.2:attack=8:release=115"
+}

@@ -1,0 +1,25 @@
+var src=AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Models/Animations/FP_Idle.anim");
+var dst=AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Editor/TransferProbe/WristPulse.anim");
+var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/FPS_ARMS.fbx");
+var a=UnityEngine.Object.Instantiate(prefab);
+var b=UnityEngine.Object.Instantiate(prefab);
+try{
+var nodes=a.GetComponentsInChildren<Transform>(true);
+float angle=0,other=0,localPos=0,localScale=0;
+int peak=0;
+for(int i=0;i<84;i++){
+ src.SampleAnimation(a,i/25f);dst.SampleAnimation(b,i/25f);
+ foreach(var l in nodes){
+ if(l==a.transform)continue;
+ var r=b.transform.Find(AnimationUtility.CalculateTransformPath(l,a.transform));
+ float q=Quaternion.Angle(l.localRotation,r.localRotation);
+ if(l.name=="mixamorig8:RightHand"){
+ if(q>angle){angle=q;peak=i;}
+ } else other=Mathf.Max(q,other);
+ localPos=Mathf.Max(localPos,Vector3.Distance(l.localPosition,r.localPosition));
+ localScale=Mathf.Max(localScale,Vector3.Distance(l.localScale,r.localScale));
+ }
+}
+var jump=AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Models/Animations/Jump.anim");
+return new {bones=nodes.Length,angle,peak,other,localPos,localScale,original=src.events.Length,variant=dst.events.Length,jumpEvents=jump.events.Select(e=>e.functionName+"@"+e.time).ToArray(),activeScene=UnityEngine.SceneManagement.SceneManager.GetActiveScene().path,controllers=UnityEngine.Object.FindObjectsByType<Animator>(FindObjectsInactive.Include,FindObjectsSortMode.None).Where(x=>x.runtimeAnimatorController!=null).Select(x=>x.runtimeAnimatorController.name).ToArray()};
+}finally{UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b);}

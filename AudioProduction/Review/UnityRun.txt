@@ -1,0 +1,38 @@
+Running
+Recording True at 48000 Hz Stereo
+PASS production imports and stereo sample rate
+PASS Master routing
+PASS Music routing
+PASS Interface routing
+PASS Ambience routing
+PASS Movement routing
+PASS Weapons routing
+PASS Teleportation routing
+PASS EnvironmentalEffects routing
+PASS room, air and score playing
+PASS overlapping hover suppressed
+PASS terminal selection
+PASS start interlock
+PASS silent hands on arrival
+PASS equipped left-hand flame
+PASS one grip release and catch
+PASS blade in flight
+PASS actual displacement
+PASS throw routed
+PASS destination response
+PASS captured output peak 0.4595652
+PASS slice
+
+{
+  "seconds": 14.2293,
+  "dBTP": -6.7,
+  "LUFS": -25.4,
+  "rmsDB": -27.77,
+  "crestDB": 21.01,
+  "bandPercent": [
+    64.25,
+    35.05,
+    0.7
+  ],
+  "seamJump": 0.0
+}

@@ -6,6 +6,7 @@ public class SceneLoader : MonoBehaviour
     [SerializeField] PlayerUpgradeData playerUpgradeData;
     private void LoadSceneByName(string sceneName)
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
     }
 
@@ -13,6 +14,8 @@ public class SceneLoader : MonoBehaviour
     {
         LoadSceneByName("MainMenu");
     }
+
+    public void LoadRelay() => LoadSceneByName("Relay07");
 
     public void LoadTutorial()
     {
@@ -24,32 +27,9 @@ public class SceneLoader : MonoBehaviour
         LoadSceneByName("IntroSequence");
     }
 
-    public void LoadLevel1()
-    {
-        Time.timeScale = 1f;
-        if (playerUpgradeData.maxTransferAmount < 1)
-        {
-            playerUpgradeData.maxTransferAmount = 1;
-            playerUpgradeData.maxSlowMotionDuration = 1f;
-        }
-        LoadSceneByName("Level1");
-    }
-
-    public void LoadLevel2()
-    {
-        Time.timeScale = 1f;
-        if (playerUpgradeData.maxTransferAmount < 1)
-        {
-            playerUpgradeData.maxTransferAmount = 1;
-            playerUpgradeData.maxSlowMotionDuration = 1f;
-        }
-        LoadSceneByName("Level2");
-    }
-
-    public void LoadLevel3()
-    {
-        Time.timeScale = 1f;
-        LoadSceneByName("Level3");
-    }
+    // Loading a level never grants equipment. A direct visit to a later
+    // stage provides the missing prerequisite at the lift.
+    public void LoadLevel1() => LoadSceneByName("Level1");
+    public void LoadLevel2() => LoadSceneByName("Level2");
+    public void LoadLevel3() => LoadSceneByName("Level3");
 }
-

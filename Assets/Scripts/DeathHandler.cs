@@ -40,6 +40,8 @@ public class DeathHandler : MonoBehaviour
 
     public IEnumerator FadeToBlack(float fadeDuration)
     {
+        var hands=FindAnyObjectByType<FirstPersonMotion>();
+        if(hands) hands.CancelHands();
         Color color = fadeImage.color;
         float time = 0f;
 
@@ -57,7 +59,7 @@ public class DeathHandler : MonoBehaviour
 
         if (checkpointReached)
         {
-            PlayerMovement p = FindFirstObjectByType<PlayerMovement>();
+            PlayerMovement p = FindAnyObjectByType<PlayerMovement>();
             Rigidbody rb = p.GetComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.position = respawnPoint.position;
@@ -95,12 +97,12 @@ public class DeathHandler : MonoBehaviour
 
     private void ResetAbilities()
     {
-        if (levelName == LevelName.Tutorial && transferPickup.firstTimeGrabbed && playerUpgradeData.maxTransferAmount == 1)
+        if (levelName == LevelName.Tutorial && transferPickup && transferPickup.firstTimeGrabbed && playerUpgradeData.maxTransferAmount == 1)
         {
             playerUpgradeData.maxTransferAmount = 0;
         }
 
-        if (levelName == LevelName.Level2 && psylinkPickup.firstTimeGrabbed && playerUpgradeData.maxPsylinkAmount == 1)
+        if (levelName == LevelName.Level2 && psylinkPickup && psylinkPickup.firstTimeGrabbed && playerUpgradeData.maxPsylinkAmount == 1)
         {
             playerUpgradeData.maxPsylinkAmount = 0;
         }

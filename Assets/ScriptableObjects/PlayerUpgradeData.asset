@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PlayerUpgradeData
   m_EditorClassIdentifier: 
   maxSlowMotionDuration: 1
-  maxTransferAmount: 1
-  maxPsylinkAmount: 1
+  maxTransferAmount: 0
+  maxPsylinkAmount: 0

@@ -11,6 +11,15 @@ public class PsylinkDetection : MonoBehaviour
     public Rigidbody rb { get; private set; }
     PsylinkThrowable pt;
     public bool targetHit {  get; private set; }
+    public bool InFlight { get; private set; }
+    public Vector3 ContactNormal { get; private set; }
+
+    public void Launch(Vector3 surfaceNormal)
+    {
+        InFlight = true;
+        LabFoley.Emit(LabFoley.Cue.Pull);
+        ContactNormal = surfaceNormal;
+    }
 
     private bool isSpinning;
 
@@ -26,9 +35,17 @@ public class PsylinkDetection : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        LabTool.Fit(gameObject, "Psylink");
+        if(idleLoopAudio)
+        {
+            idleLoopAudio.Stop();
+            idleLoopAudio.playOnAwake=false;
+            idleLoopAudio.loop=false;
+            idleLoopAudio.clip=Resources.Load<AudioClip>("Cues/Charge");
+        }
+        if (!rb.isKinematic) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-        pt = FindFirstObjectByType<PsylinkThrowable>();
+        pt = FindAnyObjectByType<PsylinkThrowable>();
 
         isSpinning = true;
         playSpawnAnimation = false;
@@ -80,12 +97,10 @@ public class PsylinkDetection : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.gameObject.CompareTag("PsylinkInteractable")) return;
+        if (!InFlight || targetHit || !other.gameObject.CompareTag("PsylinkInteractable")) return;
 
         pt.readyToThrow = true;
         isSpinning = false;
-
-        if (targetHit) return;
 
         foreach (var item in pt.activePsylinks.ToList())
         {
@@ -103,7 +118,9 @@ public class PsylinkDetection : MonoBehaviour
         });
 
         targetHit = true;
+        LabFoley.Emit(LabFoley.Cue.Clamp);
         rb.linearVelocity = Vector3.zero;
+        rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
         rb.isKinematic = true;
         transform.SetParent(other.transform);
     }

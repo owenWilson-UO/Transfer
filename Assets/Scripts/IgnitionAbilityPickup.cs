@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class AbilityPickupIgnition : MonoBehaviour
+public class IgnitionAbilityPickup : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerUpgradeData playerUpgradeData;
@@ -17,6 +17,7 @@ public class AbilityPickupIgnition : MonoBehaviour
     {
         // Only show this pickup if the player hasn’t unlocked ignition yet
         firstTimeGrabbed = (playerUpgradeData.maxIgnitionAmount == 0);
+        if(firstTimeGrabbed) LabStation.Dress(this,AbilityFX.Effect.Ignition);
         if (!firstTimeGrabbed)
         {
             gameObject.SetActive(false);
@@ -29,8 +30,15 @@ public class AbilityPickupIgnition : MonoBehaviour
         transform.Rotate(Vector3.up * rotationSpeed * Time.deltaTime, Space.Self);
     }
 
+    private bool claimed;
     private void OnTriggerEnter(Collider other)
     {
+        if(claimed || !other.CompareTag("Player")) return;
+        if(!it) it=other.GetComponentInParent<IgnitionThrowable>();
+        if(!it && other.attachedRigidbody) it=other.attachedRigidbody.GetComponent<IgnitionThrowable>();
+        if(!it) return;
+        claimed=true;
+        LabStation.Pulse(transform.position,AbilityFX.Effect.Ignition);
         if (!firstTimeGrabbed) return;
 
         if (other.CompareTag("Player"))

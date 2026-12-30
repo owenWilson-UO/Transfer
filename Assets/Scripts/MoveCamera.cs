@@ -1,11 +1,104 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class MoveCamera : MonoBehaviour
 {
     [SerializeField] Transform cameraPosition;
+    [SerializeField, Range(0, 1)] float headBobStrength = 1f;
+
+    Camera lens;
+    Rigidbody body;
+    LabFoley steps;
+    Vector2 bob;
+    float roll;
+    Vector3 restPosition;
+    Quaternion restRotation;
+    bool offsetApplied;
+
+    void Awake()
+    {
+        lens = GetComponentInChildren<Camera>(true);
+        body = cameraPosition.GetComponentInParent<Rigidbody>();
+    }
+
+    void OnEnable()
+    {
+        RenderPipelineManager.beginCameraRendering += BeginView;
+        RenderPipelineManager.endCameraRendering += EndView;
+    }
+
+    void OnDisable()
+    {
+        RenderPipelineManager.beginCameraRendering -= BeginView;
+        RenderPipelineManager.endCameraRendering -= EndView;
+        RestoreView();
+        bob = Vector2.zero;
+        roll = 0;
+    }
+
     void Update()
     {
-        //Having this script as well as a camera holder gets rid of screen tearing
         transform.position = cameraPosition.position;
+    }
+
+    void LateUpdate()
+    {
+        if (!body || Time.deltaTime <= 0) return;
+        // PlayerMovement adds the footstep clock at startup.
+        if (!steps) steps = body.GetComponent<LabFoley>();
+        Vector2 target = Vector2.zero;
+        float targetRoll = 0;
+        if (steps && steps.Stepping)
+        {
+            var v = body.linearVelocity;
+            float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
+            float run = Mathf.InverseLerp(5, 12, speed);
+            float amplitude = Mathf.Lerp(.010f, .019f, run) * Mathf.InverseLerp(.5f, 4, speed);
+            if (!body.useGravity) amplitude *= .4f; // Wallruns already bank the view.
+
+            // One dip per footfall, one lateral weight shift per pair of steps.
+            float phase = steps.StrideAngle;
+            float load = 2 * phase - .14f;
+            float dip = -Mathf.Cos(load);
+            // Short compression, longer float between contacts. Roll around
+            // the sight line only, with no pitch or yaw kick.
+            float drive = body.useGravity ? run : 0;
+            dip -= .11f * drive * Mathf.Cos(2 * load);
+            float shift = Mathf.Cos(phase - .58f);
+            target = amplitude * new Vector2(Mathf.Lerp(.36f, .58f, drive) * shift, dip);
+            targetRoll = .46f * drive * Mathf.Cos(phase - .88f);
+        }
+        float response = steps && steps.Stepping ? 34 : 19;
+        float blend = 1 - Mathf.Exp(-response * Time.deltaTime);
+        bob = Vector2.Lerp(bob, target, blend);
+        roll = Mathf.Lerp(roll, targetRoll, blend);
+        if (Mathf.Abs(roll) < .0001f) roll = 0;
+        if (bob.sqrMagnitude < 1e-10f) bob = Vector2.zero;
+    }
+
+    // Move the whole first-person rig only while URP draws this view. Aim
+    // queries and launch rays continue to use the unmodified camera pose.
+    void BeginView(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera != lens || offsetApplied || headBobStrength <= 0 || (bob == Vector2.zero && roll == 0)) return;
+        restPosition = transform.position;
+        restRotation = transform.localRotation;
+        offsetApplied = true;
+        var offset = headBobStrength * (transform.right * bob.x + Vector3.up * bob.y);
+        if (roll != 0) transform.RotateAround(lens.transform.position, lens.transform.forward, roll * headBobStrength);
+        transform.position += offset;
+    }
+
+    void EndView(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera == lens) RestoreView();
+    }
+
+    void RestoreView()
+    {
+        if (!offsetApplied) return;
+        transform.localRotation = restRotation;
+        transform.position = restPosition;
+        offsetApplied = false;
     }
 }

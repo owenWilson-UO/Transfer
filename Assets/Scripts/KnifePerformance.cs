@@ -1,0 +1,172 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+// Camera-relative staging only. No rigidbody or secondary knife is created.
+internal sealed class KnifePerformance
+{
+    public static readonly Quaternion Right=Quaternion.LookRotation(
+        new Vector3(-.76f,0,-.65f),new Vector3(-.65f,.19f,.76f));
+    readonly GripKeys channel;
+    readonly Quaternion[] snapshot,displayed;
+    bool sampled;
+    readonly Transform index,thumb;
+    public Vector3 Tip=>index.position+index.up*.022f;
+    public Vector3 Thumb=>thumb.position+thumb.up*.022f;
+    readonly GripKeys pose;
+    readonly Transform[] digits;
+    readonly float[] slideMask;
+    readonly Transform wrist,handle,catchPoint;
+    readonly bool right;
+    Transform mesh;
+    Vector3 rest,restScale;
+    Quaternion restRotation;
+
+    static Transform Socket(Transform parent,string label,Vector3 point,Quaternion rotation)
+    {
+        var t=new GameObject(label).transform;
+        t.SetParent(parent,false);
+        t.SetLocalPositionAndRotation(point,rotation);
+        return t;
+    }
+
+    public KnifePerformance(Transform hand,bool throwing)
+    {
+        wrist=hand;
+        right=throwing;
+        if(right)
+        {
+            var face=Quaternion.Inverse(Right)*Quaternion.Euler(0,14,0);
+            handle=Socket(wrist,"Handle grip",new Vector3(-.010f,.082f,.033f),face);
+            catchPoint=Socket(wrist,"Blade pinch",new Vector3(-.043f,.1095f,.0548f),
+                Quaternion.Inverse(Right)*Quaternion.AngleAxis(180,Vector3.forward)*Quaternion.Euler(0,32,0));
+        }
+        pose=Resources.Load<GripKeys>("BladeGrip");
+        channel=Resources.Load<GripKeys>("ChannelHands");
+        var prefix="mixamorig8:"+(right?"Right":"Left")+"Hand";
+        Transform End(string d)=>wrist.Find(prefix+d+"1/"+prefix+d+"2/"+prefix+d+"3");
+        index=End("Index");
+        thumb=End("Thumb");
+        snapshot=new Quaternion[pose.bones.Length];
+        displayed=new Quaternion[snapshot.Length];
+        var bones=wrist.GetComponentsInChildren<Transform>(true);
+        digits=new Transform[pose.bones.Length];
+        slideMask=new float[digits.Length];
+        for(int j=1;j<digits.Length;j++)
+        {
+            string name=pose.bones[j];
+            digits[j]=System.Array.Find(bones,b=>b.name==name);
+            if(!right || !digits[j]) continue;
+            if(name.StartsWith(prefix+"Index")) slideMask[j]=.98f;
+            else if(name.StartsWith(prefix+"Middle")) slideMask[j]=.9f;
+        }
+    }
+
+    static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
+
+    public Vector3 BladeAxis(Quaternion hand)=>hand*catchPoint.localRotation*Vector3.up;
+
+    public Quaternion Wrist(float wind,float age)
+    {
+        if(!right || !pose) return Quaternion.identity;
+        float frame=age<.5f?30+60*age:wind*30;
+        return Quaternion.Inverse(pose.Sample(0,0))*pose.Sample(0,frame);
+    }
+
+    public void Remember()
+    {
+        for(int j=1;j<digits.Length;j++)
+            if(digits[j]) snapshot[j]=sampled?displayed[j]:digits[j].localRotation;
+    }
+
+    // Sample the same skeleton for the expressive open hand and the original
+    // flip. On interruption the source is the actual last displayed pose.
+    public void Articulate(float time,float drive,float fist,float brace,float slideFingers,float glide,float weight,float held,
+        float phase,float attack,float point,float recovery,float cancel)
+    {
+        for(int j=1;j<digits.Length;j++)
+        {
+            var t=digits[j];
+            if(!t) continue;
+            float breath=5+4.9f*Sin(time*(right?1.57f:1.31f)+j*.14f);
+            var rest=Quaternion.Slerp(channel.Sample(j,breath),channel.Sample(j,20),drive);
+            // Blender frame 26. Keep the fist underneath the independent
+            // slide, airborne and weapon layers so each can open the hand.
+            if(fist>0) rest=Quaternion.Slerp(rest,channel.Sample(j,25),fist);
+            // Use the keyed open pose for just the two leading fingers.
+            // Apply to rest so the cast and its release retain their own grip.
+            float open=Lerp(brace,1,slideFingers*slideMask[j]);
+            rest=Quaternion.Slerp(rest,channel.Sample(j,30),open);
+            // Frame 29 spreads the digits without flexing into the wall.
+            if(glide>0) rest=Quaternion.Slerp(rest,channel.Sample(j,28),glide);
+            var key=rest;
+            if(attack>=0)
+            {
+                var full=channel.Sample(j,right?60:45);
+                key=Quaternion.Slerp(snapshot[j],full,point);
+                key=Quaternion.Slerp(key,rest,recovery);
+            }
+            else if(held>0)
+            {
+                var receive=channel.Sample(j,right?30:43+2*Sin(time*2.6f));
+                if(right) receive=Quaternion.Slerp(receive,pose.Sample(j,phase*30),Ease(.048f,.14f,held));
+                key=Quaternion.Slerp(snapshot[j],receive,Ease(0,right?.063f:.13f,held));
+            }
+            else if(cancel>0) key=Quaternion.Slerp(rest,snapshot[j],cancel);
+            displayed[j]=t.localRotation=Quaternion.Slerp(t.localRotation,key,weight);
+        }
+        sampled=true;
+    }
+
+    public void Suspend(Transform model,Transform view,float height,float forward)
+    {
+        if(!model) return;
+        // Roll the blade about the fingertip, including on a pitched camera.
+        var rotation=view.rotation*Quaternion.Euler(90*forward,-8*(1-forward),0);
+        var basePoint=Tip+rotation*Vector3.up*height;
+        model.SetPositionAndRotation(basePoint+rotation*Vector3.up*(.1605f*Abs(model.lossyScale.y)),rotation);
+    }
+
+    public void Place(Transform model,float phase,float weight,Transform view,float print=1)
+    {
+        if(!model) return;
+        if(mesh!=model)
+        {
+            mesh=model;
+            rest=model.localPosition;
+            restRotation=model.localRotation;
+            restScale=model.localScale;
+        }
+        model.localScale=restScale*Max(.001f,print);
+        if(weight<=0)
+        {
+            model.SetLocalPositionAndRotation(rest,restRotation);
+            return;
+        }
+        float scale=Abs(mesh.lossyScale.x);
+        Quaternion rotation=handle.rotation;
+        Vector3 point=handle.position+rotation*Vector3.up*(.073f*scale);
+        if(right)
+        {
+            // Rotate about the knife's centre of mass between the two
+            // hand-space anchors. Both endpoints meet the live grip exactly.
+            float u=InverseLerp(.20f,.74f,phase);
+            float smooth=SmoothStep(0,1,u);
+            float arc=4*u*(1-u);
+            var start=point+rotation*Vector3.up*(.012f*scale);
+            var end=catchPoint.position-catchPoint.rotation*Vector3.up*(.19f*scale);
+            var normal=view.forward;
+            var zero=Quaternion.AngleAxis(-180,normal)*catchPoint.rotation;
+            rotation=Quaternion.AngleAxis(180*Lerp(u,smooth,.38f),normal)*
+                Quaternion.Slerp(rotation,zero,smooth);
+            Vector3 centre=Vector3.Lerp(start,end,u)+
+                view.TransformDirection(new Vector3(-.043f,.183f,.073f))*arc;
+            point=centre-rotation*Vector3.up*(.012f*scale);
+        }
+        if(weight<1)
+        {
+            point=Vector3.Lerp(model.parent.TransformPoint(rest),point,weight);
+            rotation=Quaternion.Slerp(model.parent.rotation*restRotation,rotation,weight);
+        }
+        model.SetPositionAndRotation(point,rotation);
+    }
+}

@@ -33,6 +33,10 @@ public class WallRun : MonoBehaviour
 
     public Vector3 wallNormal {  get; private set; }
 
+    // Present the same hit used for movement to the glove solver.
+    public Vector3 ContactPoint { get; private set; }
+    public int ContactSide { get; private set; }
+
     Rigidbody rb;
 
     private void Start()
@@ -124,6 +128,8 @@ public class WallRun : MonoBehaviour
                 rb.linearVelocity = velocity;
             }
         }
+        ContactSide = wallLeft ? -1 : 1;
+        ContactPoint = wallLeft ? leftWallHit.point : rightWallHit.point;
         rb.useGravity = false;
 
         //apply wall run gravity instead of unity's gravity
@@ -162,6 +168,7 @@ public class WallRun : MonoBehaviour
 
     void StopWallRun()
     {
+        ContactSide = 0;
         rb.useGravity = true;
 
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, wallRunfovTime * Time.deltaTime);

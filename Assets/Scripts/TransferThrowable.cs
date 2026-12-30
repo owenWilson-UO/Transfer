@@ -1,13 +1,10 @@
 using System.Collections;
-using System.Drawing;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using LensDistortion = UnityEngine.Rendering.Universal.LensDistortion;
-using Vignette = UnityEngine.Rendering.Universal.Vignette;
 
 public class TransferThrowable : MonoBehaviour
 {
@@ -25,7 +22,6 @@ public class TransferThrowable : MonoBehaviour
     [Header("Throwing")]
     public KeyCode throwKey = KeyCode.Mouse1;
     [SerializeField] InputActionReference throwButton;
-    private bool holding;
     public float throwForce;
     public float throwUpwardForce;
 
@@ -48,6 +44,8 @@ public class TransferThrowable : MonoBehaviour
     [SerializeField] private Volume volume;
     private LensDistortion warp;
     [SerializeField] private float warpDuration;
+    [SerializeField, Range(0,1.2f)] float warpStrength=1;
+    [SerializeField, Range(0,2)] float sparkGlow=1;
 
     [Header("Crosshair")]
     [SerializeField] private RawImage outerCrossHair;
@@ -58,19 +56,16 @@ public class TransferThrowable : MonoBehaviour
     private Rigidbody rb;
     private PlayerMovement playerMovement;
     
-    // Instant Transmission sfx
-    private AudioSource teleportAudio;
-    // Knife throw sfx
-    [SerializeField] private AudioSource throwAudioSource;
-    [SerializeField] private AudioClip throwClip;
-
-
     // cache the knife’s “ready” scale
     private Vector3 _knifeRestScale;
     private Coroutine _printCoroutine;
-    private Coroutine _warpCoroutine;
+    TransferWarp wake;
+    public bool Warping=>wake?.Active==true;
+    public float WarpDistortion=>wake?.Distortion??0;
 
-    private bool manualTeleport;
+    private ThrowableDetection activeTransfer;
+    private CapsuleCollider playerCapsule;
+    public bool HasActiveTransfer => activeTransfer != null;
 
     public bool TransferLockout { get; private set; } = false;
     private void OnEnable()
@@ -82,73 +77,87 @@ public class TransferThrowable : MonoBehaviour
 
     private void OnDisable()
     {
+        wake?.Clear();
+        if(teleport) teleport.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+        isPreparingThrow=false;
+        if(gripModel) gripModel.SetActive(false);
         throwButton.action.started -= OnThrowStarted;
         throwButton.action.canceled -= OnThrowEnded;
         throwButton.action.Disable();
     }
 
+    void OnDestroy()=>wake?.Dispose();
+
     private void OnThrowStarted(InputAction.CallbackContext ctx)
     {
 
-        if (manualTeleport)
+        if (TransferLockout || upgradeManagerUI.isOpen || upgradeManagerUI.isPaused) return;
+        if (activeTransfer != null)
         {
-            manualTeleport = false;
+            TeleportToTransfer(activeTransfer, activeTransfer.targetHit);
             return;
         }
-
-        var td = FindFirstObjectByType<ThrowableDetection>();
-        if (!readyToThrow && td != null)
-        {
-            manualTeleport = true;
-            TeleportToTransfer(td);
-            return;
-        }
-        
-        if (TransferLockout) { return; }
 
         if (readyToThrow && transferAmount > 0)
         {
             isPreparingThrow = true;
             rightAnimController.PlayWindup();
-            transferAnimController.PlayWindup();
-            leftAnimController.PlayWindup();
+            if(!Motion)
+            {
+                transferAnimController.PlayWindup();
+                leftAnimController.PlayWindup();
+            }
         }
     }
 
     private void OnThrowEnded(InputAction.CallbackContext ctx)
     {
-        if (TransferLockout) { return; }
-
-        if (manualTeleport)
+        if (TransferLockout || upgradeManagerUI.isPaused || upgradeManagerUI.isOpen)
         {
-            manualTeleport = false;
+            isPreparingThrow=false;
             return;
         }
+
         if (isPreparingThrow)
         {
             isPreparingThrow = false;
-            rightAnimController.PlayThrow();
-            transferAnimController.PlayWindup();
-            leftAnimController.PlayThrow();
-            Throw();
+            LaunchTransfer();
         }
+    }
+
+    public FirstPersonMotion Motion { get; private set; }
+    GameObject gripModel;
+    public Transform GripModel => gripModel?gripModel.transform:null;
+    public bool VisibleBlade => gripModel && gripModel.activeInHierarchy;
+    public bool Available => isActiveAndEnabled && upgradeData.maxTransferAmount>0 &&
+        transferAmount>0 && readyToThrow && !TransferLockout && !activeTransfer;
+    public void CancelPreparation()=>isPreparingThrow=false;
+    void LateUpdate()
+    {
+        wake?.Tick();
+        if (!gripModel) return;
+        if(!Available || upgradeManagerUI.isOpen || upgradeManagerUI.isPaused) CancelPreparation();
+        bool show=isPreparingThrow && Available;
+        if(gripModel.activeSelf!=show) gripModel.SetActive(show);
     }
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        LabTool.FitArms(transform.parent);
+
+        playerCapsule = GetComponentInChildren<CapsuleCollider>();
         playerMovement = GetComponent<PlayerMovement>();
         readyToThrow = true;
+        LabStation.Prepare(this,upgradeData);
         isPreparingThrow = false;
         transferAmount = upgradeData.maxTransferAmount;
-        if (teleport != null)
-        {
-            teleportAudio = teleport.GetComponent<AudioSource>();
-        }
         if (handKnife != null)
         {
+            gripModel=LabTool.FitTransferGrip(handKnife);
             _knifeRestScale = handKnife.transform.localScale;
             handKnife.SetActive(transferAmount > 0);
+            if(gripModel) gripModel.SetActive(false);
         }
 
         if (rightAnimController == null)
@@ -156,76 +165,64 @@ public class TransferThrowable : MonoBehaviour
         if (leftAnimController == null)
             leftAnimController = GetComponent<AnimationStateController>();
 
+        var motion=gameObject.AddComponent<FirstPersonMotion>();
+        if(motion.Bind(this,rightAnimController,leftAnimController)) Motion=motion;
+        else { motion.enabled=false; Destroy(motion); }
+
         if (volume != null && volume.profile.TryGet(out warp))
         {
             warp.intensity.overrideState = true;
             warp.center.overrideState = true;
             warp.scale.overrideState = true;
         }
+        if(cam && cam.TryGetComponent<Camera>(out var lens)) wake=new TransferWarp(lens,warp);
     }
 
     void Update()
     {
-        if (upgradeManagerUI.isOpen)
+        if (upgradeManagerUI.isOpen || upgradeManagerUI.isPaused)
             return;
 
         ChangeCrosshair();
         
-        var td = FindFirstObjectByType<ThrowableDetection>();
-
-        // 3) After you’ve thrown (readyToThrow==false), a click can teleport if a knife exists
-        //    (or if td.targetHit is true—you keep your existing logic)
-        //if (!readyToThrow && throwButton.action.triggered && td != null)
-        //{
-        //    TeleportToTransfer(td);
-        //}
-
-        // 4) Also handle the “auto‐teleport on hit” you already had:
-        if (td != null && td.targetHit)
+        if (!readyToThrow && activeTransfer == null)
         {
-            TeleportToTransfer(td, true);
+            // Lost, expired or destroyed by a hazard. Return control to the player.
+            ResetThrow();
+        }
+        else if (activeTransfer != null && activeTransfer.targetHit && !TransferLockout)
+        {
+            TeleportToTransfer(activeTransfer, true);
         }
     }
 
-    private void Throw()
+    private void LaunchTransfer()
     {
+        if(transferAmount<=0 || upgradeData.maxTransferAmount<=0 || TransferLockout || activeTransfer) return;
+        Ray centerRay = cam.GetComponent<Camera>().ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Vector3 forceDir = centerRay.direction;
+        Vector3 spawnPos = centerRay.GetPoint(0.5f);
+        if (!KnifePhysics.CanLaunch(rb, spawnPos, objectToThrow)) return;
+
+        if(Motion) Motion.Release(true);
+        else
+        {
+            rightAnimController.PlayThrow();
+            leftAnimController.PlayThrow();
+        }
         readyToThrow = false;
         handKnife?.SetActive(false);
-
-        // 1) Build a ray from the CENTER of the screen
-        Camera camComp = cam.GetComponent<Camera>();
-        Ray centerRay = camComp.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-
-        // 2) Figure out direction
-        Vector3 forceDir = cam.forward;              // fallback
-        if (Physics.Raycast(centerRay, out RaycastHit hit, 500f))
-        {
-            forceDir = (hit.point - centerRay.origin).normalized;
-        }
-
-        // 3) Choose spawn point = the ray origin + slight forward offset
-        float spawnOffset = 0.5f;  // half a meter in front of camera
-        Vector3 spawnPos = centerRay.origin + forceDir * spawnOffset;
-
-        // 4) Compute rotation
         Quaternion rot = Quaternion.LookRotation(forceDir, Vector3.up);
 
         // 5) Instantiate and launch
         var proj = Instantiate(objectToThrow, spawnPos, rot);
-        var projRb = proj.GetComponent<Rigidbody>();
+        activeTransfer = proj.GetComponent<ThrowableDetection>();
+        if(Motion && gripModel) activeTransfer.LeaveHand(gripModel.transform,cam);
+        var projRb = KnifePhysics.Prepare(proj, rb);
+        Destroy(proj, 10f);
         projRb.AddForce(forceDir * throwForce + transform.up * throwUpwardForce,
                         ForceMode.Impulse);
-        if (throwAudioSource != null && throwClip != null){
-            throwAudioSource.pitch = Random.Range(0.95f, 1.05f);
-            throwAudioSource.PlayOneShot(throwClip);
-        }
-        // —— Trail setup ——
-        var trail = proj.GetComponent<TrailRenderer>();
-        if (trail != null)
-        {
-            trail.Clear();     // wipe any old segments
-            trail.emitting = true;  // start drawing
-        }                
+        LabFoley.Emit(LabFoley.Cue.Arc);
     }
 
     private void ChangeCrosshair()
@@ -251,36 +248,29 @@ public class TransferThrowable : MonoBehaviour
             return;
         }
 
+        if (!KnifePhysics.TryGetLanding(playerCapsule, td, out Vector3 destination))
+        {
+            Destroy(td.gameObject);
+            ResetThrow();
+            return;
+        }
+
         Vector3 playerLinearVelocity = rb.linearVelocity;
         Vector3 playerAngularVelocity = rb.angularVelocity;
-
+        AbilityFX.Burst(AbilityFX.Effect.Arrival, rb.position, Vector3.up, .91f, .24f);
         rb.isKinematic = true;
-        
-        // reposition
-        if (keepPlayerMomentum)
-        {
-            rb.position = td.contactPoint.point + td.contactPoint.normal * 0.5f; //vertical offset to not have the player camera see out of bound when colliding with the roof
-        }
-        else
-        {
-            rb.position = td.transform.position;
-        }
+        rb.position = destination;
+        AbilityFX.Burst(AbilityFX.Effect.Arrival, destination-Vector3.up*.37f, Vector3.up, 1.27f, .29f);
 
         // play VFX
-        teleport.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        teleport.Play();
-        
-        // SFX for the teleport VFX
-        if (teleportAudio != null)
+        if(teleport)
         {
-            teleportAudio.Play();
+            teleport.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+            teleport.Play();
         }
+        wake?.Play(warpDuration,warpStrength,sparkGlow);
 
-        if (_warpCoroutine != null) { StopCoroutine(_warpCoroutine); }
-        if (warp)
-        {
-            _warpCoroutine = StartCoroutine(Warp());
-        }
+        LabFoley.Emit(LabFoley.Cue.Shift);
 
         // restore physics & momentum
         playerMovement.gravityMultiplier = 0f;
@@ -294,7 +284,8 @@ public class TransferThrowable : MonoBehaviour
 
     private void ResetThrow()
     {
-        transferAmount--;
+        activeTransfer = null;
+        transferAmount = Mathf.Max(0, transferAmount - 1);
         readyToThrow = true;
 
         if (transferAmount > 0)
@@ -303,10 +294,11 @@ public class TransferThrowable : MonoBehaviour
 
     public void SpawnHandKnife()
     {
-        if (handKnife == null || handKnife.activeSelf)
+        if (transferAmount<=0 || upgradeData.maxTransferAmount<=0 || handKnife == null || handKnife.activeSelf)
             return;
 
         handKnife.SetActive(true);
+        if(Motion) return;
 
         if (_printCoroutine != null)
             StopCoroutine(_printCoroutine);
@@ -347,28 +339,11 @@ public class TransferThrowable : MonoBehaviour
         _printCoroutine = null;
     }
 
-    private IEnumerator Warp()
-    {
-        float elapsed = 0f;
-        float warpIntensity = -1f;
-
-        while (elapsed < warpDuration)
-        {
-            warp.intensity.value = Mathf.SmoothStep(warpIntensity, 0f, elapsed / warpDuration);
-            elapsed += Time.deltaTime;
-
-            yield return null;
-        }
-
-        warp.intensity.value = 0f;
-        _warpCoroutine = null;
-    }
-
     public void SetTransfferLockout(bool b)
     {
         if (b)
         {
-            if (isPreparingThrow)
+            if (!Motion && isPreparingThrow)
             {
                 rightAnimController.PlayThrowAnim();
                 leftAnimController.PlayThrowAnim();

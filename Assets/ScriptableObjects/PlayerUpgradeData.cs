@@ -22,7 +22,7 @@ public class PlayerUpgradeData : ScriptableObject
 
     public float sensMultiplier = 1.5f;
 
-    public Dictionary<LevelName, int> batteriesCollectedByLevel;
+    [System.NonSerialized] public Dictionary<LevelName, int> batteriesCollectedByLevel;
 
 
     private void OnEnable()

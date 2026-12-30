@@ -62,7 +62,7 @@ public class PlayerLook : MonoBehaviour
 
     void MyInput()
     {
-        if (!upgradeManagerUI.isOpen && !upgradeManagerUI.isPaused && !endScreen.animationDone)
+        if (!upgradeManagerUI.isOpen && !upgradeManagerUI.isPaused && (!endScreen || !endScreen.animationDone))
         {
             mouseX = Input.GetAxisRaw("Mouse X");
             mouseY = Input.GetAxisRaw("Mouse Y");

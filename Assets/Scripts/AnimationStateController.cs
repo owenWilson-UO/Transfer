@@ -1,9 +1,20 @@
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 public class AnimationStateController : MonoBehaviour
 {
     private Animator animator;
+    bool procedural;
+
+    public void DriveArms()
+    {
+        procedural=true;
+        var arms=GetComponent<Animator>();
+        arms.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        arms.SetBool("hasTransfer",true);
+        arms.Play("FP_Idle",0,0);
+    }
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private TransferThrowable tt;
 
@@ -32,7 +43,6 @@ public class AnimationStateController : MonoBehaviour
     [Tooltip("Must match your Animator Trigger parameter")]
     [SerializeField] private string windupLeftTrigger = "FP_WindupLeft";
     [SerializeField] private string throwLeftTrigger  = "FP_ThrowLeft";
-    [SerializeField] private string psylinkWindupTrigger = "FP_PsylinkWindup";
     [SerializeField] private string psylinkThrowTrigger = "FP_PsylinkThrow";
     [SerializeField] private string psylinkHoverBool = "isPsylinkHovering";
 
@@ -46,6 +56,24 @@ public class AnimationStateController : MonoBehaviour
 
     // track previous slide state
     private bool _wasSliding;
+
+    // Arms and the inspect rig share this driver but expose different parameters.
+    readonly HashSet<int> flags = new();
+    readonly HashSet<int> triggers = new();
+
+    void SetFlag(string name, bool value)
+    {
+        int id = Animator.StringToHash(name);
+        if (flags.Contains(id)) animator.SetBool(id, value);
+    }
+
+    void Trigger(string name, bool reset = false)
+    {
+        int id = Animator.StringToHash(name);
+        if (!triggers.Contains(id)) return;
+        if (reset) animator.ResetTrigger(id);
+        else animator.SetTrigger(id);
+    }
 
     private void OnEnable()
     {
@@ -66,8 +94,13 @@ public class AnimationStateController : MonoBehaviour
     void Start()
     {
         animator = GetComponent<Animator>();
+        foreach (var p in animator.parameters)
+        {
+            if (p.type == AnimatorControllerParameterType.Bool) flags.Add(p.nameHash);
+            if (p.type == AnimatorControllerParameterType.Trigger) triggers.Add(p.nameHash);
+        }
 
-        if (knifeTransform != null)
+        if (!procedural && knifeTransform != null)
         {
             _knifeRestRot   = knifeTransform.localRotation;
             _knifeRestScale = knifeTransform.localScale;
@@ -91,20 +124,20 @@ public class AnimationStateController : MonoBehaviour
     void Update()
     {
         // — ANIMATOR STATES —  
-        animator.SetBool("hasTransfer",    tt.transferAmount > 0);
-        animator.SetBool("isWalking",      playerMovement.verticalMovement ==  1);
-        animator.SetBool("isBackWalking",  playerMovement.verticalMovement == -1);
-        animator.SetBool("isRightWalking", playerMovement.horizontalMovement ==  1);
-        animator.SetBool("isLeftWalking",  playerMovement.horizontalMovement == -1);
-        animator.SetBool("isSprinting",    playerMovement.isSprinting);
-        animator.SetBool("isCrouching",    playerMovement.isCrouching);
+        SetFlag("hasTransfer",    procedural || tt.transferAmount > 0);
+        SetFlag("isWalking",      playerMovement.verticalMovement ==  1);
+        SetFlag("isBackWalking",  playerMovement.verticalMovement == -1);
+        SetFlag("isRightWalking", playerMovement.horizontalMovement ==  1);
+        SetFlag("isLeftWalking",  playerMovement.horizontalMovement == -1);
+        SetFlag("isSprinting",    !procedural && playerMovement.isSprinting);
+        SetFlag("isCrouching",    playerMovement.isCrouching);
 
         // — SLIDE STATE & LIGHTNING VFX (only if knife is active) —
         bool hasKnife   = knifeTransform != null && knifeTransform.gameObject.activeSelf;
-        bool vfxSliding = playerMovement.isSliding && hasKnife;
+        bool vfxSliding = !tt.Motion && playerMovement.isSliding && hasKnife;
 
         // still drive the raw “isSliding” animator param
-        animator.SetBool("isSliding", playerMovement.isSliding);
+        SetFlag("isSliding", !procedural && playerMovement.isSliding);
 
         // play/stop lightning based on vfxSliding (not raw sliding)
         if (vfxSliding && !_wasSliding && !tt.isPreparingThrow)
@@ -122,7 +155,7 @@ public class AnimationStateController : MonoBehaviour
         _wasSliding = vfxSliding;
 
         // — KNIFE TILT WHEN SPRINTING —
-        if (knifeTransform != null)
+        if (!procedural && knifeTransform != null)
         {
             Quaternion targetRot = playerMovement.isSprinting
                 ? _knifeRestRot * Quaternion.Euler(sprintTiltEuler)
@@ -136,7 +169,7 @@ public class AnimationStateController : MonoBehaviour
         }
 
         // — SLIDE‑SHRINK SCALE (unaffected) —
-        if (knifeTransform != null)
+        if (!procedural && knifeTransform != null)
         {
             Vector3 targetScale = playerMovement.isSliding && !tt.isPreparingThrow
                 ? Vector3.zero
@@ -165,46 +198,49 @@ public class AnimationStateController : MonoBehaviour
 
         if (inspectButton != null && inspectButton.action.triggered && tt.transferAmount > 0 && !tt.isPreparingThrow)
         {
-            ThrowableDetection td = FindFirstObjectByType<ThrowableDetection>();
-            if (td == null)
+            if (!tt.HasActiveTransfer)
             {
-                animator.SetTrigger("Inspect");
+                if(tt.Motion) tt.Motion.CheckGlove();
+                else Trigger("Inspect");
             }
         }
     }
     
     public void PlayThrowAnim()
     {
-        animator.SetTrigger(throwTrigger);
+        Trigger(throwTrigger);
     }
 
     public void PlayPsylinkWindup(bool hovering)
     {
-        // Debug log to verify the method is being called correctly
-        Debug.Log($"[AnimCtrl] PlayPsylinkWindup({hovering}) called");
-    
-        // Set the hover state
-        animator.SetBool(psylinkHoverBool, hovering);
+        SetFlag(psylinkHoverBool, hovering);
     }
     public void PlayPsylinkThrow()
     {
-       animator.SetTrigger(psylinkThrowTrigger);
+       Trigger(psylinkThrowTrigger);
     }
 
-    public void PlayWindup() { 
-        animator.ResetTrigger("Inspect");
-        animator.SetTrigger(windupTrigger); 
+    public void PlayWindup() {
+        if (procedural)
+        {
+            Trigger("Inspect",true);
+            if (animator.GetCurrentAnimatorStateInfo(0).IsName("FP_Inspect"))
+                animator.CrossFadeInFixedTime("FP_Idle",.09f);
+            return;
+        }
+        Trigger("Inspect", true);
+        Trigger(windupTrigger);
     }
-    public void PlayLeftWindup() => animator.SetTrigger(windupLeftTrigger);
+    public void PlayLeftWindup() { if (!procedural) Trigger(windupLeftTrigger); }
     public void PlayThrow() 
     {
-        animator.ResetTrigger("Inspect");
-        animator.SetTrigger(throwTrigger);
-        animator.ResetTrigger(windupTrigger);
+        Trigger("Inspect", true);
+        Trigger(throwTrigger);
+        Trigger(windupTrigger, true);
     }  
     public void PlayThrowLeft() 
     { 
-        animator.SetTrigger(throwLeftTrigger);
-        animator.ResetTrigger(windupLeftTrigger);
+        Trigger(throwLeftTrigger);
+        Trigger(windupLeftTrigger, true);
     }  
 }

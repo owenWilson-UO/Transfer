@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+// Rigid plates weighted to the existing animation skeleton. Positions are
+// measured in the bind pose, independent of the pose saved on the prefab.
+public sealed class ManipulatorBuilder
+{
+    readonly List<Vector3> vertices = new();
+    readonly List<BoneWeight> weights = new();
+    readonly List<int>[] faces = { new(), new(), new(), new(),new(),new(),new() };
+    readonly List<Vector2> uv=new();
+    const int Seal=0, Shell=1, Metal=2, Signal=3;
+    readonly Matrix4x4[] bind;
+    readonly Transform[] bones;
+    Vector3 Joint(int index) => bind[index].inverse.MultiplyPoint3x4(Vector3.zero);
+
+    ManipulatorBuilder(SkinnedMeshRenderer rig)
+    {
+        bones = rig.bones;
+        bind = rig.sharedMesh.bindposes;
+    }
+
+    // Bevelled rectangular sections running along the joint, with tapered ends.
+    void Plate(int bone, Vector3 a, Vector3 b, float height, float width, int surface,
+               float taper=1)
+    {
+        var dir = (b-a).normalized;
+        var across = Vector3.Cross(dir, Vector3.up).normalized;
+        var up = Vector3.Cross(across,dir);
+        float bevel = Mathf.Min(.0035f,(b-a).magnitude*.18f);
+        Vector3[] Ring(Vector3 center, float size)
+        {
+            var h = up * height * size * .5f;
+            var w = across * width * size * .5f;
+            return new[]{center+h+w*.67f,center+h*.67f+w,center-h*.67f+w,center-h+w*.67f,
+                         center-h-w*.67f,center-h*.67f-w,center+h*.67f-w,center+h-w*.67f};
+        }
+        void Quad(Vector3 p,Vector3 q,Vector3 r,Vector3 s)
+        {
+            int start = vertices.Count;
+            vertices.AddRange(new[]{p,q,r,s});
+            uv.AddRange(new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right});
+            for(int i=0;i<4;i++) weights.Add(new BoneWeight {boneIndex0 = bone,weight0 = 1});
+            faces[surface].AddRange(new[]{start,start+1,start+2,start,start+2,start+3});
+        }
+        var rings = new[]{Ring(a,.84f),Ring(a+dir*bevel,1),Ring(b-dir*bevel,taper),Ring(b,taper*.84f)};
+        for(int i=0;i<8;i++)
+        {
+            int j=(i+1)%8;
+            for(int k=0;k<3;k++)
+                Quad(rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]);
+        }
+        for(int i=1;i<7;i+=2)
+        {
+            Quad(rings[0][0],rings[0][i+2],rings[0][i+1],rings[0][i]);
+            Quad(rings[3][0],rings[3][i],rings[3][i+1],rings[3][i+2]);
+        }
+    }
+
+    void Sleeve(int bone,Vector3 a,Vector3 b)
+    {
+        var dir=(b-a).normalized;
+        var x=Vector3.Cross(dir,Vector3.up).normalized;
+        var y=Vector3.Cross(dir,x);
+        const int rows=36, sides=28;
+        for(int j=0;j<=rows;j++)
+        for(int i=0;i<=sides;i++)
+        {
+            float t=(float)j/rows, u=(float)i/sides, angle=u*2*Mathf.PI;
+            float fold=Mathf.Sin(6*angle+2*t)*.002f+
+                Mathf.Sin(35*t+2*Mathf.Sin(3*angle+5*t))*.0042f+
+                Mathf.Sin(84*t+3*Mathf.Sin(2*angle))*.001f;
+            float radius=.063f-.012f*t+fold*Mathf.Sin(Mathf.PI*t);
+            int k=vertices.Count;
+            vertices.Add(Vector3.Lerp(a,b,t)+radius*(x*Mathf.Cos(angle)+y*Mathf.Sin(angle)));
+            weights.Add(new BoneWeight{boneIndex0=bone,weight0=1});
+            uv.Add(new(u*2,t));
+            if(i>0 && j>0)
+                faces[4].AddRange(new[]{k-sides-2,k-sides-1,k,k-sides-2,k,k-1});
+        }
+    }
+
+    void Generate(string side)
+    {
+        int Index(string name) => System.Array.FindIndex(bones,b=>b && b.name.EndsWith(":"+side+name));
+        int arm=Index("Arm"), fore=Index("ForeArm"), hand=Index("Hand");
+        var elbow=Joint(fore);
+        var wrist=Joint(hand);
+        var palm=(Joint(Index("HandIndex1"))+Joint(Index("HandPinky1")))*.5f;
+        Vector3 Fore(float t) => Vector3.LerpUnclamped(elbow,wrist,t);
+        Vector3 Palm(float t) => Vector3.LerpUnclamped(wrist,palm,t);
+        Plate(arm,Joint(arm),elbow,.104f,.109f,Seal,.85f);
+        Plate(fore,Fore(-.09f),Fore(1.07f),.087f,.087f,Seal,.63f);
+        Sleeve(fore,Fore(.04f),Fore(.86f));
+        Plate(fore,Fore(.64f),Fore(.687f),.12f,.12f,5,.98f);
+        Plate(fore,Fore(.83f),Fore(.894f),.108f,.108f,6,.95f);
+        Plate(fore,Fore(.88f),Fore(.92f),.102f,.102f,Seal,.96f);
+        Plate(fore,Fore(.904f),Fore(.94f),.094f,.094f,Metal);
+        Plate(fore,Fore(.937f),Fore(.963f),.09f,.09f,Signal);
+        Plate(fore,Fore(.96f),Fore(1.017f),.084f,.084f,Seal);
+        Plate(hand,Palm(-.04f),Palm(1.03f),.052f,.077f,Seal,1.13f);
+        Plate(hand,Palm(.09f)+Vector3.up*.012f,Palm(.83f)+Vector3.up*.012f,.041f,.078f,Shell,1.06f);
+        Plate(hand,Palm(.24f)+Vector3.up*.033f,Palm(.66f)+Vector3.up*.033f,.005f,.015f,Metal);
+        Plate(hand,Palm(.29f)+Vector3.up*.036f,Palm(.61f)+Vector3.up*.036f,.002f,.006f,Signal);
+        foreach(var digit in new[]{"Thumb","Index","Middle","Ring","Pinky"})
+        {
+            int first=Index("Hand"+digit+"1");
+            float size=digit=="Thumb"?.025f:digit=="Pinky"?.017f:.021f;
+            for (int k=0;k<3;k++)
+            {
+                int bone=first+k;
+                var a=Joint(bone);
+                var b=k<2?Joint(bone+1):a+(a-Joint(bone-1)).normalized*.022f;
+                var gap=(b-a).normalized*.004f;
+                Plate(bone,a-gap*1.6f,b+gap*.6f,size*.9f,size*.9f,Seal);
+                Plate(bone,a+gap*.6f,b-gap*.55f,size,size,k==1?Metal:Shell,.93f);
+            }
+        }
+        string path = "Assets/Lab/Resources/Manipulator"+side+".asset";
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(!mesh)
+        {
+            mesh=new Mesh {name="Manipulator"+side};
+            AssetDatabase.CreateAsset(mesh,path);
+        }
+        mesh.Clear();
+        mesh.SetVertices(vertices);
+        mesh.SetUVs(0,uv);
+        mesh.bindposes=bind;
+        mesh.boneWeights=weights.ToArray();
+        mesh.subMeshCount=faces.Length;
+        for(int i=0;i<faces.Length;i++) mesh.SetTriangles(faces[i],i);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        EditorUtility.SetDirty(mesh);
+        var template = new GameObject("Manipulator"+side);
+        var skin = template.AddComponent<SkinnedMeshRenderer>();
+        skin.sharedMesh = mesh;
+        skin.sharedMaterials = new[]{"Seal","Porcelain","Nickel",
+            side=="Left"?"IgnitionAmber":"TransferBlue","Coverall","Retroreflective","Piping"}.Select(n=>
+                AssetDatabase.LoadAssetAtPath<Material>("Assets/Lab/"+n+".mat")).ToArray();
+        PrefabUtility.SaveAsPrefabAsset(template,"Assets/Lab/Resources/Manipulator"+side+".prefab");
+        Object.DestroyImmediate(template);
+    }
+
+    public static void Build()
+    {
+        var rig=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerAndCam.prefab");
+        foreach(var side in new[]{"Left","Right"})
+        {
+            var skin=rig.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(r=>
+                r.transform.parent.name=="FPS_ARMS_"+side.ToUpperInvariant());
+            new ManipulatorBuilder(skin).Generate(side);
+        }
+        AssetDatabase.SaveAssets();
+    }
+}

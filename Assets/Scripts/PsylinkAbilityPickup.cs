@@ -20,6 +20,7 @@ public class PsylinkAbilityPickup : MonoBehaviour
     {
         firstTimeGrabbed = playerUpgradeData.maxPsylinkAmount == 0;
 
+        if(firstTimeGrabbed) LabStation.Dress(this,AbilityFX.Effect.Psylink);
         if (!firstTimeGrabbed)
         {
             magicCircle.SetActive(false);
@@ -32,8 +33,12 @@ public class PsylinkAbilityPickup : MonoBehaviour
         transform.Rotate(Vector3.up * speed * Time.deltaTime, Space.Self);
     }
 
+    private bool claimed;
     private void OnTriggerEnter(Collider other)
     {
+        if(claimed || !other.CompareTag("Player")) return;
+        claimed=true;
+        LabStation.Pulse(transform.position,AbilityFX.Effect.Psylink);
         if (other.CompareTag("Player"))
         {
             StartCoroutine(Despawn());

@@ -16,6 +16,11 @@ public class ManageTimer : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // A thrown tool crossing a gate must never start or finish a run.
+        if (!other.CompareTag("Player") || other.attachedRigidbody == null ||
+            !other.attachedRigidbody.TryGetComponent<PlayerMovement>(out _))
+            return;
+
         if (closeDoorOnly)
         {
             finishElevator.startDoorMovement = true;

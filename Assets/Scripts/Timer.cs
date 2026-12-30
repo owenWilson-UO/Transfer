@@ -6,8 +6,7 @@ public class Timer : MonoBehaviour
     [Header("Text")]
     [SerializeField] private TextMeshProUGUI timerText;
 
-    [Header("Settings")]
-    [SerializeField] public float currentTime { get; private set; }
+    public float currentTime { get; private set; }
 
     private bool startTimer;
 

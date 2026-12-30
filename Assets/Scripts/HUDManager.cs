@@ -30,6 +30,8 @@ public class HUDManager : MonoBehaviour
     [SerializeField] private Image ignitionFillBorder;
     [SerializeField] private Image ignitionTextImage;
 
+    public float TransferCharge => transferFillImage.fillAmount;
+    public float IgnitionCharge => ignitionFillImage.fillAmount;
     private Coroutine transferCoroutine;
     private Coroutine ignitionCoroutine;
     private Color blue = new Color(0f, 186f / 255f, 255f / 255f);

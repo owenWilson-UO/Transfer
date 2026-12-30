@@ -28,8 +28,6 @@ public class IgnitionThrowable : MonoBehaviour
     private GameObject handKnife;                            // ← this is the in‑hand knife model
 
     [Header("Spawn Animation")]                             // ← NEW
-    [SerializeField, Tooltip("A small fire‐in‐hand VFX prefab")]
-    private GameObject fireVFXPrefab;                        // ← NEW
     [SerializeField, Tooltip("Time (seconds) it takes to grow the knife into place")]
     private float spawnDuration = 0.3f;                      // ← NEW
 
@@ -39,26 +37,43 @@ public class IgnitionThrowable : MonoBehaviour
 
     // === Internal State ===
     private Vector3 _knifeRestScale;                         // ← NEW: store the knife’s intended final scale
+    Transform grip;
+    public Transform GripModel => grip;
+    FirstPersonMotion Motion => transfer.Motion;
+    TransferThrowable transfer;
+    public bool Available => isActiveAndEnabled && !IgnitionLockout && ignitionAmount>0 &&
+        Time.time>=_nextAllowedThrowTime;
+    public bool BladeReady => Available && Charging && grip && grip.gameObject.activeInHierarchy;
+    public void CancelPreparation()=>isPreparingThrow=false;
+    void OnDisable()
+    {
+        CancelPreparation();
+        if(grip) grip.gameObject.SetActive(false);
+    }
+    public bool Charging => isPreparingThrow;
     private bool isPreparingThrow = false;
     private float _nextAllowedThrowTime = 0f;
+    private PsylinkThrowable psylink;
+    private UpgradeManagerUI menus;
 
     void Start()
     {
+        psylink = GetComponent<PsylinkThrowable>();
+        transfer=GetComponent<TransferThrowable>();
+        menus=transfer.upgradeManagerUI;
         // Cache the knife’s “rest” scale, then hide it and set to zero
         if (handKnife != null)
         {
-            _knifeRestScale = handKnife.transform.localScale;   // ← NEW
+            LabTool.Fit(handKnife, "Ignition");
+            var fx=handKnife.GetComponentInChildren<AbilityFX>(true);
+            if(fx) { grip=fx.transform; grip.gameObject.SetActive(false); }
+            _knifeRestScale = handKnife.transform.localScale;
             handKnife.transform.localScale = Vector3.zero;      // ← NEW
             handKnife.SetActive(false);
         }
 
-        // 1) Default our ammo to the player’s max on Start
         ignitionAmount = playerUpgradeData.maxIgnitionAmount;
-
-        // (We no longer need to show it here, since SpawnHandKnife() will handle showing.)
-        // 2) If the in‑hand knife was assigned in Inspector, show it only if ammo > 0
-        //    but we want the “fire then grow” so we remove immediate SetActive(true).
-        //    handKnife.SetActive(ignitionAmount > 0);
+        if (ignitionAmount > 0) SpawnHandKnife();
 
         // 3) If leftAnimController is null, find it in children
         if (leftAnimController == null)
@@ -69,68 +84,72 @@ public class IgnitionThrowable : MonoBehaviour
             rightAnimController = GetComponentInChildren<AnimationStateController>();
     }
 
-    void Update()
+    // Both left-hand tools share Mouse0. Give a targeted Psylink press priority.
+    void LateUpdate()
     {
-        // 1) Prevent any input if we’re in lockout
-        if (IgnitionLockout)
+        HandleInput(Input.GetKeyDown(throwKey),Input.GetKeyUp(throwKey));
+    }
+
+    internal void HandleInput(bool pressed,bool released)
+    {
+        if (!Available || menus.isPaused || menus.isOpen || psylink.UsedLeftHandThisFrame)
+        {
+            isPreparingThrow = false;
             return;
+        }
 
         // 2) When player presses the throw key, begin windup only if not already preparing
-        if (Input.GetKeyDown(throwKey) 
-            && !isPreparingThrow 
-            && Time.time >= _nextAllowedThrowTime 
-            && ignitionAmount > 0)     // ← only allow windup if we have ammo
+        if(pressed && !isPreparingThrow)
         {
             isPreparingThrow = true;
-            leftAnimController.PlayLeftWindup();
+            if(Motion) leftAnimController.PlayWindup();
+            else leftAnimController.PlayLeftWindup();
         }
 
         // 3) When player releases the key, actually throw
-        if (Input.GetKeyUp(throwKey) && isPreparingThrow)
+        if (released && isPreparingThrow)
         {
             isPreparingThrow = false;
-            leftAnimController.PlayThrowLeft();
-            PerformThrow();
-            _nextAllowedThrowTime = Time.time + cooldown;
+            if (PerformThrow()) _nextAllowedThrowTime = Time.time + cooldown;
         }
     }
 
-    private void PerformThrow()
+    private bool PerformThrow()
     {
-        // --- Decrement ammo, hide the hand‐knife if we just emptied last charge ---
+        Vector3 spawnPoint = playerCamera.ViewportToWorldPoint(new Vector3(0.1f, 0.5f, 0.5f));
+        var owner = GetComponent<Rigidbody>();
+        if (!KnifePhysics.CanLaunch(owner, spawnPoint, objectToThrow)) return false;
+
+        if(Motion) Motion.Release(false);
+        else leftAnimController.PlayThrowLeft();
         ignitionAmount--;
+        if(grip) grip.gameObject.SetActive(false);
+        LabFoley.Emit(LabFoley.Cue.Heat);
         if (handKnife != null && ignitionAmount <= 0)
         {
             handKnife.SetActive(false);
         }
 
-        // --- Standard throw logic below ---
-        float spawnDistance = 0.5f;
-        Vector3 spawnPoint = playerCamera.ViewportToWorldPoint(new Vector3(0.1f, 0.5f, spawnDistance));
         Vector3 dir = playerCamera.transform.forward;
         Quaternion lookRot = Quaternion.LookRotation(dir, Vector3.up);
         Quaternion offset = Quaternion.Euler(0, 90f, 0);
         Quaternion rot = lookRot * offset;
 
         GameObject proj = Instantiate(objectToThrow, spawnPoint, rot);
+        if(Motion && grip && proj.TryGetComponent<ThrowableDetection>(out var blade)) blade.LeaveHand(grip);
         var despawner = proj.AddComponent<DespawnOnCollision>();
         despawner.maxLifetime = knifeMaxLifetime;
 
-        if (proj.TryGetComponent<Rigidbody>(out var rb))
-        {
-            rb.isKinematic = false;
-            rb.useGravity = true;
-            rb.linearVelocity = dir * throwForce + Vector3.up * throwUpwardForce;
-        }
-        else
-        {
-            Debug.LogError("Thrown prefab needs a non‑kinematic Rigidbody!", proj);
-        }
+        var rb = KnifePhysics.Prepare(proj, owner);
+        rb.useGravity = true;
+        rb.linearVelocity = dir * throwForce + Vector3.up * throwUpwardForce;
+        return true;
     }
 
     public void SetIgnitionLockout(bool enabled)
     {
         IgnitionLockout = enabled;
+        if(enabled) CancelPreparation();
         if (enabled)
         {
             ignitionAmount = 0;
@@ -139,55 +158,24 @@ public class IgnitionThrowable : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Called by HUDManager.IgnitionCooldown(): we now animate a brief fire VFX
-    /// then grow the knife back into the player’s hand over spawnDuration.
-    /// </summary>
     public void SpawnHandKnife()
     {
-        // If we’re already showing the knife (or there’s no knife assigned), do nothing
-        if (handKnife == null || handKnife.activeSelf)
-            return;
-
-        // 1) Activate the knife at zero scale
+        if (!handKnife || handKnife.activeSelf) return;
         handKnife.SetActive(true);
+        if(grip) { handKnife.transform.localScale=_knifeRestScale; return; }
         handKnife.transform.localScale = Vector3.zero;
-
-        // 2) If there’s a fire prefab, instantiate it as a child of the knife
-        GameObject fire = null;
-        if (fireVFXPrefab != null)
-        {
-            fire = Instantiate(
-                fireVFXPrefab,
-                handKnife.transform.position,
-                handKnife.transform.rotation,
-                handKnife.transform  // parent to the knife, so it moves with the player’s hand
-            );
-        }
-
-        // 3) Start a coroutine that scales the knife from 0 → rest over spawnDuration,
-        //    and destroy the fire VFX once complete.
-        StartCoroutine(FireAndGrowCoroutine(fire));
+        StartCoroutine(GrowKnife());
     }
 
-    private IEnumerator FireAndGrowCoroutine(GameObject fire)
+    private IEnumerator GrowKnife()
     {
-        float elapsed = 0f;
-
-        while (elapsed < spawnDuration)
+        float duration=Motion?Mathf.Min(spawnDuration,.18f):spawnDuration;
+        for (float elapsed=0;elapsed<duration;elapsed+=Time.deltaTime)
         {
-            elapsed += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, elapsed / spawnDuration);
-            handKnife.transform.localScale = _knifeRestScale * t;
+            handKnife.transform.localScale = _knifeRestScale * Mathf.SmoothStep(0,1,elapsed/duration);
             yield return null;
         }
-
-        // Ensure exact final scale
         handKnife.transform.localScale = _knifeRestScale;
-
-        // Destroy the fire VFX (or let it auto‐stop if your ParticleSystem does so)
-        if (fire != null)
-            Destroy(fire);
     }
 }
 

@@ -1,0 +1,490 @@
+{
+  "HoverA": {
+    "profile": "key",
+    "peak": -12,
+    "layers": [
+      [ "Keys", 2.005, 2.18, 1, 0, -3 ],
+      [ "Blade", 0.49, 0.63, 1.28, 0.003, -20 ]
+    ],
+    "publish": true
+  },
+  "HoverB": {
+    "profile": "key",
+    "peak": -12,
+    "layers": [
+      [ "Keys", 0.891, 1.14, 1.48, 0, -5 ],
+      [ "Induction", 6.4, 6.57, 1.63, 0.025, -20 ]
+    ],
+    "publish": true
+  },
+  "HoverC": {
+    "profile": "key",
+    "peak": -12,
+    "layers": [
+      [ "Keys", 6.045, 6.21, 0.89, 0, -4 ],
+      [ "Blade", 3.33, 3.59, 0.83, 0.003, -17 ]
+    ],
+    "publish": true
+  },
+  "SelectA": {
+    "profile": "key",
+    "peak": -7.5,
+    "layers": [
+      [ "Keys", 2.886, 3.12, 1, 0, -5 ],
+      [ "Keys", 4.07, 4.24, 0.8, 0.041, -4 ],
+      [ "Induction", 1.167, 1.37, 0.69, 0.056, -18, "lowpass=f=3100" ]
+    ],
+    "publish": true
+  },
+  "SelectB": {
+    "profile": "key",
+    "peak": -7.5,
+    "layers": [
+      [ "Keys", 4.93, 5.15, 1.13, 0, -6 ],
+      [ "Blade", 5.88, 6.08, 0.61, 0.021, -7 ],
+      [ "Rift", 0.892, 1.105, 1.58, 0.028, -18, "highpass=f=150" ]
+    ],
+    "publish": true
+  },
+  "SelectC": {
+    "profile": "key",
+    "peak": -7.5,
+    "layers": [
+      [ "Keys", 6.909, 7.22, 1.11, 0, -4 ],
+      [ "Coil", 7.34, 7.64, 1.42, 0.017, -11 ],
+      [ "Blade", 3.32, 3.56, 0.94, 0.067, -14 ]
+    ],
+    "publish": true
+  },
+  "Back": {
+    "profile": "key",
+    "peak": -10,
+    "layers": [
+      [ "Keys", 1.005, 1.2, 0.94, 0, -4 ],
+      [ "Keys", 4.07, 4.19, 0.66, 0.054, -7 ],
+      [ "Pressure", 3.99, 4.44, 1.42, 0.012, -17 ]
+    ],
+    "publish": true
+  },
+  "ReturnB": {
+    "profile": "key",
+    "peak": -10,
+    "layers": [
+      [ "Coil", 3.46, 3.72, 0.92, 0, -6 ],
+      [ "Keys", 6.05, 6.22, 0.7, 0.09, -9 ]
+    ],
+    "publish": false
+  },
+  "Ventilation": {
+    "profile": "room",
+    "peak": -14,
+    "layers": [
+      [ "Vent", 0.42, 13.92, 0.83, 0, -3, "highpass=f=150" ]
+    ],
+    "publish": true,
+    "crossfade": 1.46,
+    "rms": -28
+  },
+  "Facility": {
+    "profile": "room",
+    "peak": -13,
+    "layers": [
+      [ "Chamber", 0.48, 21.75, 1, 0, -3 ]
+    ],
+    "publish": true,
+    "crossfade": 2.33,
+    "rms": -26
+  },
+  "Valve": {
+    "profile": "room",
+    "peak": -9,
+    "layers": [
+      [ "Pressure", 3.89, 5.4, 0.88, 0, -6 ],
+      [ "Piston", 0.02, 1.86, 1.29, 0.12, -8, "lowpass=f=950" ]
+    ],
+    "publish": true
+  },
+  "Rail": {
+    "profile": "room",
+    "peak": -10,
+    "layers": [
+      [ "Pressure", 2.57, 4.97, 1.16, 0, -6 ],
+      [ "Blade", 8.55, 8.88, 0.51, 1.17, -9, "lowpass=f=2000" ]
+    ],
+    "publish": true
+  },
+  "InsideGlass": {
+    "profile": "score",
+    "peak": -8,
+    "layers": [
+      [ "Suspension", 0, 87.7, 1, 0, -3 ]
+    ],
+    "publish": true,
+    "crossfade": 3,
+    "rms": -22
+  },
+  "PedalStudy": {
+    "profile": "score",
+    "peak": -8,
+    "layers": [
+      [ "Glass", 0.1, 59.6, 1, 0, -3 ]
+    ],
+    "publish": false,
+    "crossfade": 3.5,
+    "rms": -22
+  },
+  "Traverse": {
+    "profile": "body",
+    "peak": -8,
+    "layers": [
+      [ "Pressure", 2.65, 3.94, 1.2, 0, -9, "lowpass=f=3100" ],
+      [ "Rift", 0.32, 0.93, 0.72, 0.015, -6 ],
+      [ "Keys", 4.931, 5.1, 0.85, 1.014, -8 ]
+    ],
+    "publish": true
+  },
+  "Start": {
+    "profile": "shift",
+    "peak": -6,
+    "layers": [
+      [ "Keys", 2.89, 3.14, 1.23, 0, -4 ],
+      [ "Induction", 1.24, 1.84, -1.27, 0, -13, "lowpass=f=4000" ],
+      [ "Pressure", 2.64, 4.83, 1.64, 0, -9 ],
+      [ "Rift", 0.465, 1.25, 0.83, 0.08, -5 ],
+      [ "Piston", 0.027, 1.9, 1.25, 0.66, -5 ]
+    ],
+    "publish": true
+  },
+  "StartB": {
+    "profile": "shift",
+    "peak": -6,
+    "layers": [
+      [ "Blade", 5.81, 6.09, 1, 0, -5 ],
+      [ "Pressure", 3.86, 4.94, -0.98, 0, -7 ],
+      [ "Rift", 0.69, 1.23, 1, 0.71, -4 ]
+    ],
+    "publish": false
+  },
+  "Ignition": {
+    "profile": "thermal",
+    "peak": -16,
+    "layers": [
+      [ "Pilot", 0.26, 11.44, 1.6, 0, -8, "highpass=f=80,lowpass=f=1600" ],
+      [ "Embers", 0.07, 8.88, 0.86, 0.12, -11, "lowpass=f=6200" ],
+      [ "Burner", 0.79, 11.61, 1.05, 0, -11, "highpass=f=240,lowpass=f=5400" ]
+    ],
+    "publish": true,
+    "crossfade": 1.1,
+    "rms": -32
+  },
+  "EmberB": {
+    "profile": "thermal",
+    "peak": -16,
+    "layers": [
+      [ "Embers", 0.61, 8.43, 0.72, 0, -8 ],
+      [ "Induction", 2, 4.11, 0.47, 0.37, -18, "lowpass=f=1300" ]
+    ],
+    "publish": false,
+    "crossfade": 0.83,
+    "rms": -32
+  },
+  "Electrical": {
+    "profile": "body",
+    "peak": -12,
+    "layers": [
+      [ "Induction", 1.165, 1.49, 1.18, 0, -6 ],
+      [ "Coil", 0.626, 0.91, 1.47, 0.012, -9 ]
+    ],
+    "publish": true
+  },
+  "Flip": {
+    "profile": "body",
+    "peak": -9,
+    "layers": [
+      [ "Blade", 0.404, 0.71, 1.27, 0, -5 ],
+      [ "Shear", 0.165, 0.356, 0.84, 0.041, -10 ],
+      [ "Induction", 4.62, 4.83, 1.28, 0.072, -15 ]
+    ],
+    "publish": true
+  },
+  "Catch": {
+    "profile": "body",
+    "peak": -10,
+    "layers": [
+      [ "Keys", 6.049, 6.23, 0.71, 0, -8 ],
+      [ "Blade", 5.88, 6.1, 0.76, 0, -5, "lowpass=f=3500" ]
+    ],
+    "publish": true
+  },
+  "FlipB": {
+    "profile": "body",
+    "peak": -9,
+    "layers": [
+      [ "Coil", 3.46, 3.72, 0.92, 0, -6 ],
+      [ "Rift", 0.75, 0.955, 1.13, 0.04, -10 ]
+    ],
+    "publish": false
+  },
+  "Cast": {
+    "profile": "body",
+    "peak": -6,
+    "layers": [
+      [ "Blade", 8.552, 8.89, 1.26, 0, -5 ],
+      [ "Shear", 0.145, 0.46, 0.84, 0, -6 ],
+      [ "Induction", 1.161, 1.49, 0.78, 0.053, -9 ],
+      [ "Rift", 0.825, 1.1, 1.54, 0.01, -9 ]
+    ],
+    "publish": true
+  },
+  "CastB": {
+    "profile": "body",
+    "peak": -6,
+    "layers": [
+      [ "Blade", 5.81, 6.09, 1, 0, -5 ],
+      [ "Coil", 5.571, 6.15, 1.71, 0.021, -7 ],
+      [ "Rift", 0.51, 1.1, 1.44, 0, -6 ]
+    ],
+    "publish": false
+  },
+  "ShiftBay": {
+    "profile": "shift",
+    "peak": -4,
+    "layers": [
+      [ "Induction", 1.166, 1.41, -1.75, 0, -10, "lowpass=f=5900" ],
+      [ "Rift", 0.696, 1.19, 1.52, 0, -4 ],
+      [ "Shear", 0.178, 0.382, -0.82, 0.022, -9 ],
+      [ "Piston", 0.036, 1.55, 1.53, 0.155, -4, "aecho=0.86:0.8:33|58.74:0.16|0.08320000000000001" ],
+      [ "Coil", 7.322, 7.711, 0.83, 0.215, -13, "aecho=0.86:0.8:33|58.74:0.16|0.08320000000000001" ],
+      [ "Blade", 3.318, 3.81, 0.73, 0.264, -17, "aecho=0.86:0.8:33|58.74:0.16|0.08320000000000001" ]
+    ],
+    "publish": true
+  },
+  "ShiftHall": {
+    "profile": "shift",
+    "peak": -4,
+    "layers": [
+      [ "Induction", 1.166, 1.41, -1.75, 0, -10, "lowpass=f=5900" ],
+      [ "Rift", 0.696, 1.19, 1.52, 0, -4 ],
+      [ "Shear", 0.178, 0.382, -0.82, 0.022, -9 ],
+      [ "Piston", 0.036, 1.55, 1.53, 0.155, -4, "aecho=0.86:0.8:76|135.28:0.34|0.1768" ],
+      [ "Coil", 7.322, 7.711, 0.83, 0.215, -13, "aecho=0.86:0.8:76|135.28:0.34|0.1768" ],
+      [ "Blade", 3.318, 3.81, 0.73, 0.264, -17, "aecho=0.86:0.8:76|135.28:0.34|0.1768" ]
+    ],
+    "publish": true
+  },
+  "ShiftB": {
+    "profile": "shift",
+    "peak": -4,
+    "layers": [
+      [ "Pressure", 3.92, 4.56, -2, 0, -7 ],
+      [ "Coil", 0.61, 0.851, 0.87, 0.073, -10 ],
+      [ "Rift", 0.81, 1.42, 0.79, 0.12, -4 ],
+      [ "Piston", 0.04, 1.45, 1.97, 0.177, -8 ]
+    ],
+    "publish": false
+  },
+  "Converge": {
+    "profile": "body",
+    "peak": -13,
+    "layers": [
+      [
+        "Induction",
+        1.165,
+        1.36,
+        -1.84,
+        0,
+        -7
+      ],
+      [
+        "Coil",
+        0.626,
+        0.91,
+        -1.69,
+        0,
+        -10
+      ]
+    ],
+    "publish": true
+  },
+  "Condense": {
+    "profile": "body",
+    "peak": -13,
+    "layers": [
+      [
+        "Rift",
+        0.825,
+        1.1,
+        1.69,
+        0,
+        -8
+      ],
+      [
+        "Blade",
+        0.48,
+        0.625,
+        1.52,
+        0.018,
+        -13
+      ]
+    ],
+    "publish": true
+  },
+  "ArcHold": {
+    "profile": "body",
+    "peak": -21,
+    "layers": [
+      [
+        "Coil",
+        1.4,
+        4.9,
+        0.84,
+        0,
+        -8,
+        "lowpass=f=1400"
+      ],
+      [
+        "Induction",
+        1.1,
+        4,
+        0.69,
+        0,
+        -15,
+        "lowpass=f=2250"
+      ]
+    ],
+    "publish": true,
+    "crossfade": 0.35,
+    "rms": -36
+  },
+  "SparkTip": {
+    "profile": "thermal",
+    "peak": -14,
+    "layers": [
+      [
+        "Embers",
+        2.17,
+        2.38,
+        1.68,
+        0,
+        -6
+      ],
+      [
+        "Keys",
+        6.049,
+        6.16,
+        1.6,
+        0,
+        -16
+      ]
+    ],
+    "publish": true
+  },
+  "Kindle": {
+    "profile": "thermal",
+    "peak": -12,
+    "layers": [
+      [
+        "Pilot",
+        0.26,
+        0.84,
+        1.59,
+        0,
+        -7
+      ],
+      [
+        "Burner",
+        0.88,
+        1.29,
+        1.42,
+        0.023,
+        -8
+      ]
+    ],
+    "publish": true
+  },
+  "Crucible": {
+    "profile": "thermal",
+    "peak": -12,
+    "layers": [
+      [
+        "Burner",
+        2.4,
+        2.9,
+        0.93,
+        0,
+        -10
+      ],
+      [
+        "Shear",
+        0.178,
+        0.39,
+        -0.76,
+        0.024,
+        -11
+      ],
+      [
+        "Embers",
+        0.45,
+        0.91,
+        1.3,
+        0.014,
+        -6
+      ]
+    ],
+    "publish": true
+  },
+  "Fracture": {
+    "profile": "thermal",
+    "peak": -11,
+    "layers": [
+      [
+        "Embers",
+        1.7,
+        2.19,
+        1.67,
+        0,
+        -8
+      ],
+      [
+        "Blade",
+        3.318,
+        3.61,
+        1.43,
+        0.02,
+        -13
+      ],
+      [
+        "Keys",
+        4.07,
+        4.24,
+        0.81,
+        0,
+        -14
+      ]
+    ],
+    "publish": true
+  },
+  "Cinders": {
+    "profile": "thermal",
+    "peak": -14,
+    "layers": [
+      [
+        "Embers",
+        5.1,
+        5.72,
+        1.3,
+        0,
+        -6
+      ],
+      [
+        "Burner",
+        1.6,
+        1.96,
+        1.5,
+        0,
+        -11
+      ]
+    ],
+    "publish": true
+  }
+}

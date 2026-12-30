@@ -1,0 +1,6 @@
+{
+  "name": "Transfer.Review.Tests",
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

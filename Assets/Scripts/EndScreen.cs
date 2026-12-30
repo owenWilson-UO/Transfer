@@ -81,26 +81,12 @@ public class EndScreen : MonoBehaviour
         //need to detect if the last input was from the keyboard or not
         //to determine if we should select the ui element when the level is complete or not
         bool gamepadUsed = Gamepad.current != null && Gamepad.current.wasUpdatedThisFrame;
-        bool keyboardOrMouseUsed = false;
-
-        // Detect keyboard input
-        foreach (KeyControl key in Keyboard.current.allKeys)
-        {
-            if (key.wasPressedThisFrame)
-            {
-                keyboardOrMouseUsed = true;
-                break;
-            }
-        }
-
-        // Detect mouse input
-        if (Mouse.current.leftButton.wasPressedThisFrame ||
-            Mouse.current.rightButton.wasPressedThisFrame ||
-            Mouse.current.middleButton.wasPressedThisFrame ||
-            Mouse.current.delta.ReadValue() != Vector2.zero)
-        {
-            keyboardOrMouseUsed = true;
-        }
+        var mouse = Mouse.current;
+        bool keyboardOrMouseUsed = Keyboard.current?.anyKey.wasPressedThisFrame == true ||
+            (mouse != null && (mouse.leftButton.wasPressedThisFrame ||
+                               mouse.rightButton.wasPressedThisFrame ||
+                               mouse.middleButton.wasPressedThisFrame ||
+                               mouse.delta.ReadValue() != Vector2.zero));
 
         // Determine last input source based on what happened this frame
         if (keyboardOrMouseUsed)

@@ -1,0 +1,121 @@
+MainMenu 1 sources, 1 active listeners
+Director - auto=False loop=False active=True
+IntroSequence 19 sources, 1 active listeners
+knife throwing knife throwing auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Lightning aura (1) knife lightining sfx auto=False loop=False active=True
+Door_R pressure_release_02 auto=False loop=False active=True
+Door_R pressure_release_02 auto=False loop=False active=True
+TRIMMED_sliding sfx TRIMMED_sliding sfx auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+walk Trimmed Walking SFX auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Door_Left_01 (1) - auto=False loop=False active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Door_R pressure_release_02 auto=False loop=False active=True
+Door_Left_01 - auto=False loop=False active=True
+Player Trimmed Walking SFX auto=False loop=False active=True
+Level1 17 sources, 1 active listeners
+Door_R pressure_release_02 auto=False loop=False active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+knife throwing knife throwing auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Lightning aura (1) knife lightining sfx auto=False loop=False active=True
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Fan_Wings_01 - auto=True loop=True active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+walk Trimmed Walking SFX auto=False loop=False active=True
+Door_Left_01 (1) - auto=False loop=False active=True
+Player Trimmed Walking SFX auto=False loop=False active=True
+Door_R pressure_release_02 auto=False loop=False active=True
+Fan_Wings_01 - auto=True loop=True active=True
+TRIMMED_sliding sfx TRIMMED_sliding sfx auto=False loop=False active=True
+Level2 57 sources, 1 active listeners
+Door_L pressure_release_02 auto=False loop=False active=True
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=True loop=True active=False
+VFX_Fire_01_Medium (9) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (9) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+green_torch (3) SFX_FireMedium_L auto=False loop=True active=False
+knife throwing knife throwing auto=False loop=False active=True
+VFX_Fire_01_Medium (6) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (8) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (7) SFX_FireMedium_L auto=False loop=True active=False
+green_torch (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (5) SFX_FireMedium_L auto=False loop=True active=False
+Lightning aura (1) knife lightining sfx auto=False loop=False active=True
+VFX_Fire_01_Medium (2) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium SFX_FireMedium_L auto=False loop=True active=False
+Player Trimmed Walking SFX auto=False loop=False active=True
+VFX_Fire_01_Medium (5) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (7) SFX_FireMedium_L auto=False loop=True active=False
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+TRIMMED_sliding sfx TRIMMED_sliding sfx auto=False loop=False active=True
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (12) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (8) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (4) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (3) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (3) SFX_FireMedium_L auto=False loop=True active=False
+green_torch SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (11) SFX_FireMedium_L auto=False loop=True active=False
+green_torch (2) SFX_FireMedium_L auto=False loop=True active=False
+Door_R pressure_release_02 auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+walk Trimmed Walking SFX auto=False loop=False active=True
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (13) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+Door_L pressure_release_02 auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+psylink idle sfx psylink knife idle auto=False loop=False active=True
+VFX_Fire_01_Medium SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (6) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (4) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=False
+VFX_Fire_01_Medium (10) SFX_FireMedium_L auto=False loop=True active=False
+green_torch (4) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (7) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (1) SFX_FireMedium_L auto=False loop=True active=False
+green_torch (3) SFX_FireMedium_L auto=False loop=True active=False
+VFX_Fire_01_Medium (8) SFX_FireMedium_L auto=False loop=True active=False
+Door_R pressure_release_02 auto=False loop=False active=True
+psylink object trimmed psylink object sound auto=False loop=False active=True
+Level3 14 sources, 1 active listeners
+Door_R pressure_release_02 auto=False loop=False active=True
+Transfer Throw SFX knife throwing auto=False loop=False active=True
+Lightning aura (1) knife lightining sfx auto=False loop=False active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Sliding SFX TRIMMED_sliding sfx auto=False loop=False active=True
+Player Trimmed Walking SFX auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Door_L pressure_release_02 auto=False loop=False active=True
+Door_R pressure_release_02 auto=False loop=False active=True
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=True
+Relay07 7 sources, 1 active listeners
+Lightning aura (1) knife lightining sfx auto=False loop=False active=True
+Player Trimmed Walking SFX auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Teleport trimmed Intant Transmission auto=False loop=False active=True
+Lightning aura knife lightining sfx auto=False loop=False active=True
+VFX_Fire_01_Small_Simple SFX_FireSmall_L auto=True loop=True active=True

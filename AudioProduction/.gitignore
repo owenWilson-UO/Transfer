@@ -1,0 +1,7 @@
+# Local continuation data and reproducible renders. Originals and recipes stay versionable.
+Originals/*.dat
+Selected/*.wav
+Candidates/*.wav
+Processed/
+Review/*.mp3
+Review/*.wav

@@ -20,7 +20,9 @@ public class AbilityPickup : MonoBehaviour
     {
         firstTimeGrabbed = playerUpgradeData.maxTransferAmount == 0;
         lightningAudio = lightning.GetComponent<AudioSource>();
+        if(lightningAudio) lightningAudio.clip=Resources.Load<AudioClip>("Cues/Contact");
 
+        if(firstTimeGrabbed) LabStation.Dress(this,AbilityFX.Effect.Transfer);
         if (!firstTimeGrabbed)
         {
             magicCircle.SetActive(false);
@@ -34,8 +36,12 @@ public class AbilityPickup : MonoBehaviour
         transform.Rotate(Vector3.up * speed * Time.deltaTime, Space.Self);
     }
 
+    private bool claimed;
     private void OnTriggerEnter(Collider other)
     {
+        if(claimed || !other.CompareTag("Player")) return;
+        claimed=true;
+        LabStation.Pulse(transform.position,AbilityFX.Effect.Transfer);
         if (other.CompareTag("Player"))
         {
             StartCoroutine(Despawn());

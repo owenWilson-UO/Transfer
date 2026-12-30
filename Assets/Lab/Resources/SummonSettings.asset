@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f9bd9ebedaf9ad44a733b87c07e4a0f, type: 3}
+  m_Name: SummonSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SummonSettings
+  playbackSpeed: 1
+  transferDuration: 0.54
+  ignitionDuration: 0.72
+  recoveryDuration: 0.255
+  materializationSpeed: 1
+  dissolveDirection: 1
+  dissolveNoise: 0.14
+  magmaIntensity: 1
+  flameIntensity: 1
+  electricalIntensity: 1
+  emissiveStrength: 1
+  hoverDistance: 0.024
+  hoverAmplitude: 0.003
+  particleDensity: 1

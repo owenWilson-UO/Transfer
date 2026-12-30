@@ -26,6 +26,9 @@ public class PsylinkThrowable : MonoBehaviour
 
     public bool psylinkInSight {  get; private set; }
     public bool readyToThrow;
+    public bool UsedLeftHandThisFrame => lastLaunchFrame == Time.frameCount;
+    private int lastLaunchFrame = -1;
+    private bool launchRequested;
     [SerializeField] private GameObject projectile;
     private bool playDespawn = false;
     public List<PsylinkAndObject> activePsylinks { get; private set; }
@@ -38,11 +41,16 @@ public class PsylinkThrowable : MonoBehaviour
 
     private void OnEnable()
     {
+        throwButton.action.performed += RequestLaunch;
         throwButton.action.Enable();
     }
 
+    private void RequestLaunch(InputAction.CallbackContext _) => launchRequested = true;
+
     private void OnDisable()
     {
+        throwButton.action.performed -= RequestLaunch;
+        launchRequested = false;
         throwButton.action.Disable();
     }
 
@@ -51,7 +59,11 @@ public class PsylinkThrowable : MonoBehaviour
         //This is the logic for changing the crosshair when the player is looking
         //at a psyling interactable object (object with the PsylinkInteractable tag)
         RaycastHit hit;
-        psylinkInSight = Physics.Raycast(cam.position, cam.forward, out hit, 30f) && hit.transform.CompareTag("PsylinkInteractable") && !activePsylinks.Any(item => item.obj == hit.transform.gameObject) && !hit.transform.GetComponent<PsylinkInteractableObject>().isMoving && playerUpgradeData.maxPsylinkAmount > 0;
+        psylinkInSight = Physics.Raycast(cam.position, cam.forward, out hit, 30f) &&
+            hit.transform.CompareTag("PsylinkInteractable") &&
+            hit.transform.TryGetComponent<PsylinkInteractableObject>(out var target) &&
+            !target.isMoving && playerUpgradeData.maxPsylinkAmount > 0 &&
+            !activePsylinks.Any(item => item.obj == hit.transform.gameObject);
         if (psylinkInSight && readyToThrow)
         {
             dot.color = new(dot.color.r, dot.color.g, dot.color.b, 0f);
@@ -87,7 +99,7 @@ public class PsylinkThrowable : MonoBehaviour
             leftAnimController.PlayPsylinkWindup(false);
         }
 
-        if (throwButton.action.triggered && !upgradeManagerUI.isOpen)
+        if (launchRequested && !upgradeManagerUI.isOpen && !upgradeManagerUI.isPaused)
         {
             if (psylinkInSight && readyToThrow) //later on add max Psylink var and skill tree upgrades
             {
@@ -96,15 +108,16 @@ public class PsylinkThrowable : MonoBehaviour
                     Destroy(activePsylinks[0].psylink);
                     activePsylinks.RemoveAt(0);
                 }
+                lastLaunchFrame = Time.frameCount;
                 leftAnimController.PlayPsylinkThrow();
-                Throw(hit.point); // We pass in the exact point of the interactable that the
-                                  // player is looking at so when the user throws the psylink, it goes straight to that point
+                Throw(hit);
                 readyToThrow = false;
             }
         }
+        launchRequested = false;
     }
 
-    private void Throw(Vector3 point)
+    private void Throw(RaycastHit hit)
     {
         PsylinkDetection pd = projectile.GetComponent<PsylinkDetection>();
         pd.StopSpawnCoroutine();
@@ -116,8 +129,8 @@ public class PsylinkThrowable : MonoBehaviour
         projectileThrow.transform.rotation = Quaternion.LookRotation(new Ray(cam.position, cam.forward).direction);
         Quaternion tilt = Quaternion.Euler(90f, 0f, 0f);
         projectileThrow.transform.rotation = projectileThrow.transform.rotation * tilt;
-        Rigidbody projectileRB = projectileThrow.GetComponent<Rigidbody>();
-        StartCoroutine(MoveToTarget(projectileThrow.transform, point, 0.25f));
+        projectileThrow.GetComponent<PsylinkDetection>().Launch(hit.normal);
+        StartCoroutine(MoveToTarget(projectileThrow.transform, hit.point, 0.25f));
     }
 
     private IEnumerator MoveToTarget(Transform obj, Vector3 target, float duration)
@@ -127,14 +140,21 @@ public class PsylinkThrowable : MonoBehaviour
 
         while (elapsed < duration)
         {
-            if (obj == null) yield break; //In case it's destroyed mid flight
+            if (!obj) { readyToThrow = true; yield break; }
+            if (obj.parent) yield break; // Already attached to the moving platform.
             obj.position = Vector3.Lerp(start, target, elapsed / duration);
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        if (obj != null)
-            obj.position = target;
+        if (obj && !obj.parent) obj.position = target;
+        yield return new WaitForFixedUpdate();
+        yield return new WaitForFixedUpdate();
+        if (!obj || !obj.GetComponent<PsylinkDetection>().targetHit)
+        {
+            if (obj) Destroy(obj.gameObject);
+            readyToThrow = true;
+        }
     }
 
     private void OnDrawGizmos()

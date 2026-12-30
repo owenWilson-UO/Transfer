@@ -21627,7 +21627,7 @@ MonoBehaviour:
   tiltSpeed: 8
   playerCamera: {fileID: 7656692244832652175}
   baseFOV: 110
-  sprintFOV: 140
+  sprintFOV: 85
   fovLerpSpeed: 3
   scaleLerpSpeed: 8
   lightning: {fileID: 3294350234518447903}
@@ -23104,7 +23104,7 @@ MonoBehaviour:
   tiltSpeed: 8
   playerCamera: {fileID: 7656692244832652175}
   baseFOV: 110
-  sprintFOV: 140
+  sprintFOV: 85
   fovLerpSpeed: 3
   scaleLerpSpeed: 8
   lightning: {fileID: 0}

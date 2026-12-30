@@ -8,7 +8,7 @@ public class AudioClipDesync : MonoBehaviour
 
     void Start()
     {
-        AudioSource[] allSources = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        AudioSource[] allSources = FindObjectsByType<AudioSource>();
         List<AudioSource> matchingSources = new List<AudioSource>();
 
         foreach (AudioSource source in allSources)

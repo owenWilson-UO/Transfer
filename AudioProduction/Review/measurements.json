@@ -1,0 +1,470 @@
+{
+  "HoverA": {
+    "seconds": 0.175,
+    "dBTP": -11.8,
+    "LUFS": null,
+    "rmsDB": -36.59,
+    "crestDB": 24.59,
+    "bandPercent": [
+      64.85,
+      7.48,
+      27.67
+    ],
+    "seamJump": 0.0
+  },
+  "HoverB": {
+    "seconds": 0.1683,
+    "dBTP": -11.7,
+    "LUFS": null,
+    "rmsDB": -39.75,
+    "crestDB": 27.75,
+    "bandPercent": [
+      0.03,
+      14.85,
+      85.12
+    ],
+    "seamJump": 0.0
+  },
+  "HoverC": {
+    "seconds": 0.3163,
+    "dBTP": -12.0,
+    "LUFS": null,
+    "rmsDB": -36.06,
+    "crestDB": 24.06,
+    "bandPercent": [
+      20.61,
+      18.9,
+      60.5
+    ],
+    "seamJump": 0.0
+  },
+  "SelectA": {
+    "seconds": 0.3502,
+    "dBTP": -7.5,
+    "LUFS": null,
+    "rmsDB": -30.06,
+    "crestDB": 22.56,
+    "bandPercent": [
+      17.21,
+      55.51,
+      27.28
+    ],
+    "seamJump": 0.0
+  },
+  "SelectB": {
+    "seconds": 0.3489,
+    "dBTP": -7.4,
+    "LUFS": null,
+    "rmsDB": -31.51,
+    "crestDB": 24.01,
+    "bandPercent": [
+      0.88,
+      67.2,
+      31.92
+    ],
+    "seamJump": 0.0
+  },
+  "SelectC": {
+    "seconds": 0.3223,
+    "dBTP": -6.8,
+    "LUFS": null,
+    "rmsDB": -33.23,
+    "crestDB": 25.73,
+    "bandPercent": [
+      0.01,
+      46.33,
+      53.65
+    ],
+    "seamJump": 0.0
+  },
+  "Back": {
+    "seconds": 0.3289,
+    "dBTP": -9.5,
+    "LUFS": null,
+    "rmsDB": -31.19,
+    "crestDB": 21.19,
+    "bandPercent": [
+      9.05,
+      68.55,
+      22.41
+    ],
+    "seamJump": 0.0
+  },
+  "ReturnB": {
+    "seconds": 0.3329,
+    "dBTP": -9.7,
+    "LUFS": null,
+    "rmsDB": -33.99,
+    "crestDB": 23.99,
+    "bandPercent": [
+      15.8,
+      28.59,
+      55.62
+    ],
+    "seamJump": 0.0
+  },
+  "Ventilation": {
+    "seconds": 14.8051,
+    "dBTP": -14.7,
+    "LUFS": -25.6,
+    "rmsDB": -28.0,
+    "crestDB": 13.25,
+    "bandPercent": [
+      10.25,
+      89.45,
+      0.3
+    ],
+    "seamJump": 0.005774658173322678
+  },
+  "Facility": {
+    "seconds": 18.94,
+    "dBTP": -14.2,
+    "LUFS": -25.0,
+    "rmsDB": -26.0,
+    "crestDB": 11.82,
+    "bandPercent": [
+      83.01,
+      16.93,
+      0.06
+    ],
+    "seamJump": 0.0013377517461776733
+  },
+  "Valve": {
+    "seconds": 1.7159,
+    "dBTP": -9.0,
+    "LUFS": -21.5,
+    "rmsDB": -26.62,
+    "crestDB": 17.62,
+    "bandPercent": [
+      64.0,
+      34.9,
+      1.1
+    ],
+    "seamJump": 0.0
+  },
+  "Rail": {
+    "seconds": 2.069,
+    "dBTP": -10.0,
+    "LUFS": -23.1,
+    "rmsDB": -28.41,
+    "crestDB": 18.41,
+    "bandPercent": [
+      0.17,
+      72.2,
+      27.63
+    ],
+    "seamJump": 0.0
+  },
+  "InsideGlass": {
+    "seconds": 84.7,
+    "dBTP": -8.0,
+    "LUFS": -19.9,
+    "rmsDB": -22.07,
+    "crestDB": 14.07,
+    "bandPercent": [
+      42.27,
+      57.73,
+      0.0
+    ],
+    "seamJump": 0.0067901890724897385
+  },
+  "PedalStudy": {
+    "seconds": 56.0,
+    "dBTP": -9.0,
+    "LUFS": -21.2,
+    "rmsDB": -22.0,
+    "crestDB": 13.02,
+    "bandPercent": [
+      86.21,
+      13.79,
+      0.0
+    ],
+    "seamJump": 0.0005035251379013062
+  },
+  "Traverse": {
+    "seconds": 1.2128,
+    "dBTP": -7.0,
+    "LUFS": -20.8,
+    "rmsDB": -23.67,
+    "crestDB": 15.67,
+    "bandPercent": [
+      29.34,
+      65.19,
+      5.47
+    ],
+    "seamJump": 0.0
+  },
+  "Start": {
+    "seconds": 2.1584,
+    "dBTP": -5.9,
+    "LUFS": -18.7,
+    "rmsDB": -22.56,
+    "crestDB": 16.56,
+    "bandPercent": [
+      72.28,
+      24.17,
+      3.55
+    ],
+    "seamJump": 0.0
+  },
+  "StartB": {
+    "seconds": 1.25,
+    "dBTP": -6.0,
+    "LUFS": -19.8,
+    "rmsDB": -24.99,
+    "crestDB": 18.99,
+    "bandPercent": [
+      13.22,
+      78.7,
+      8.08
+    ],
+    "seamJump": 0.0
+  },
+  "Ignition": {
+    "seconds": 9.2642,
+    "dBTP": -17.6,
+    "LUFS": -29.4,
+    "rmsDB": -32.0,
+    "crestDB": 14.35,
+    "bandPercent": [
+      4.23,
+      95.09,
+      0.67
+    ],
+    "seamJump": 0.0012695426121354103
+  },
+  "EmberB": {
+    "seconds": 10.0311,
+    "dBTP": -15.8,
+    "LUFS": -42.0,
+    "rmsDB": -47.35,
+    "crestDB": 31.35,
+    "bandPercent": [
+      1.59,
+      94.26,
+      4.15
+    ],
+    "seamJump": 0.0002513231011107564
+  },
+  "Electrical": {
+    "seconds": 0.2754,
+    "dBTP": -12.0,
+    "LUFS": null,
+    "rmsDB": -30.13,
+    "crestDB": 18.13,
+    "bandPercent": [
+      39.47,
+      16.14,
+      44.39
+    ],
+    "seamJump": 0.0
+  },
+  "Flip": {
+    "seconds": 0.2684,
+    "dBTP": -8.5,
+    "LUFS": null,
+    "rmsDB": -29.4,
+    "crestDB": 20.4,
+    "bandPercent": [
+      0.93,
+      61.94,
+      37.14
+    ],
+    "seamJump": 0.0
+  },
+  "Catch": {
+    "seconds": 0.2895,
+    "dBTP": -10.0,
+    "LUFS": null,
+    "rmsDB": -32.19,
+    "crestDB": 22.19,
+    "bandPercent": [
+      38.18,
+      54.93,
+      6.89
+    ],
+    "seamJump": 0.0
+  },
+  "FlipB": {
+    "seconds": 0.2826,
+    "dBTP": -9.0,
+    "LUFS": null,
+    "rmsDB": -29.42,
+    "crestDB": 20.42,
+    "bandPercent": [
+      41.11,
+      43.59,
+      15.3
+    ],
+    "seamJump": 0.0
+  },
+  "Cast": {
+    "seconds": 0.4748,
+    "dBTP": -6.0,
+    "LUFS": -21.3,
+    "rmsDB": -27.13,
+    "crestDB": 21.13,
+    "bandPercent": [
+      21.74,
+      40.33,
+      37.93
+    ],
+    "seamJump": 0.0
+  },
+  "CastB": {
+    "seconds": 0.4097,
+    "dBTP": -6.0,
+    "LUFS": -21.3,
+    "rmsDB": -25.19,
+    "crestDB": 19.19,
+    "bandPercent": [
+      36.75,
+      45.83,
+      17.42
+    ],
+    "seamJump": 0.0
+  },
+  "ShiftBay": {
+    "seconds": 1.2033,
+    "dBTP": -4.0,
+    "LUFS": -15.7,
+    "rmsDB": -18.74,
+    "crestDB": 14.74,
+    "bandPercent": [
+      75.05,
+      24.32,
+      0.63
+    ],
+    "seamJump": 0.0
+  },
+  "ShiftHall": {
+    "seconds": 1.2798,
+    "dBTP": -4.0,
+    "LUFS": -15.1,
+    "rmsDB": -18.38,
+    "crestDB": 14.38,
+    "bandPercent": [
+      72.11,
+      27.08,
+      0.81
+    ],
+    "seamJump": 0.0
+  },
+  "ShiftB": {
+    "seconds": 0.8928,
+    "dBTP": -3.9,
+    "LUFS": -17.7,
+    "rmsDB": -21.51,
+    "crestDB": 17.51,
+    "bandPercent": [
+      52.0,
+      43.37,
+      4.63
+    ],
+    "seamJump": 0.0
+  },
+  "Converge": {
+    "seconds": 0.1681,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -31.12,
+    "crestDB": 18.12,
+    "bandPercent": [
+      11.1,
+      20.72,
+      68.17
+    ],
+    "seamJump": 0.0
+  },
+  "Condense": {
+    "seconds": 0.1627,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -27.99,
+    "crestDB": 14.99,
+    "bandPercent": [
+      28.35,
+      66.59,
+      5.06
+    ],
+    "seamJump": 0.0
+  },
+  "ArcHold": {
+    "seconds": 3.8529,
+    "dBTP": -21.0,
+    "LUFS": -48.8,
+    "rmsDB": -52.42,
+    "crestDB": 31.42,
+    "bandPercent": [
+      4.6,
+      90.3,
+      5.1
+    ],
+    "seamJump": 0.0002791753504425287
+  },
+  "SparkTip": {
+    "seconds": 0.125,
+    "dBTP": -14.0,
+    "LUFS": null,
+    "rmsDB": -23.77,
+    "crestDB": 9.77,
+    "bandPercent": [
+      34.76,
+      58.85,
+      6.39
+    ],
+    "seamJump": 0.0
+  },
+  "Kindle": {
+    "seconds": 0.3648,
+    "dBTP": -12.0,
+    "LUFS": null,
+    "rmsDB": -23.62,
+    "crestDB": 11.62,
+    "bandPercent": [
+      11.52,
+      87.42,
+      1.06
+    ],
+    "seamJump": 0.0
+  },
+  "Crucible": {
+    "seconds": 0.5376,
+    "dBTP": -11.9,
+    "LUFS": -21.2,
+    "rmsDB": -24.42,
+    "crestDB": 12.42,
+    "bandPercent": [
+      14.17,
+      80.83,
+      5.0
+    ],
+    "seamJump": 0.0
+  },
+  "Fracture": {
+    "seconds": 0.2934,
+    "dBTP": -10.8,
+    "LUFS": null,
+    "rmsDB": -32.96,
+    "crestDB": 21.96,
+    "bandPercent": [
+      24.15,
+      26.64,
+      49.2
+    ],
+    "seamJump": 0.0
+  },
+  "Cinders": {
+    "seconds": 0.4769,
+    "dBTP": -13.7,
+    "LUFS": -28.7,
+    "rmsDB": -32.74,
+    "crestDB": 18.74,
+    "bandPercent": [
+      4.88,
+      93.85,
+      1.27
+    ],
+    "seamJump": 0.0
+  }
+}

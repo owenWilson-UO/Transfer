@@ -1,0 +1,86 @@
+# Transfer audio production
+
+## Start with the review
+
+[Watch the 14-second Unity take](AudioProduction/Review/Transfer.mp4) or [hear the captured mixer](AudioProduction/Review/UnityRun.wav). The camera passes through Control 03, terminal navigation and Back, loads Relay 07 and shows an equipped flame, roll, catch, throw and mid-flight transfer. This is an automated test run with an editor-only inventory grant. It leaves progression alone. The video captures the game cameras, without the overlay HUD. The only edits to the audio are 40 ms and 80 ms edge fades and output encoding.
+
+- [Console comparison](AudioProduction/Review/Console.wav) plays hover A, B, C, selection A, B, C, then Back, with gaps.
+- [Inside the Glass](AudioProduction/Selected/InsideGlass.wav) is the full 84.7 s score loop. [Room loop](AudioProduction/Selected/Facility.wav) and [intake](AudioProduction/Selected/Ventilation.wav) play on independent clocks.
+- [Longer audition](AudioProduction/Review/Transfer.wav) is a scripted offline mix including two room responses. The MP4 uses Unity's own performance. [Loop joins](AudioProduction/Review/Seams.wav) puts each join at the middle of its four-second window, in order of room, intake, burner and score.
+- [Alternate cuts](AudioProduction/Review/Options.wav) plays return B, camera, start A/B, arc, roll, catch, roll B, cast A/B and three arrivals.
+- [Direction and event briefs](AUDIO_DIRECTION.md) define the creative gate. All decisions are pending the owner's review. Producing a candidate or putting it into the test build does not approve it.
+
+## Editor workflow
+
+Open **Tools > Transfer > Audio Review**. Choose Room, Music, Console, Transition, Knives or Shift. The waveform, duration and status follow the chosen take. Play mix auditions the mastered PCM file. Next take walks the category in display order. Preview level and playback rate affect the next preview. Original plays the available legacy reference at its asset level. An unavailable comparison means the event lacked a matching reference. Stop also cancels loops.
+
+Drag any source layer to isolate or rebalance a recording, then choose **Play layer balance**. This is a diagnostic sum before bus EQ, compression, crossfade and final normalization. Re-render a chosen balance in the recipe for an exact loop. Approve, Reject and Reset write individual text decisions under AudioProduction/Review. They never delete recordings or switch the published set automatically. The player mix foldout controls the eight exposed levels through PlayerPrefs. Preview gain is separate from game gain.
+
+**Control room** and **Relay 07** start the actual scenes. Enter Play, navigate with the pointer or keyboard, press Escape for Back and choose Relay for practice. Acquire both knives, hold the right mouse button for the roll, release to cast and press again in flight. **Animated run** drives the same journey with the real menu buttons and simulated right trigger. The previous play-mode start scene is restored on return to Edit Mode. In ordinary interactive Play Mode you can hear the live mix. Batch recording uses Unity AudioRenderer, which diverts speaker output during capture.
+
+## Tools and source choices
+
+| Capability | Local check and production decision |
+|---|---|
+| Effects and ambience | The built-in Sound integration returned original stereo WAVs. Recorded prompts and seeds live in [generation.json](AudioProduction/Specs/generation.json). Timings in briefs are aims. Mark cuts from the actual take. |
+| Music | Sound produced two separate instrumental performances. Suspension was selected for its slowly expanding voicings and glass answer. Glass is a more static drone with a discontinuity near 60 s. PedalStudy retains its usable first section. Neither take supplied discrete instrument stems. |
+| Unity | The local Coplay MCP server 3.4.18 identified Transfer, Unity 6000.7.1f1, Windows 64. Scene inspection, mixer creation, import, compilation and play checks ran through this bridge. Its audio provider list returned only fal, unconfigured. No provider credentials, paid API or external account were added. |
+| Local models | NVIDIA reported an RTX 4070 Ti with 12,282 MiB. No Torch installation or cached model in the checked default environment. [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) has its own community terms. [MusicGen small](https://huggingface.co/facebook/musicgen-small) lists non-commercial weights. Neither was installed or benchmarked. Revisit before a model download. |
+| Editing and mastering | Python 3.10, NumPy 1.25.1 and project-local FFmpeg 9.0.2 from imageio-ffmpeg. Verified EQ, FFT denoising, compression, resampling, tempo, limiter and EBU R128 filters. No system FFmpeg, SoX, Audacity or REAPER executable was found in the checked locations. No DAW is required. |
+| Listening | The audio review channel decoded overlapping WAV windows of the generated takes, the selected score, transition and comparison reels, seam cuts and gameplay capture. Code-mode listening copies were mono. Stereo balance, distance and headphone fatigue still need human review. Objective checks were separate. |
+| Library fallback | [Sonniss GameAudioGDC](https://sonniss.com/gameaudiogdc/) provides licensed production recordings under its terms. The bundles were not downloaded. Preserve license evidence and never use those recordings as training data. No demo-pack or commercial game samples enter the new masters. |
+
+## Project layout and rights
+
+All paths are relative to the Transfer root. The production tree stays outside Assets.
+
+| Location | Contents |
+|---|---|
+| AudioProduction/Originals | 15 untouched generated stereo takes and local companion files. Private continuation data is ignored by Git. |
+| AudioProduction/Specs | Detailed generation requests and the non-destructive [edit list](AudioProduction/Specs/mix.json). |
+| AudioProduction/Licenses | [Per-source ledger](AudioProduction/Licenses/sources.json) with origin, terms reference, specification key and SHA-256. |
+| AudioProduction/Profiles | [Master chains](AudioProduction/Profiles/master.json) shared by recording families. |
+| AudioProduction/Processed | Isolated, gain-adjusted, time-aligned layers for the Editor. |
+| AudioProduction/Candidates and Selected | All 28 masters and the 21 chosen for Unity. The remaining seven alternatives stay outside the player. |
+| AudioProduction/Review | Listening reels, decisions, measurements, audit and captured evidence. |
+| Assets/Lab/Resources/ControlAudio | Game-ready stereo WAVs only. The sibling TransferMix.mixer contains routing and snapshots. |
+| Logs/AudioCheck | Disposable local frames, raw stereo float stream, screenshots and test log. |
+
+The slice uses original Sound generations with no uploaded reference track, commercial game extraction, or purchased source pack. Retain applicable [OpenAI terms](https://openai.com/policies/terms-of-use/) and the account agreement with release records. The ledger records provenance, not a guarantee of exclusivity. Do not treat older credit links as release clearance. Keep third-party licenses with their sources. Distribution of legacy material remains a separate review.
+
+## Rebuild and extend
+
+Use the root PowerShell terminal. The checked workstation already has the dependencies. On a new machine, a project-local virtual environment can use numpy==1.25.1 and imageio-ffmpeg. The scripts look for TRANSFER_FFMPEG, FFmpeg on PATH, the existing animation lab and then the installed Python package. Raw and processed data never need manual conversion.
+
+~~~powershell
+python Tools/Audio/inspect_takes.py
+python Tools/Audio/produce.py --publish
+python Tools/Audio/review.py
+python Tools/Audio/audit.py
+python Tools/Audio/verify.py
+~~~
+
+1. Define the physical event, material, energy, listener, setting, information, emotional purpose, duration and rejection criteria. Vary the actual mechanism or performance between important takes.
+2. For new original material, use Sound's generate_audio with the chosen request in Specs/generation.json. Use dedicated instrumental briefs for music, short isolated passes for effects and extra handles for loops. Keep both originals together. The generation service runs through the agent integration, not a stored API key. Repeated seeds are directions, not a bit-exact rebuild. The saved take is the reproducible input.
+3. Give each new WAV a unique stem under Originals. Record its source, terms, spec key and digest in Licenses/sources.json. A source hash mismatch stops rendering. For third-party material record author, actual license, receipt, usage restrictions and credit before selection.
+4. Inspect onset reports and listen through the actual tail. Choose cuts that exclude leading silence and unwanted sounds. In mix.json each layer array holds source stem, in seconds, out seconds, speed ratio, destination offset seconds, peak dBFS and optional FFmpeg filters. Negative rates reverse a cut. For independent timing append atempo. Use afftdn sparingly for recorded noise, retain natural air and avoid gating sustained flame. No synthesized tone or noise generator is involved.
+5. Each recipe names a profile, ceiling, optional RMS target, optional overlap in seconds and publication flag. The renderer resamples to 48 kHz, applies fades and gain, sums layers, filters and compresses, then rotates an equal-power loop crossfade so its endpoints are adjacent source samples. An overshoot, silent file, broken seam or invalid input fails validation. Compare new masters with the dry layers. For example, run `python Tools/Audio/produce.py Flip Cast` to audition a revision without changing the player. Use --publish only for chosen recipes.
+6. Unity's asset postprocessor imports short effects as preloaded PCM, the two longer room layers as memory-compressed Vorbis and InsideGlass as streamed Vorbis. The flame is short enough to keep in PCM. Refresh the Asset Database through MCP after publishing outside the Editor. TransferAudioImport.Refresh() forces the same policy over existing production WAVs. Run verify.py after import. After a clean checkout, rebuild the ignored candidate and processed files before using the review window.
+7. For a new event, register its candidate family in TransferAudioReview, route a bounded voice through TransferAudio and attach it to the physical event. Avoid per-frame loads and independently playing copies of a prefab loop. Check cancellations, pause, low frame rate and rapid reuse. Preserve playback timing when moving a cue to a new animation.
+8. For music, keep a theme brief and the selected full mix. Preserve loop lengths at sample precision. When real stems are supplied, give each its own aligned recipe and identical handles, rate and overlap. PlayAdaptiveScore accepts equal-length, equal-rate bed and detail exports, schedules both on one DSP boundary and leaves the quiet stem running in phase. SetIntensity fades the detail in or out. No alternate level score was commissioned for this gate. The live menu uses the stereo performance, recedes on docking and fades into Start.
+
+## Runtime and test boundary
+
+TransferAudio persists across scene changes. Only the interlock is allowed to carry through the scene cut. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.
+
+The active left-hand grip gates the burner. FirstPersonMotion triggers the right release at 20 percent and catch at 74 percent of the actual windup. Quick taps bypass gestures they never reach. LabFoley keeps the ten-voice pool and movement phase. Its successful launch and relocation events now use Cast and the correct Shift render. A fresh room probe selects the bay or hall. The Shift snapshot briefly pulls movement, ambience and environmental effects down 5 dB, then recovers in 260 ms. Mouse, physics and charge logic are unchanged.
+
+In the existing project MCP workflow use refresh_unity with compile requested, wait for readiness, then execute `return TransferAudioCheck.RunVideo();` in a dedicated batch editor. RunVideo writes a 30 fps camera sequence and synchronously rendered stereo audio. Wait for PASS slice in Logs/AudioCheck/result.txt, then run `python Tools/Audio/export_capture.py`. Use Run() for a shorter setup without image capture. The opening regression is OpeningChecks.RunSkip in its own batch session, which exits when complete.
+
+[The test log](AudioProduction/Review/UnityRun.txt) records routing, hover suppression, menu selection, flame gating, flip and catch, projectile flight, teleport and measured peak. The captured run measured −6.7 dBTP and −25.4 LUFS integrated. [Candidate metrics](AudioProduction/Review/measurements.json) include true peak, RMS, crest factor, seam jump and energy percentages below 160 Hz, between 160 Hz and 4 kHz and above 4 kHz for up to the first four seconds. Null LUFS indicates insufficient gated duration for a meaningful integrated measurement. Never interpret it as silence.
+
+## Baseline and outstanding work
+
+[All 73 original files](AudioProduction/Review/Legacy.md) have a proposed disposition. [MCP scene inventory](AudioProduction/Review/SceneSources.txt) includes inactive sources. The menu, tutorial, Levels 1–3 and Relay had 1, 19, 17, 57, 14 and 7 sources respectively, each with one active listener. There was no mixer. The previous automatic menu silence check was updated to require three routed beds. Legacy scene references, wrist controls, pickups, elevators, ability scripts and retained historical audio still need their full routing and rights pass after creative approval.
+
+The active slice was captured on Windows in Unity Play Mode. It did not test a standalone build, long headset sessions, multiple speaker configurations or an uninterrupted campaign. The optional two-stem API compiled but was not auditioned with separate musical stems. Hold the remaining surface, traversal, hazard, equipment, UI and weapon families for the owner's decision.

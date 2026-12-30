@@ -73,6 +73,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float vignettePowerStart;
     [SerializeField] float vignettePowerDuringSloMotion;
     [SerializeField] Image slowMoFillImage;
+    public float SlowCharge => slowMoFillImage.fillAmount;
     [SerializeField] Image slowMoHighlightImage;
     public bool isInSlowMotion { get; private set; }
     public bool slowMotionCoolingDown { get; private set; }
@@ -85,14 +86,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Image fadeImage;
     [SerializeField] private float fadeDuration;
 
-    [Header("Audio")]
-    [SerializeField] private AudioSource walkingAudioSource;
-    [SerializeField] private AudioClip walkingClip;
-    [SerializeField] private float footstepInterval = 0.5f; // time between footsteps
-    private float footstepTimer;
-    [SerializeField] private AudioSource slidingAudioSource; // For the slide sfx
-    [SerializeField] private AudioClip slidingClip;
-
+    LabFoley foley;
 
     Vector3 moveDir;
     Vector3 slopeMoveDir;
@@ -148,15 +142,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Start()
     {
-        footstepTimer = 0f;
-
-        if (walkingAudioSource != null)
-        {
-            walkingAudioSource.clip = walkingClip;
-            walkingAudioSource.loop = false;
-            walkingAudioSource.playOnAwake = false;
-        }
-
+        foley=gameObject.AddComponent<LabFoley>();
         rb = GetComponent<Rigidbody>();
         wr = GetComponent<WallRun>();
         capsule = rb.GetComponentInChildren<CapsuleCollider>();
@@ -175,6 +161,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (upgradeManagerUI.isPaused)
+        {
+            crouchButtonPressedIn = false;
+            return;
+        }
         isGrounded = Physics.CheckSphere(groundChekPosition.position, groundDistance, groundMask);
         //checksphere is similar to raycast but it creates a sphere centered at a given position with a given radius.
         //This returns true if any colliders overlap the sphere of a specific layer (ground in this case).
@@ -231,13 +222,7 @@ public class PlayerMovement : MonoBehaviour
             rb.AddForce(slideDir.normalized * slideForce, ForceMode.Impulse);
             rb.AddForce(Vector3.down * 1f, ForceMode.Impulse);
 
-            if (slidingAudioSource != null)
-            {
-                slidingAudioSource.Stop(); // Ensure clean restart
-                slidingAudioSource.pitch = Random.Range(0.9f, 1.1f);
-                slidingAudioSource.Play();
-            }
-
+            LabFoley.Emit(LabFoley.Cue.Slide,.83f);
         }
 
         if (slideTimer > 0) // timer to control how long the player is sliding and the cooldown
@@ -250,12 +235,7 @@ public class PlayerMovement : MonoBehaviour
             else if (slideTimer-0.5f <= 0f)
             {
                 isSliding = false;
-                if (slidingAudioSource.isPlaying)
-                {
-                    slidingAudioSource.Stop();
-                }
             }
-
         }
 
         ControlCrouch();
@@ -263,7 +243,8 @@ public class PlayerMovement : MonoBehaviour
         slopeMoveDir = Vector3.ProjectOnPlane(moveDir, slopeHit.normal); 
         //using the RaycastHit from the OnSlope method, we can move on a slope (i.e. stairs smoothly with no wierd physics)
 
-        HandleFootstepAudio();
+        foley.Stride(isGrounded,isSprinting,isSliding,isCrouching,
+            Mathf.Abs(horizontalMovement)>.01f || Mathf.Abs(verticalMovement)>.01f);
 
     }
 
@@ -298,6 +279,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void SlowMotion()
     {
+        LabFoley.Emit(isInSlowMotion?LabFoley.Cue.Release:LabFoley.Cue.Slow);
         if (!isInSlowMotion)
         {
             if (slowMoCoroutine != null) StopCoroutine(slowMoCoroutine);
@@ -472,6 +454,7 @@ public class PlayerMovement : MonoBehaviour
         slowMotionCoolingDown = true;
         if (slowMoCoroutine != null) StopCoroutine(slowMoCoroutine);
         slowMoCoroutine = StartCoroutine(SmoothTimeScale(1f, vignettePowerDuringSloMotion, vignettePowerStart));
+        LabFoley.Emit(LabFoley.Cue.Release);
         isInSlowMotion = false;
         slowMoFillImage.fillAmount = 0f;
         slowMoHighlightImage.fillAmount = 0f;
@@ -544,32 +527,4 @@ public class PlayerMovement : MonoBehaviour
         Gizmos.DrawWireSphere(groundChekPosition.position, groundDistance);
     } 
 
-    private void HandleFootstepAudio()
-    {
-        bool isWalking = (Mathf.Abs(horizontalMovement) > 0 || Mathf.Abs(verticalMovement) > 0);
-        bool isWallRunning = !rb.useGravity && isWalking;
-        bool canPlayFootstep = (isGrounded || isWallRunning) && isWalking && !isSliding && !isCrouching;
-
-        if (canPlayFootstep)
-        {
-            footstepTimer += Time.deltaTime;
-
-            float interval = isSprinting ? footstepInterval * 0.6f : footstepInterval; // Faster when sprinting
-
-            if (footstepTimer >= interval)
-            {
-                footstepTimer = 0f;
-
-                if (walkingAudioSource != null)
-                {
-                    walkingAudioSource.pitch = Random.Range(0.95f, 1.05f);
-                    walkingAudioSource.Play();
-                }
-            }
-        }
-        else
-        {
-            footstepTimer = footstepInterval; // reset so first step after pause is quick
-        }
-    }
 }

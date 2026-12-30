@@ -1,0 +1,107 @@
+{
+  "Keys": {
+    "caption": {
+      "description": "Studio foley sound effects collection. Six isolated tiny precision mechanical switches, one every 1.3 seconds, pristine silence between each. Very close perspective, dry, crisp and physical. First a delicate keycap tick, second a tiny brushed metal spring returning, third a light damped glass tap, fourth a more confident double-action micro relay click, fifth a solid satisfying push-button snap with a low magnetic clunk, sixth a lighter release click. No melody, digital beeps, voices or music."
+    },
+    "seconds": 8,
+    "seed": 45307
+  },
+  "Glass": {
+    "seconds": 84,
+    "caption": {
+      "description": "Original instrumental electronic ambient game score titled Inside the Glass, in D minor, 64 BPM with a nearly beatless feel. A solitary laboratory at dawn. Start already inside a sustained, warm, slowly breathing analogue pad over a deep quiet D pedal. A haunting sparse three-note question on a soft felted metallic key with long dark echoes appears after ten seconds. Gradually introduce a muted, syncopated bass pulse, distant bowed glass overtones, a single delicate industrial percussion accent every few bars. Develop the question higher and then let the pulse recede. Intimate, restrained, mysterious, unresolved. Avoid cinematic drums, bright leads, vocals and climaxes. Last eight seconds return to the same quiet D pedal and suspended texture at full level for a seamless loop, no closing chord or fade."
+    },
+    "seed": 61072
+  },
+  "Chamber": {
+    "seconds": 22,
+    "caption": {
+      "description": "Ambience field recording in the empty control booth of a working scientific test facility at night. Stereo, listener at a glass console, diffuse air circulation on both sides, low muffled rotating industrial machine far behind a steel partition, subtle pulsing pressure in insulated ducts. Wide quiet interior with real air and slow movement, all very even. Seamless continuous room tone without start, finish or foreground incidents. No people, music, melody, bleeps or alarm."
+    },
+    "seed": 61073
+  },
+  "Pilot": {
+    "seconds": 13,
+    "caption": {
+      "description": "Macro studio sound effect recording, a small steady blue pilot flame dancing along a metal gas burner. Very close, continuous soft flutter and delicate, occasional tiny dry ember ticks, a gentle warm low flame purr. Constant small flame the entire take to loop, no ignition, no extinguishing, no roar, no wind or background, no music."
+    },
+    "seed": 61074
+  },
+  "Coil": {
+    "seconds": 10,
+    "caption": {
+      "description": "Dry, close studio Foley effects on a small high-voltage electromagnetic contactor and charged steel rails. Isolated sequence with silences. Two tiny quick sparks, then a short flickering raspy arc of current, then a strong sudden capacitor cracking discharge that shuts off with a little metallic ping, then a low gritty resonating coil power down. Thin and tactile, convincing electricity. No music or constant hum."
+    },
+    "seed": 61075
+  },
+  "Blade": {
+    "seconds": 10,
+    "caption": {
+      "description": "Dry studio Foley wild track. Four clearly separated individual takes of a short steel blade in a gloved robotic hand, silence in between. A small metal grip uncouples, a quick sharp blade swishes through air with a little spinning steel ring, a firm leather palm catch with a muted metal clack, then one very fast forceful knife throw whoosh, bright steel cutting air. Physical cinematic sound design, no combat voices, no music."
+    },
+    "seed": 61076
+  },
+  "Pressure": {
+    "seconds": 12,
+    "caption": {
+      "description": "Sound design elements library. Three isolated pneumatic sci-fi machinery one-shots in silence inside a steel laboratory. First a small servo carriage travels then locks in a second, second a distant heavy hydraulic valve clunks and sighs out a puff of air, third a powerful vacuum chamber pulls in pressure then releases a short shockwave with deep metal resonance. Distinct, physical, detailed and wide, no music, no vocals."
+    },
+    "seed": 61077
+  },
+  "Rift": {
+    "seconds": 9,
+    "caption": {
+      "description": "Three isolated takes of a cinematic experimental short range spatial displacement device firing, with quiet gaps. A quick inhaling vacuum suck, a split-second hollow interruption then a tight sub-bass pressure thump with a tiny electrical fizz in a reflective lab. First take a dry magnet snap, second a visceral air concussion and collapsing field with stereo movement, last a weightier resonant grounded impact. Very fast, contained, detailed sci-fi sound effects only, no music, gunshots or magic."
+    },
+    "seed": 61078
+  },
+  "Embers": {
+    "caption": {
+      "description": "Up close stereo nature recording of a small lively crackling fire. Many scattered bright pops and little sizzling embers over gentle fluttering midrange flames, continuously burning, delicate and detailed. No other ambience, no people, no music."
+    },
+    "seconds": 9,
+    "seed": 70227
+  },
+  "Induction": {
+    "caption": {
+      "description": "A real electrical transformer energized under load, steady low and mid-frequency mains buzz for two seconds, short irregular blue electric arcs spitting and sputtering under load, then a breaker opens and the electromagnetic hum dies off. Close stereo recording, no human or music."
+    },
+    "seconds": 7,
+    "seed": 70228
+  },
+  "Piston": {
+    "caption": {
+      "description": "One single powerful cinematic low-end impact. Huge hydraulic steel press slams into a thick rubber stopper in an underground steel test bay. Very deep weighted punch followed by a short shuddering metal rumble decaying to silence. Realistic, no music, no voices."
+    },
+    "seconds": 5,
+    "seed": 70229
+  },
+  "Vent": {
+    "caption": {
+      "description": "Close stereo field recording of a large ventilation fan blowing air steadily through a narrow metal grille. Slightly pulsing blade movement, subtle bearing texture, steady midrange flow all the way through for looping. No music or voices."
+    },
+    "seconds": 14,
+    "seed": 70230
+  },
+  "Shear": {
+    "caption": {
+      "description": "Foley session. Three very fast airy swishing sounds of a thin steel blade slicing through the air past a pair of microphones, separated by silences. A sharp whipping airy sound passing left to right. No hits or clinks, no music."
+    },
+    "seconds": 5,
+    "seed": 70231
+  },
+  "Suspension": {
+    "caption": {
+      "description": "Instrumental electronic soundtrack. Beautiful but unsettling widescreen ambient music for a lonely robotic research facility. Slow 68 bpm. Lush, warm layered analogue polysynth chords in D minor with shimmering upper partials and filtered tape haze. A distinctive, sparse three note motif on a muted glass mallet with a long stereo echo. Chord progression D minor add9, B flat major seven, G minor nine, suspended A, resolves gently to D minor add9. Slowly moving deep bass and a restrained sequenced pulse emerge halfway, subtly increasing the tension, then dissolve. No drum beat, no speech, no vocals, no risers. Start and finish with the same suspended soft evolving chord for a seamless loop."
+    },
+    "seconds": 88,
+    "seed": 71556
+  },
+  "Burner": {
+    "seconds": 12,
+    "seed": 32123,
+    "caption": {
+      "description": "Sound effect, a hand held propane blowtorch burning continuously at low flow. Close stereo field recording, detailed steady airy gas jet sound and fine warm trembling flame texture with little uneven tongues of fire moving in the draft. A soft hot breath. Steady from first to last sample. No motor, rumble, switching, voices, or music."
+    }
+  }
+}
