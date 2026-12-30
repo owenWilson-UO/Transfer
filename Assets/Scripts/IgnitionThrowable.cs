@@ -120,7 +120,9 @@ public class IgnitionThrowable : MonoBehaviour
         var owner = GetComponent<Rigidbody>();
         if (!KnifePhysics.CanLaunch(owner, spawnPoint, objectToThrow)) return false;
 
-        if(Motion) Motion.Release(false);
+        Vector3 dir = playerCamera.transform.forward;
+        Vector3 velocity = dir * throwForce + Vector3.up * throwUpwardForce;
+        if(Motion) Motion.Release(false,spawnPoint,velocity);
         else leftAnimController.PlayThrowLeft();
         ignitionAmount--;
         if(grip) grip.gameObject.SetActive(false);
@@ -130,19 +132,18 @@ public class IgnitionThrowable : MonoBehaviour
             handKnife.SetActive(false);
         }
 
-        Vector3 dir = playerCamera.transform.forward;
         Quaternion lookRot = Quaternion.LookRotation(dir, Vector3.up);
         Quaternion offset = Quaternion.Euler(0, 90f, 0);
         Quaternion rot = lookRot * offset;
 
         GameObject proj = Instantiate(objectToThrow, spawnPoint, rot);
-        if(Motion && grip && proj.TryGetComponent<ThrowableDetection>(out var blade)) blade.LeaveHand(grip);
+        if(Motion && grip && proj.TryGetComponent<ThrowableDetection>(out var blade)) blade.LeaveHand(grip,Motion,false);
         var despawner = proj.AddComponent<DespawnOnCollision>();
         despawner.maxLifetime = knifeMaxLifetime;
 
         var rb = KnifePhysics.Prepare(proj, owner);
         rb.useGravity = true;
-        rb.linearVelocity = dir * throwForce + Vector3.up * throwUpwardForce;
+        rb.linearVelocity = velocity;
         return true;
     }
 

@@ -25,6 +25,8 @@ public static class PrototypeBodyChecks
     static Gamepad pad;
     static int frame,step;
     static bool failed;
+    static readonly bool taps=Environment.GetCommandLineArgs().Contains("-quickKnives");
+    static readonly bool knives=taps || Environment.GetCommandLineArgs().Contains("-knifePreview");
     static readonly bool movie=Environment.GetCommandLineArgs().Contains("-bodyPreview");
     static readonly FieldInfo Pitch=typeof(PlayerLook).GetField("xRotation",BindingFlags.NonPublic|BindingFlags.Instance);
 
@@ -133,17 +135,20 @@ public static class PrototypeBodyChecks
 
     // Steady shot under the actual runway fixtures. The review light stays
     // off. The two abilities are granted only to the disposable test session.
+    static void SetUpRunway()
+    {
+        body.position=new Vector3(-.67f,1.02f,14.75f);
+        PlayerMovement.ReviewAxes=()=>Vector2.zero;
+        var data=(PlayerUpgradeData)new SerializedObject(tool).FindProperty("upgradeData").objectReferenceValue;
+        data.maxTransferAmount=data.maxIgnitionAmount=1;
+        tool.transferAmount=player.GetComponent<IgnitionThrowable>().ignitionAmount=1;
+        tool.SpawnHandKnife();
+        player.GetComponent<IgnitionThrowable>().SpawnHandKnife();
+    }
+
     static void Preview()
     {
-        if(step==1)
-        {
-            body.position=new Vector3(-.67f,1.02f,14.75f);
-            PlayerMovement.ReviewAxes=()=>Vector2.zero;
-            var data=(PlayerUpgradeData)new SerializedObject(tool).FindProperty("upgradeData").objectReferenceValue;
-            data.maxTransferAmount=data.maxIgnitionAmount=1;
-            tool.transferAmount=player.GetComponent<IgnitionThrowable>().ignitionAmount=1;
-            player.GetComponent<IgnitionThrowable>().SpawnHandKnife();
-        }
+        if(step==1) SetUpRunway();
         float pan=Mathf.SmoothStep(0,1,Mathf.InverseLerp(9,41,step))
             -Mathf.SmoothStep(0,1,Mathf.InverseLerp(99,128,step));
         Pitch.SetValue(look,Mathf.Lerp(47,89,pan));
@@ -157,8 +162,50 @@ public static class PrototypeBodyChecks
         if(step==182 && !player.GetComponent<IgnitionThrowable>().BladeReady)
             throw new Exception("Review blade not materialized");
         if(step==187) tool.SendMessage("OnThrowEnded",default(InputAction.CallbackContext));
+        if(step==187 || step==201) CheckRelease(step==187,0);
         if(step>=8) RelayChecks.Capture(lens,$"BodyFrame{step:D3}");
         if(step==231) Finish();
+    }
+
+    // Capture on the same frame as the input. Waiting a tick would hide
+    // a projectile that was drawn at the physics origin for one frame.
+    static void CheckRelease(bool right,int elapsed)
+    {
+        var grip=right?tool.GripModel:player.GetComponent<IgnitionThrowable>().GripModel;
+        var blade=Object.FindObjectsByType<ThrowableDetection>(FindObjectsSortMode.None)
+            .Single(b=>b.TryGetComponent<IgnitionDetection>(out _)!=right);
+        var model=blade.GetComponentInChildren<AbilityFX>().transform;
+        if(grip.gameObject.activeInHierarchy || !blade.rb || blade.rb.isKinematic)
+            throw new Exception($"Invalid handoff at {step}, grip visible {grip.gameObject.activeInHierarchy}, projectile dynamic {blade.rb && !blade.rb.isKinematic}");
+        float gap=Vector3.Distance(model.position,grip.position);
+        float angle=Quaternion.Angle(model.rotation,grip.rotation);
+        if(gap>.001f || angle>.2f)
+            throw new Exception($"Knife left grip early at {step}, gap {gap}, angle {angle}");
+        if(elapsed==0) Debug.Log($"PASS {model.name} starts at held pose");
+    }
+
+    // Forward-facing 60 Hz take. Finish both launches before the first
+    // wall triggers the automatic Transfer warp.
+    static void PreviewKnives()
+    {
+        var fire=player.GetComponent<IgnitionThrowable>();
+        if(step==1)
+        {
+            Time.captureFramerate=60;
+            SetUpRunway();
+            Pitch.SetValue(look,0f);
+        }
+        const int arc=86,ember=111;
+        int beginRight=taps?arc-1:15,beginLeft=taps?ember-1:21;
+        if(step==beginRight || step==arc)
+            tool.SendMessage(step==beginRight?"OnThrowStarted":"OnThrowEnded",default(InputAction.CallbackContext));
+        if(step==beginLeft || step==ember)
+            typeof(IgnitionThrowable).GetMethod("HandleInput",BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(fire,new object[]{step==beginLeft,step==ember});
+        if(step>=arc && step<=arc+(taps?3:5)) CheckRelease(true,step-arc);
+        if(step>=ember && step<=ember+4) CheckRelease(false,step-ember);
+        if(step>=(taps?78:8)) RelayChecks.Capture(lens,(taps?"Tap":"Cast")+$"Frame{step:D3}");
+        if(step==132) Finish();
     }
 
     static void Tick()
@@ -169,6 +216,7 @@ public static class PrototypeBodyChecks
         {
             if(!body) {SetUp();return;}
             step++;
+            if(knives) {PreviewKnives();return;}
             if(movie) {Preview();return;}
             var input=new GamepadState();
             if(step==1) Pitch.SetValue(look,89f);

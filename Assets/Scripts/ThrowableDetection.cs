@@ -64,13 +64,13 @@ public class ThrowableDetection : MonoBehaviour
     Transform model,castingHand;
     Vector3 origin,rest;
     Quaternion orientation,localRest;
-    float released,draw;
+    float released,detach,playback;
     Vector3 launchScale,flightScale;
     Renderer shell,metal;
     MaterialPropertyBlock surface;
     Vector4 formation;
     AbilityFX bladeFX;
-    public void LeaveHand(Transform hand,Transform view=null)
+    public void LeaveHand(Transform hand,FirstPersonMotion motion,bool transfer)
     {
         var effect=GetComponentInChildren<AbilityFX>();
         if(!effect) return;
@@ -90,26 +90,31 @@ public class ThrowableDetection : MonoBehaviour
             formation=surface.GetVector("_Stage");
             if(formation==Vector4.zero)
             {
-                formation=new Vector4(0,0,view?1:0,1);
+                formation=new Vector4(0,0,transfer?1:0,1);
                 surface.SetVector("_Erosion",new Vector4(1,.14f,Time.time,1));
             }
         }
-        origin=hand.position;
-        orientation=hand.rotation;
         rest=model.localPosition;
         localRest=model.localRotation;
-        draw=view?Mathf.Lerp(.4f,1,Mathf.InverseLerp(.28f,-.09f,view.InverseTransformPoint(origin).z)):.58f;
-        effect.TrailDelay=.07f+.058f*draw;
+        detach=motion.DetachTime(transfer);
+        playback=motion.ReleaseRate(transfer);
+        effect.TrailDelay=(detach+.012f)/playback;
         released=Time.time;
+
+        // Instantiation can happen after the new component's LateUpdate slot.
+        // Seed the actual projectile mesh now, before any camera can render it.
+        PresentBlade(0);
     }
 
     void LateUpdate()
     {
-        if(!model) return;
-        // Let the visible blade ride the moving grip into the flick. The
-        // collision body has already launched and can still hit immediately.
-        float age=Time.time-released;
-        float t=Mathf.InverseLerp(.033f+.069f*draw,.105f+.061f*draw,age);
+        if(model) PresentBlade((Time.time-released)*playback);
+    }
+
+    void PresentBlade(float age)
+    {
+        // The live grip is posed by FirstPersonMotion before this pass.
+        float t=Mathf.InverseLerp(detach,detach+.073f,age);
         if(castingHand)
         {
             origin=castingHand.position;
@@ -134,7 +139,7 @@ public class ThrowableDetection : MonoBehaviour
             castingHand=model=null;
             return;
         }
-        float blend=t*t;
+        float blend=t*t*(3-2*t);
         model.localScale=Vector3.Lerp(launchScale,flightScale,blend);
         model.SetPositionAndRotation(Vector3.Lerp(origin,model.parent.TransformPoint(rest),blend),
             Quaternion.Slerp(orientation,model.parent.rotation*localRest,blend));

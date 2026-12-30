@@ -206,25 +206,28 @@ public class TransferThrowable : MonoBehaviour
         Vector3 spawnPos = centerRay.GetPoint(0.5f);
         if (!KnifePhysics.CanLaunch(rb, spawnPos, objectToThrow)) return;
 
-        if(Motion) Motion.Release(true);
+        Vector3 impulse=forceDir * throwForce + transform.up * throwUpwardForce;
+        if(Motion) Motion.Release(true,spawnPos,impulse/objectToThrow.GetComponent<Rigidbody>().mass);
         else
         {
             rightAnimController.PlayThrow();
             leftAnimController.PlayThrow();
         }
         readyToThrow = false;
+        // The fitted mesh can live on the animation root outside handKnife.
+        // Hide it in the same call that hands its pose to the projectile.
+        if(gripModel) gripModel.SetActive(false);
         handKnife?.SetActive(false);
         Quaternion rot = Quaternion.LookRotation(forceDir, Vector3.up);
 
         // 5) Instantiate and launch
         var proj = Instantiate(objectToThrow, spawnPos, rot);
         activeTransfer = proj.GetComponent<ThrowableDetection>();
-        if(Motion && gripModel) activeTransfer.LeaveHand(gripModel.transform,cam);
+        if(Motion && gripModel) activeTransfer.LeaveHand(gripModel.transform,Motion,true);
         var projRb = KnifePhysics.Prepare(proj, rb);
         activeTransfer.TrackFlight(rb);
         Destroy(proj, 10f);
-        projRb.AddForce(forceDir * throwForce + transform.up * throwUpwardForce,
-                        ForceMode.Impulse);
+        projRb.AddForce(impulse, ForceMode.Impulse);
         LabFoley.Emit(LabFoley.Cue.Arc);
     }
 

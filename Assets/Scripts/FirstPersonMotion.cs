@@ -19,6 +19,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         public State state;
         public SummonFX fx;
         public float held,wind,released=-10,windAtRelease,cancel;
+        public float releaseRate=1;
         public Vector3 lastPoint,releasePoint;
         public Quaternion lastGrip,releaseRotation;
         public bool active,hasPose;
@@ -157,16 +158,35 @@ public sealed class FirstPersonMotion : MonoBehaviour
         return true;
     }
 
-    public void Release(bool isRight)
+    const float FlickDuration=.18f;
+
+    public void Release(bool isRight,Vector3 spawn,Vector3 velocity)
     {
         var arm=isRight?right:left;
         arm.Snapshot();
         arm.released=Time.time;
         arm.windAtRelease=arm.wind;
+        // A floor or wall can be closer than one full swing. Budget the
+        // flick against estimated flight time without delaying the hit.
+        float speed=velocity.magnitude;
+        arm.releaseRate=settings.playbackSpeed;
+        if(speed>.01f && Physics.Raycast(spawn,velocity/speed,out var hit,
+            speed*FlickDuration/arm.releaseRate,Physics.AllLayers,QueryTriggerInteraction.Ignore)
+            && hit.rigidbody!=body)
+        {
+            float flight=Mathf.Max(.066f,hit.distance/speed);
+            arm.releaseRate=Mathf.Max(arm.releaseRate,FlickDuration/flight);
+        }
         arm.held=arm.cancel=0;
         arm.active=false;
         arm.fx?.Launch();
     }
+
+    // Presentation only. Let the cocked hand clear the edge of the view
+    // before opening the pinch. Short throws travel a much shorter arc.
+    internal float ReleaseRate(bool isRight)=>(isRight?right:left).releaseRate;
+    internal float DetachTime(bool isRight)=>isRight?
+        Lerp(.062f,.106f,Ease(.81f,1,right.windAtRelease)):.091f;
 
     public bool Regripping(bool isRight)=>(isRight?right:left).state==State.Releasing;
 
@@ -292,7 +312,11 @@ public sealed class FirstPersonMotion : MonoBehaviour
         bool rightHand=arm.side>0;
         float s=arm.side, time=Time.time;
         float speed=settings.playbackSpeed;
-        float age=(time-arm.released)*speed;
+        float elapsed=time-arm.released;
+        // Only compress the flick. Keep follow-through and recovery at their
+        // normal speed, continuous at the end of the shortened interval.
+        float flickTime=Min(elapsed,FlickDuration/arm.releaseRate);
+        float age=flickTime*arm.releaseRate+(elapsed-flickTime)*speed;
         float duration=rightHand?.54f:.72f;
         float end=.32f+settings.recoveryDuration;
         charging&=ready;
@@ -459,7 +483,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             brace=Lerp(brace,.72f+.09f*counter,balance);
         }
         float recovery=Ease(.32f,end,age);
-        float point=Ease(.064f,.149f,age);
+        float point=rightHand?Ease(DetachTime(true)-.006f,.155f,age):Ease(0,.065f,age);
         float tilt=0;
         float issue=0,clasp=0;
         if(Receiving(module) && rightHand==(module==AbilityFX.Effect.Transfer))
@@ -553,14 +577,14 @@ public sealed class FirstPersonMotion : MonoBehaviour
             // The projectile is live from input-up. The hand catches up to
             // the ray, then holds the index on target before relaxing.
             float back=rightHand?Ease(.81f,1,arm.windAtRelease):0;
-            float thrust=Ease(.002f,.14f+.012f*back,age);
+            float thrust=Ease(.002f,.14f-.01f*back,age);
             float snap=Ease(rightHand?.038f-.01f*back:.015f,rightHand?.141f:.122f,age);
             float relax=Ease(.14f,.31f,age);
             var target=new Vector3(s*.201f,-.107f,.425f);
             var arc=arm.releasePoint+new Vector3(s*.04f,rightHand?.062f:-.016f,-.038f);
-            arc=Vector3.Lerp(arc,arm.releasePoint+new Vector3(.11f,.05f,.271f),back);
+            arc=Vector3.Lerp(arc,arm.releasePoint+new Vector3(.091f,.021f,.301f),back);
             var reach=Vector3.Lerp(target+new Vector3(s*.072f,.016f,-.087f),
-                new Vector3(.321f,-.07f,.384f),back);
+                new Vector3(.31f,-.091f,.405f),back);
             Vector3 follow=Curve(arm.releasePoint,arc,reach,target,thrust);
             follow+=new Vector3(s*.025f,-.034f,-.021f)*relax;
             if(!rightHand)
@@ -596,7 +620,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         arm.Reach(view,p,grip,extension,weight,braceWeight,drive);
         arm.lastGrip=Quaternion.Inverse(view.rotation)*arm.wrist.rotation;
         arm.performance.Articulate(time,drive,fist,brace,slideFingers,glide,weight,held,arm.wind,action?age:-1,
-            rightHand?point:Ease(0,.065f,age),recovery,support);
+            point,recovery,support);
         if(issue>0) arm.performance.Accept(module,issue*weight,clasp);
         field?.Draw(weight);
         if(rightHand)
