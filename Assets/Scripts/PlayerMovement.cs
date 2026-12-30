@@ -215,7 +215,8 @@ public class PlayerMovement : MonoBehaviour
         ControlDrag();
 
         foley.Stride(isGrounded,isSprinting,isSliding,isCrouching,
-            Mathf.Abs(horizontalMovement)>.01f || Mathf.Abs(verticalMovement)>.01f);
+            Mathf.Abs(horizontalMovement)>.01f || Mathf.Abs(verticalMovement)>.01f,
+            isGrounded?support.collider:wr?wr.ContactCollider:null);
 
     }
 

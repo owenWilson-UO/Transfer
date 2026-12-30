@@ -30,6 +30,7 @@ public class WallRun : MonoBehaviour
 
     // Present the same hit used for movement to the glove solver.
     public Vector3 ContactPoint { get; private set; }
+    public Collider ContactCollider { get; private set; }
     public int ContactSide { get; private set; }
 
     Rigidbody rb;
@@ -59,6 +60,7 @@ public class WallRun : MonoBehaviour
         blockedNormal=wallNormal;
         detachTime=Time.time+delay;
         ContactSide=0;
+        ContactCollider=null;
         rb.useGravity=true;
         elapsed=lostTime=0;
     }
@@ -89,6 +91,7 @@ public class WallRun : MonoBehaviour
                 var hit=side<0?l:r;
                 wallNormal=Vector3.ProjectOnPlane(hit.normal,Vector3.up).normalized;
                 ContactPoint=hit.point;
+                ContactCollider=hit.collider;
                 if(side!=ContactSide)
                 {
                     var v=Vector3.ProjectOnPlane(rb.linearVelocity,wallNormal);

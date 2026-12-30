@@ -156,5 +156,23 @@
     "caption": {
       "description": "Professional dry studio foley, a single long smooth sliding steel skate on a sheet of ice, very close underfoot perspective. Continuous delicate silver slicing friction of the polished blade, very fine powdery brushing beneath a subtle bright metallic edge, already moving at a constant speed, sustained until the very end, loopable. No steps, stomps or pushes. No ringing or screeches. No music, other sounds or reverb."
     }
+  },
+  "HollowDeck": {
+    "seconds": 7,
+    "caption": {
+      "description": "Very clean game Foley session. Low microphone next to a raised industrial stainless steel floor panel. Six measured, isolated firm rubber boot footfalls about a second apart. Each contact excites a short deep hollow sheet steel 'tonk' and a tiny diminishing panel flex. Weighty and restrained, dry and close with clear silence between. Emphasize the metal floor resonance, no squeaks or long ringing. No music, speech or ambient bed."
+    }
+  },
+  "SafetyPane": {
+    "seconds": 7,
+    "caption": {
+      "description": "Studio Foley. Low close mic just beneath a thick suspended laminated glass floor tile. Six separate firm rubber heel contacts one second apart, each yielding a tight clear glassy hollow knock with a very short bright vitreous resonance, damped immediately by the sole. Precision, slight natural differences, silence in between. No breaking, cracking, musical chimes, squeaks, room ambience, music or voices."
+    }
+  },
+  "GridTread": {
+    "seconds": 7,
+    "caption": {
+      "description": "Dry studio Foley collection. Close microphone against heavy steel industrial catwalk grating. Six individual measured footfalls spaced one second apart. Compact iron clunks with a short bright double rattle as the heavy grid settles back onto its supports. Satisfying fine mechanical detail. No sustained ring, no creak, no echoes, no background, no clothing sounds, no voices or music."
+    }
   }
 }

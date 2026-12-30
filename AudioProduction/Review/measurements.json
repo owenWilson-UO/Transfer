@@ -1051,5 +1051,200 @@
       3.71
     ],
     "seamJump": 0.0
+  },
+  "FloorSteel0": {
+    "seconds": 0.2853,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -27.34,
+    "crestDB": 14.34,
+    "bandPercent": [
+      20.35,
+      79.65,
+      0.0
+    ],
+    "seamJump": 0.0
+  },
+  "FloorSteel1": {
+    "seconds": 0.2678,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -27.88,
+    "crestDB": 14.88,
+    "bandPercent": [
+      50.59,
+      49.41,
+      0.0
+    ],
+    "seamJump": 0.0
+  },
+  "FloorSteel2": {
+    "seconds": 0.2762,
+    "dBTP": -13.1,
+    "LUFS": null,
+    "rmsDB": -27.2,
+    "crestDB": 14.08,
+    "bandPercent": [
+      29.35,
+      70.65,
+      0.01
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGrate0": {
+    "seconds": 0.278,
+    "dBTP": -12.5,
+    "LUFS": null,
+    "rmsDB": -32.28,
+    "crestDB": 19.78,
+    "bandPercent": [
+      6.89,
+      91.49,
+      1.62
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGrate1": {
+    "seconds": 0.3022,
+    "dBTP": -12.5,
+    "LUFS": null,
+    "rmsDB": -30.89,
+    "crestDB": 18.39,
+    "bandPercent": [
+      10.73,
+      89.18,
+      0.09
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGrate2": {
+    "seconds": 0.292,
+    "dBTP": -12.5,
+    "LUFS": null,
+    "rmsDB": -29.81,
+    "crestDB": 17.31,
+    "bandPercent": [
+      20.84,
+      79.06,
+      0.1
+    ],
+    "seamJump": 0.0
+  },
+  "FloorTile0": {
+    "seconds": 0.2508,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -35.09,
+    "crestDB": 22.09,
+    "bandPercent": [
+      2.3,
+      97.68,
+      0.02
+    ],
+    "seamJump": 0.0
+  },
+  "FloorTile1": {
+    "seconds": 0.2579,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -30.38,
+    "crestDB": 17.38,
+    "bandPercent": [
+      19.72,
+      80.27,
+      0.01
+    ],
+    "seamJump": 0.0
+  },
+  "FloorTile2": {
+    "seconds": 0.2442,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -31.69,
+    "crestDB": 18.69,
+    "bandPercent": [
+      11.78,
+      88.21,
+      0.01
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGlass0": {
+    "seconds": 0.25,
+    "dBTP": -13.7,
+    "LUFS": null,
+    "rmsDB": -35.97,
+    "crestDB": 22.17,
+    "bandPercent": [
+      0.16,
+      88.81,
+      11.03
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGlass1": {
+    "seconds": 0.2358,
+    "dBTP": -13.8,
+    "LUFS": null,
+    "rmsDB": -32.26,
+    "crestDB": 18.46,
+    "bandPercent": [
+      0.35,
+      92.4,
+      7.25
+    ],
+    "seamJump": 0.0
+  },
+  "FloorGlass2": {
+    "seconds": 0.2417,
+    "dBTP": -13.8,
+    "LUFS": null,
+    "rmsDB": -32.16,
+    "crestDB": 18.36,
+    "bandPercent": [
+      0.88,
+      89.9,
+      9.22
+    ],
+    "seamJump": 0.0
+  },
+  "FloorRubber0": {
+    "seconds": 0.2508,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -28.23,
+    "crestDB": 15.23,
+    "bandPercent": [
+      31.18,
+      59.31,
+      9.51
+    ],
+    "seamJump": 0.0
+  },
+  "FloorRubber1": {
+    "seconds": 0.2654,
+    "dBTP": -13.1,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 14.67,
+    "bandPercent": [
+      38.09,
+      58.49,
+      3.42
+    ],
+    "seamJump": 0.0
+  },
+  "FloorRubber2": {
+    "seconds": 0.2555,
+    "dBTP": -13.6,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 14.13,
+    "bandPercent": [
+      37.69,
+      58.66,
+      3.66
+    ],
+    "seamJump": 0.0
   }
 }

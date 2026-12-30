@@ -939,5 +939,110 @@
       ["TreadBrush", 4.23, 4.4, 0.96, 0.032, -20, "highpass=f=520,lowpass=f=3950"],
       ["Blade", 3.34, 3.396, 0.311, 0.041, -26.5, "highpass=f=490,lowpass=f=3100"]
     ]
+  },
+  "FloorSteel0": {
+    "profile": "treadBay", "peak": -13, "rms": -27.2, "publish": true,
+    "layers": [
+      ["HollowDeck", 0.475, 0.729, 1.04, 0, -6, "highpass=f=94,lowpass=f=2350"],
+      ["GridTread", 0.26, 0.377, 0.97, 0.013, -15, "highpass=f=430,lowpass=f=3550"]
+    ]
+  },
+  "FloorGrate0": {
+    "profile": "treadBay", "peak": -12.5, "rms": -27, "publish": true,
+    "layers": [
+      ["GridTread", 1.42, 1.676, 1.08, 0, -6, "highpass=f=135,lowpass=f=5600"],
+      ["GridTread", 6.31, 6.424, 1.29, 0.069, -10, "highpass=f=550,lowpass=f=4600"]
+    ]
+  },
+  "FloorTile0": {
+    "profile": "treadBay", "peak": -13, "rms": -28.4, "publish": true,
+    "layers": [
+      ["SafetyPane", 2.647, 2.84, 0.92, 0, -6, "highpass=f=140,lowpass=f=2300"],
+      ["QuietSoles", 1.358, 1.501, 1.25, 0.025, -14, "highpass=f=450,lowpass=f=4050"]
+    ]
+  },
+  "FloorGlass0": {
+    "profile": "treadBay", "peak": -13.8, "rms": -29, "publish": true,
+    "layers": [
+      ["SafetyPane", 0.055, 0.239, 1.07, 0, -6, "highpass=f=280,lowpass=f=5800"],
+      ["SafetyPane", 0.096, 0.25, 0.89, 0.036, -9, "highpass=f=820,lowpass=f=5350"]
+    ]
+  },
+  "FloorRubber0": {
+    "profile": "treadBay", "peak": -13, "rms": -27.8, "publish": true,
+    "layers": [
+      ["SoftStride", 5.61, 5.803, 0.92, 0, -6, "highpass=f=75,lowpass=f=550"],
+      ["TreadBrush", 0.876, 1.06, 1.21, 0.008, -10, "highpass=f=320,lowpass=f=3800"]
+    ]
+  },
+  "FloorSteel1": {
+    "profile": "treadBay", "peak": -13, "rms": -27.2, "publish": true,
+    "layers": [
+      ["HollowDeck", 2.71, 2.964, 1.12, 0, -6, "highpass=f=94,lowpass=f=2350"],
+      ["GridTread", 1.423, 1.54, 1.14, 0.013, -15, "highpass=f=430,lowpass=f=3550"]
+    ]
+  },
+  "FloorGrate1": {
+    "profile": "treadBay", "peak": -12.5, "rms": -27, "publish": true,
+    "layers": [
+      ["GridTread", 2.441, 2.697, 0.98, 0, -6, "highpass=f=135,lowpass=f=5600"],
+      ["GridTread", 1.426, 1.54, 1.36, 0.057, -10, "highpass=f=550,lowpass=f=4600"]
+    ]
+  },
+  "FloorTile1": {
+    "profile": "treadBay", "peak": -13, "rms": -28.4, "publish": true,
+    "layers": [
+      ["SafetyPane", 3.544, 3.737, 0.89, 0, -6, "highpass=f=140,lowpass=f=2300"],
+      ["QuietSoles", 5.603, 5.746, 1.22, 0.025, -14, "highpass=f=450,lowpass=f=4050"]
+    ]
+  },
+  "FloorGlass1": {
+    "profile": "treadBay", "peak": -13.8, "rms": -29, "publish": true,
+    "layers": [
+      ["SafetyPane", 0.84, 1.024, 1.19, 0, -6, "highpass=f=280,lowpass=f=5800"],
+      ["SafetyPane", 0.099, 0.253, 0.97, 0.036, -9, "highpass=f=820,lowpass=f=5350"]
+    ]
+  },
+  "FloorRubber1": {
+    "profile": "treadBay", "peak": -13, "rms": -27.8, "publish": true,
+    "layers": [
+      ["SoftStride", 9.26, 9.453, 0.86, 0, -6, "highpass=f=75,lowpass=f=550"],
+      ["TreadBrush", 4.851, 5.035, 1.14, 0.008, -10, "highpass=f=320,lowpass=f=3800"]
+    ]
+  },
+  "FloorSteel2": {
+    "profile": "treadBay", "peak": -13, "rms": -27.2, "publish": true,
+    "layers": [
+      ["HollowDeck", 4.966, 5.22, 1.08, 0, -6, "highpass=f=94,lowpass=f=2350"],
+      ["GridTread", 6.31, 6.427, 1.08, 0.013, -15, "highpass=f=430,lowpass=f=3550"]
+    ]
+  },
+  "FloorGrate2": {
+    "profile": "treadBay", "peak": -12.5, "rms": -27, "publish": true,
+    "layers": [
+      ["GridTread", 3.71, 3.966, 1.02, 0, -6, "highpass=f=135,lowpass=f=5600"],
+      ["GridTread", 0.267, 0.381, 1.16, 0.079, -10, "highpass=f=550,lowpass=f=4600"]
+    ]
+  },
+  "FloorTile2": {
+    "profile": "treadBay", "peak": -13, "rms": -28.4, "publish": true,
+    "layers": [
+      ["SafetyPane", 5.37, 5.563, 0.95, 0, -6, "highpass=f=140,lowpass=f=2300"],
+      ["QuietSoles", 8.558, 8.701, 1.29, 0.025, -14, "highpass=f=450,lowpass=f=4050"]
+    ]
+  },
+  "FloorGlass2": {
+    "profile": "treadBay", "peak": -13.8, "rms": -29, "publish": true,
+    "layers": [
+      ["SafetyPane", 6.342, 6.526, 1.13, 0, -6, "highpass=f=280,lowpass=f=5800"],
+      ["SafetyPane", 0.101, 0.255, 0.935, 0.036, -9, "highpass=f=820,lowpass=f=5350"]
+    ]
+  },
+  "FloorRubber2": {
+    "profile": "treadBay", "peak": -13, "rms": -27.8, "publish": true,
+    "layers": [
+      ["SoftStride", 5.077, 5.27, 0.9, 0, -6, "highpass=f=75,lowpass=f=550"],
+      ["TreadBrush", 1.636, 1.82, 1.09, 0.008, -10, "highpass=f=320,lowpass=f=3800"]
+    ]
   }
 }

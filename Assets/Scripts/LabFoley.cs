@@ -7,6 +7,11 @@ public sealed class LabFoley : MonoBehaviour
 {
     public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle,Takeoff }
     const int Steps=5,JumpTakes=3;
+    const int FloorTakes=3;
+    const int FloorCount=(int)FootstepSurface.Kind.Rubber+1;
+    readonly AudioClip[,] responses=new AudioClip[FloorCount,FloorTakes];
+    readonly int[] lastResponse=new int[FloorCount];
+    public FootstepSurface.Kind LastSurface {get;private set;}
     static LabFoley listener;
     readonly AudioSource[] voices=new AudioSource[10];
     readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Takeoff+1,Steps,2];
@@ -46,6 +51,17 @@ public sealed class LabFoley : MonoBehaviour
             var clip=Resources.Load<AudioClip>(path);
             if(clip) bank[(int)cue,variant,space]=clip;
             else Debug.LogError("Missing player cue "+name);
+        }
+        // HardFloor is the original tread, with no extra floor response.
+        for(int floor=1;floor<FloorCount;floor++)
+        {
+            lastResponse[floor]=-1;
+            for(int i=0;i<FloorTakes;i++)
+            {
+                string path="ControlAudio/Floor"+(FootstepSurface.Kind)floor+i;
+                responses[floor,i]=Resources.Load<AudioClip>(path);
+                if(!responses[floor,i]) Debug.LogError("Missing surface contact "+path);
+            }
         }
         for(int i=0;i<voices.Length;i++) voices[i]=Voice(false);
         glide=Voice(true);
@@ -153,7 +169,7 @@ public sealed class LabFoley : MonoBehaviour
         nextProbe=Time.time+.18f;
     }
 
-    void Play(Cue cue,float gain)
+    void Play(Cue cue,float gain,Collider contact=null)
     {
         if(Time.time>=nextProbe || cue==Cue.Shift) Probe();
         bool step=IsStep(cue);
@@ -185,14 +201,43 @@ public sealed class LabFoley : MonoBehaviour
         src.pitch=step?.967f+(float)random.NextDouble()*.066f:
             cue==Cue.Land?Mathf.Lerp(1.04f,.94f,Mathf.InverseLerp(.44f,.94f,gain)):1;
         src.panStereo=step?(side==0?-.12f:.12f):cue==Cue.Arc?.14f:0;
+        AudioClip response=null;
+        if(step || cue==Cue.Land)
+        {
+            LastSurface=FootstepSurface.Resolve(contact);
+            int floor=(int)LastSurface;
+            if(floor>0 && floor<FloorCount)
+                response=responses[floor,Pick(FloorTakes,ref lastResponse[floor])];
+            if(response) gain*=TreadGain(LastSurface);
+        }
         src.volume=Mathf.Clamp01(gain);
         src.Play();
+        // Share the tread's pan, pitch and bus. The steel joint ring stays
+        // in the original room-specific clip at every surface transition.
+        if(response) src.PlayOneShot(response,ResponseGain(LastSurface,cue));
         LastCue=cue;
         playedMask|=1<<(int)cue;
         Played++;
     }
 
-    public void Stride(bool grounded,bool sprint,bool sliding,bool crouched,bool hasInput)
+    public static float TreadGain(FootstepSurface.Kind floor) =>
+        floor==FootstepSurface.Kind.HardFloor?1:floor==FootstepSurface.Kind.Rubber?.8f:.89f;
+
+    public static float ResponseGain(FootstepSurface.Kind floor,Cue cue)
+    {
+        float level=floor switch
+        {
+            FootstepSurface.Kind.Steel=>.44f,
+            FootstepSurface.Kind.Grate=>.78f,
+            FootstepSurface.Kind.Tile=>.7f,
+            FootstepSurface.Kind.Glass=>.68f,
+            FootstepSurface.Kind.Rubber=>.72f,
+            _=>0
+        };
+        return level*(cue==Cue.Walk?.84f:cue==Cue.Land?1.12f:1);
+    }
+
+    public void Stride(bool grounded,bool sprint,bool sliding,bool crouched,bool hasInput,Collider contact=null)
     {
         if(Time.deltaTime<=0) return;
         var v=body.linearVelocity;
@@ -206,7 +251,7 @@ public sealed class LabFoley : MonoBehaviour
         {
             if(grounded && !sliding && Time.time-pushedAt>.09f && airTime>.17f && fallSpeed>3.1f)
             {
-                Play(Cue.Land,Mathf.Lerp(.44f,.94f,Mathf.InverseLerp(3.1f,11,fallSpeed)));
+                Play(Cue.Land,Mathf.Lerp(.44f,.94f,Mathf.InverseLerp(3.1f,11,fallSpeed)),contact);
                 phase=0;
                 moving=true;
             }
@@ -228,7 +273,7 @@ public sealed class LabFoley : MonoBehaviour
         if(phase>=1)
         {
             phase%=1;
-            Play((sprint || wall || speed>7)?Cue.Run:Cue.Walk,wall?.76f:.84f);
+            Play((sprint || wall || speed>7)?Cue.Run:Cue.Walk,wall?.76f:.84f,contact);
         }
     }
 }

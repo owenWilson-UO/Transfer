@@ -79,6 +79,23 @@ Run `python Tools/Audio/steps.py` after production to rebuild [the walk-to-sprin
 
 The last layer of each walk, run, takeoff and landing is the short steel ring after the latch on the original Blade recording. It represents a lightly sprung joint above the sole. Each take varies the cut, pitch and delay. Keep the pitched-down ring behind the padded contact and check it over a sustained sprint. The room profile processes both together. Adjust the Blade layer in the Steps or Jump tab to compare it with the underlying contacts.
 
+### Floor contacts
+
+Walk, sprint, wall runs and landings use the collider supplied by the movement controller. The robot's original room mix still carries the sole and steel joint. A short floor response plays through the same Movement source, matching its pitch and pan. Each surface has three takes with immediate repeats excluded. The response is lighter on a walk and stronger on landing. Takeoff and the continuous slide retain their separate mixes.
+
+| Floor | Contact | Examples |
+| --- | --- | --- |
+| HardFloor | Original padded step and joint ring | Test deck, standard deck, plain concrete and unknown floors |
+| Steel | HollowDeck panel flex and a muted grid contact | Elevator, service bridge, alloy grip blocks and service shuttle |
+| Grate | GridTread with a short secondary rattle | Shelf Grate and grating colliders |
+| Tile | Short, low SafetyPane knock with QuietSoles | Clean room panels, porcelain and tile |
+| Glass | Brighter SafetyPane contact and a second short resonance | Glass colliders or a manual glass assignment |
+| Rubber | SoftStride compression with TreadBrush friction | Magnetic track wall pads, grip walls and catch floor |
+
+For a new floor, add **Footstep Surface** to its collider object or an ancestor and select the finish. The nearest override takes precedence. Otherwise the resolver checks the physics material, known structural names, the shared render material, then object and group names. Give different finishes separate contact colliders if a single mesh spans them. Decorative meshes without a collider do not change the sound.
+
+Under **Tools > Transfer > Audio Review > Floors**, select a take and compare the same hall footfall with and without its response. Play mix auditions the isolated floor layer. To rebuild all takes, run `python Tools/Audio/produce.py --publish` and `python Tools/Audio/verify.py`. The source ledger and generation briefs cover HollowDeck, GridTread and SafetyPane. The rubber treatment reuses the tread recordings.
+
 ### Takeoff and landing
 
 Treat the robot's feet as articulated hardware with padded soles. SoftStride and QuietSoles carry the load against the floor. TreadBrush follows the toe as it releases. A filtered AlloySole click suggests the joint opening. On landing, two contacts spaced 54–64 ms apart absorb the weight, followed by a muted HeelPlate catch. The source ledger covers these recordings and the shared Blade accent.

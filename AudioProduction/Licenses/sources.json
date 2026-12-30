@@ -136,5 +136,23 @@
     "sha256": "dc5e6f57d6220d01e5ea52d7ee618c9e1ce774536d00a0920790fac034bf7ff4",
     "brief": "Specs/generation.json#Runner",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "HollowDeck": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "58a71e2bbebed84a933239301f782f24041613936b0821a118c812b3b70033aa",
+    "brief": "Specs/generation.json#HollowDeck",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "SafetyPane": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "b70f61170eda21635e2eadd96f07673db075e920718b14d488ce7dbda776a904",
+    "brief": "Specs/generation.json#SafetyPane",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "GridTread": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "9c9e24fea06da7458256d163d1856f166b13d921eb512e37a9da3d0bb3304238",
+    "brief": "Specs/generation.json#GridTread",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

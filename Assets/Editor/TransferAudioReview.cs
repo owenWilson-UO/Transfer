@@ -10,7 +10,7 @@ public sealed class TransferAudioReview : EditorWindow
 {
     const string Root="AudioProduction/";
     const string Context="Transfer.Review.StartScene";
-    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump"};
+    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump","Floors"};
     static readonly string[][] lists={
         new[]{"Facility","Ventilation","Valve","Rail"},
         new[]{"InsideGlass","PedalStudy"},
@@ -23,7 +23,10 @@ public sealed class TransferAudioReview : EditorWindow
          from i in Enumerable.Range(0,5) select gait+i+room).ToArray(),
         new[]{"SlideBay","GlideBay","SettleBay","SlideAir","SlideHall","GlideHall","SettleHall"},
         (from action in new[]{"Takeoff","Land"} from room in new[]{"Bay","Hall"}
-         from i in Enumerable.Range(0,3) select action+i+room).ToArray()};
+         from i in Enumerable.Range(0,3) select action+i+room).ToArray(),
+        (from FootstepSurface.Kind floor in Enum.GetValues(typeof(FootstepSurface.Kind))
+         where floor!=FootstepSurface.Kind.HardFloor
+         from i in Enumerable.Range(0,3) select "Floor"+floor+i).ToArray()};
     static readonly Type Util=typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
     const BindingFlags Flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
     static readonly MethodInfo Play=Util.GetMethod("PlayPreviewClip",Flags,null,new[]{typeof(AudioClip),typeof(int),typeof(bool)},null);
@@ -101,6 +104,18 @@ public sealed class TransferAudioReview : EditorWindow
         preview.SetData(samples,0);
         Play.Invoke(null,new object[]{preview,0,loop});
     }
+    void ListenOnFloor(LabFoley.Cue gait,bool baseline)
+    {
+        var floor=baseline?FootstepSurface.Kind.HardFloor:
+            (FootstepSurface.Kind)Enum.Parse(typeof(FootstepSurface.Kind),Cue.Substring(5,Cue.Length-6));
+        var step=Samples(Root+"Candidates/"+gait+"0Hall.wav");
+        var mix=new float[Math.Max(step.Length,wave.Length)];
+        float gain=.84f*LabFoley.TreadGain(floor);
+        float response=LabFoley.ResponseGain(floor,gait);
+        for(int i=0;i<step.Length;i++) mix[i]=gain*step[i];
+        for(int i=0;i<wave.Length;i++) mix[i]+=gain*response*wave[i];
+        Listen(mix);
+    }
     void Blend()
     {
         float[] x=Array.Empty<float>();
@@ -144,7 +159,7 @@ public sealed class TransferAudioReview : EditorWindow
         minSize=new Vector2(490,430);
         scroll=EditorGUILayout.BeginScrollView(scroll);
         GUILayout.Label("TRANSFER    /    CONTROL 03",EditorStyles.boldLabel);
-        int next=GUILayout.Toolbar(tab,tabs);
+        int next=GUILayout.SelectionGrid(tab,tabs,6);
         if(next!=tab){tab=next;index=0;}
         index=GUILayout.SelectionGrid(index,lists[tab],4);
         if(loaded!=Cue) SwitchCue();
@@ -166,6 +181,15 @@ public sealed class TransferAudioReview : EditorWindow
                 }
             if(GUILayout.Button("Stop")) Stop();
             EditorGUILayout.EndHorizontal();
+            if(Cue.StartsWith("Floor"))
+            {
+                GUILayout.Label("Compare the same robot step on each floor",EditorStyles.boldLabel);
+                EditorGUILayout.BeginHorizontal();
+                if(GUILayout.Button("Walk + floor")) ListenOnFloor(LabFoley.Cue.Walk,false);
+                if(GUILayout.Button("Run + floor")) ListenOnFloor(LabFoley.Cue.Run,false);
+                if(GUILayout.Button("Run on hard floor")) ListenOnFloor(LabFoley.Cue.Run,true);
+                EditorGUILayout.EndHorizontal();
+            }
             if(layers.Length>0)
             {
                 GUILayout.Label("Source layers before master processing",EditorStyles.boldLabel);
