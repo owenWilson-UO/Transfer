@@ -67,6 +67,15 @@ public static class TraversalChecks
             typeof(PlayerMovement).GetField("standRequested",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(move,true);
             Crouch(1);
             Require(move.isCrouching,"Stood under beam");
+            // Move into a low edge mid-rise, when the top sphere already
+            // overlaps. A sweep alone can miss a collider at its origin.
+            bar.SetActive(false);
+            Crouch(2);
+            float halfRise=cap.height;
+            bar.SetActive(true);
+            Physics.SyncTransforms();
+            Crouch(1);
+            Require(move.isCrouching && cap.height<halfRise,"Kept standing into an overlapping shutter");
             bar.SetActive(false);
             Crouch(30);
             Require(!move.isCrouching && cap.height>1.97f && Mathf.Abs(cap.bounds.min.y-sole)<.005f,$"Stand failed {cap.height}, {cap.bounds.min.y}");

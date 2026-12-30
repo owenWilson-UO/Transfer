@@ -21,13 +21,6 @@ public class MoveCamera : MonoBehaviour
         lens = GetComponentInChildren<Camera>(true);
         body = cameraPosition.GetComponentInParent<Rigidbody>();
         if(body) runner=body.GetComponent<PlayerMovement>();
-        // The original full torso passes through the near plane when the
-        // camera drops. Keep its shadow and render the dedicated arm rigs.
-        if(runner)
-            foreach(var skin in body.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                if(skin.transform.parent && (skin.transform.parent.name=="FPSBody" ||
-                    skin.transform.parent.name=="Ch32_nonPBR"))
-                    skin.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
     }
 
     void OnEnable()

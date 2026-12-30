@@ -25,6 +25,7 @@ internal sealed class SummonFX
         // Keep the full pommel and tip inside the 80 degree view.
         if(!electric) knife.localScale*=.735f;
         metal=knife.GetComponent<MeshRenderer>();
+        metal.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
         edge=knife.GetComponent<AbilityFX>();
         coat=Coat(knife);
         edge.Coating=coat;

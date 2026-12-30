@@ -153,6 +153,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         body=GetComponent<Rigidbody>();
         rightArm.DriveArms();
         leftArm.DriveArms();
+        PrototypeBody.Attach(runner,view,left.rig,right.rig);
         return true;
     }
 
@@ -402,6 +403,10 @@ public sealed class FirstPersonMotion : MonoBehaviour
             grip=Quaternion.Euler(-21*check,-8*check,29*check)*grip;
             brace=Max(brace,check);
         }
+        // At the steepest downward angles bring empty hands forward
+        // of the knees instead of burying the fingers in the thigh plates.
+        float squat=runner.Compression*Ease(.76f,.99f,-view.forward.y)*(1-guardPhase);
+        p=Vector3.Lerp(p,new Vector3(s*.255f,-.04f+.006f*breath,.217f),squat);
         var travel=p-new Vector3(s*.38f,-.24f,.32f);
         // Include the bottom socket at rest. Preserve the stride, slide,
         // wall contact and held weapon targets.
@@ -421,6 +426,10 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 new Vector3(.107f-.014f*settle,-.126f+.01f*settle,.313f):
                 new Vector3(-.369f,-.435f,.275f);
             guard+=new Vector3(-.002f*lag.y,.003f*breath+.001f*lag.x,.003f*drift);
+            // Looking straight down during a slide puts the knees between
+            // the hand and the lens. Raise the guard clear of the thighs.
+            float tuck=Ease(.72f,.98f,-view.forward.y)*runner.Compression;
+            if(rightHand) guard+=new Vector3(-.026f,.056f,-.108f)*tuck;
             p=Vector3.Lerp(p,guard,sweep);
             if(rightHand)
             {

@@ -29,6 +29,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] float standingheight = 2f;
     [SerializeField] float crouchHeight = 1f;
     float currentHeight;
+    internal float Compression=>Mathf.InverseLerp(standingheight,crouchHeight,currentHeight);
+    readonly Collider[] clearance=new Collider[12];
 
     [Header("Sliding")]
     [SerializeField] private float slideForce = 8f;  
@@ -179,6 +181,7 @@ public class PlayerMovement : MonoBehaviour
             SlowMotion();
         }
 
+        bool slideAtInput=isSliding;
         slideTimer=Mathf.Max(0,slideTimer-Time.deltaTime);
         if(isSliding && slideTimer<=.5f)
         {
@@ -189,7 +192,7 @@ public class PlayerMovement : MonoBehaviour
         }
         if(isGrounded && jumpButton.action.triggered)
         {
-            bool launch=!isCrouching || isSliding;
+            bool launch=!isCrouching || slideAtInput;
             isSliding=false;
             standRequested=isCrouching;
             if(launch && (!isCrouching || CanStand())) Jump();
@@ -309,18 +312,22 @@ public class PlayerMovement : MonoBehaviour
 
     bool CanStand()
     {
-        // Sweep only the top cap. Ignore the player's own capsule and triggers.
+        // Check the entire volume the upper cap occupies on the way up.
+        // Unlike a sweep this also catches a shutter already touching the cap.
         float radius=capsule.radius;
         var top=capsule.transform.TransformPoint(capsule.center+Vector3.up*(currentHeight*.5f-radius));
-        return !Physics.SphereCast(top,radius-.012f,Vector3.up,out _,standingheight-currentHeight+.012f,
+        var end=top+Vector3.up*(standingheight-currentHeight+.012f);
+        int count=Physics.OverlapCapsuleNonAlloc(top,end,radius-.012f,clearance,
             Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<count;i++)
+            if(clearance[i].attachedRigidbody!=rb) return false;
+        return count<clearance.Length;
     }
 
     void ControlCrouch(float dt)
     {
-        if(standRequested && CanStand()) isCrouching=standRequested=false;
-        if(!isCrouching && currentHeight<standingheight && !CanStand())
-            isCrouching=standRequested=true;
+        if(standRequested || (!isCrouching && currentHeight<standingheight))
+            isCrouching=standRequested=!CanStand();
         float target=isCrouching?crouchHeight:standingheight;
         float rate=crouchTransitionSpeed*(isSliding?4.8f:3.1f);
         currentHeight=Mathf.Lerp(currentHeight,target,1-Mathf.Exp(-rate*dt));

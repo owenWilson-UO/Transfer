@@ -67,6 +67,14 @@ Each take has request.json, timestamped PNGs, poses.csv and a completion or fail
 
 Open the images. Compare neighboring frames around velocity peaks and all attachment changes. Check silhouette, anatomy, wrist bend, finger contact, weight, acceleration, deceleration, arcs, follow-through, camera obstruction, contact with geometry and transitions at full speed and quarter speed. Check both lit and dim rooms. Fix weak poses in the action, tune IK, blend and sockets in Unity, then repeat the same take. Do not solve a grip problem with the camera. Keep the original next to the candidate. Log any clipping or discontinuities and recheck release latency on taps, early releases and rapid throws.
 
+## Unit 07 body and shadow
+
+The player keeps the original FPSBody animator as a source of leg and spine motion. At runtime PrototypeBody disables both legacy skins. The visible Unit07View mesh uses eight joints and excludes the head and arms. Unit07Caster includes the head, sleeves and both manipulators. It draws only in shadow passes. Its forearm, hand and finger bones are references into the two first-person rigs. The visible and shadow bodies share the same crouch and slide poses.
+
+After changes to CalibrationSuit.py, the Unit07 FBX or either manipulator, regenerate the source models first. Run **Tools > Transfer > Rebuild Unit 07 body** in Unity and keep both generated meshes and their metadata. Check the island boundaries in PrototypeBodyBuilder if a joint or pocket moves in the source. The hardware pivots are in metres. Check that only one nearby recessed light has been given extra shadows and test the shadow cost on target hardware.
+
+Run `PrototypeBodyChecks.Run` in a disposable Unity batch session with graphics enabled and omit `-quit`. Inspect the Unit and Side PNGs under Logs. The side view is a rig diagnostic. A temporary inspection light is active for the idle, flip and ready shots. For a 30 fps gameplay-camera sequence under the authored lights, add `-bodyPreview`. Frames start at `Logs/BodyFrame008.png`. Run `TraversalChecks.Run` separately to test crouch clearance, including a shutter that overlaps the upper cap during a rise.
+
 ## Validation status
 
 Both local MCP sessions responded to live calls. Tested Blender scene and object reads, bone and action inspection, F-curve writes, frame changes, viewport and sequence capture, FBX export, reimport and sampled mesh comparison. Tested Unity project identity, scene and component reads, controllers, clips, events, import, refresh, Play Mode, console, screenshots, temporary overrides and five passing Edit Mode tests, including rig bindings, temporary override isolation, hand channel timing and both visual-only prefabs. Relay07 was clean after testing. The final console query returned zero errors or warnings.

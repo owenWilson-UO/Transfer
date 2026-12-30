@@ -28,7 +28,7 @@ internal sealed class PsylinkGesture
         root=new GameObject("Psylink field").transform;
         root.SetParent(camera,false);
         disc=Object.Instantiate(Resources.Load<GameObject>("LabPsylink"),root,false).transform;
-        disc.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        disc.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;
         disc.gameObject.SetActive(false);
         // The hardware is part of this test unit even before the first load.
         // Cancel the FBX rig's centimetre scale once, preserving wrist rotation.
