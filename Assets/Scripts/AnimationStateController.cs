@@ -183,7 +183,7 @@ public class AnimationStateController : MonoBehaviour
         }
 
         // — FOV BLEND ON SPRINT —
-        if (playerCamera != null)
+        if (playerCamera != null && !procedural)
         {
             _currentTargetFOV = playerMovement.isSprinting
                 ? sprintFOV

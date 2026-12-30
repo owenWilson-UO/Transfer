@@ -92,40 +92,22 @@ public class PlayerMovement : MonoBehaviour
     LabFoley foley;
 
     Vector3 moveDir;
-    Vector3 slopeMoveDir;
-
     Rigidbody rb;
     WallRun wr;
     CapsuleCollider capsule;
-
-    RaycastHit slopeHit;
+    Vector3 standingCenter;
+    bool standRequested,induction;
+    public float EyeDrop => Mathf.Max(0,standingheight-currentHeight)*.72f;
 
     private Transform currentPlatform;
     private Vector3 lastPlatformPosition;
 
-
-    private bool OnSlope()
-    {
-        //This function uses a raycast to determine if the
-        //object the player is standing on is perpendicular to the global vertical vector.
-        //This checks if the object is not horizontal which means it is a slope.
-        if (Physics.Raycast(transform.position, Vector3.down, out slopeHit, 1.5f))
-        {
-            if (slopeHit.normal != Vector3.up)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
 
     private void OnEnable()
     {
         jumpButton.action.Enable();
         sprintButton.action.Enable();
 
-        crouchButton.action.started += (ctx) => crouchButtonPressedIn = true; 
-        crouchButton.action.canceled += (ctx) => crouchButtonPressedIn = false; 
         crouchButton.action.Enable();
 
         slowMotionButton.action.Enable();
@@ -136,8 +118,7 @@ public class PlayerMovement : MonoBehaviour
         jumpButton.action.Disable();
         sprintButton.action.Disable();
 
-        crouchButton.action.started -= (ctx) => crouchButtonPressedIn = true;
-        crouchButton.action.canceled -= (ctx) => crouchButtonPressedIn = false;
+        crouchButtonPressedIn = false;
         crouchButton.action.Disable();
 
         slowMotionButton.action.Disable();
@@ -157,6 +138,8 @@ public class PlayerMovement : MonoBehaviour
         rb.useGravity = true;
         isCrouching = false;
 
+        induction=gameObject.scene.name=="IntroSequence";
+        standingCenter=capsule.center;
         currentHeight = standingheight;
         slideTimer = 0f;
 
@@ -167,18 +150,27 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (upgradeManagerUI.isPaused)
+        if (upgradeManagerUI.isPaused || upgradeManagerUI.isOpen || Time.deltaTime<=0) return;
+        if(induction && rb.position.z>7 && rb.position.z<96 &&
+           rb.position.y< -1.15f && rb.position.y> -10)
         {
-            crouchButtonPressedIn = false;
-            return;
+            // Retry this obstacle immediately. The course timer keeps running.
+            float z=rb.position.z;
+            wr.LeaveWall();
+            rb.linearVelocity=Vector3.zero;
+            rb.position=z<20?new(.6f,1.04f,10):z<33?new(.9f,1.16f,22):
+                z<55.22f?new(-1.4f,1.04f,35):z<78.2f?new(0,.95f,56.6f):new(0,1.04f,80);
+            isSliding=isCrouching=standRequested=false;
+            slideTimer=gravityMultiplier=0;
         }
-        isGrounded = Physics.CheckSphere(groundChekPosition.position, groundDistance, groundMask);
-        //checksphere is similar to raycast but it creates a sphere centered at a given position with a given radius.
-        //This returns true if any colliders overlap the sphere of a specific layer (ground in this case).
-
+        // Several legacy landing tiles use Default. Check a foot-sized patch,
+        // ignoring trigger volumes and near-vertical contacts along its rim.
+        isGrounded=Physics.SphereCast(groundChekPosition.position+Vector3.up*.46f,.34f,
+            Vector3.down,out var support,.12f+groundDistance,groundMask | 1,QueryTriggerInteraction.Ignore)
+            && support.rigidbody!=rb && support.normal.y>.58f && rb.linearVelocity.y<2;
+        crouchButtonPressedIn=crouchButton.action.IsPressed();
         MoveInput();
-        ControlDrag();
-        ControlSpeed();
+        bool sprintInput=sprintButton.action.IsPressed() && verticalMovement>0;
 
         //Logic for slowing down time. Since we use unity's physics for everything,
         //we can simply change the global Time.timeScale to slow down time.
@@ -188,66 +180,37 @@ public class PlayerMovement : MonoBehaviour
             SlowMotion();
         }
 
-        if (jumpButton.action.triggered && isGrounded && !upgradeManagerUI.isOpen)
+        slideTimer=Mathf.Max(0,slideTimer-Time.deltaTime);
+        if(isSliding && slideTimer<=.5f)
         {
-            if (isSliding)
-            {
-                Jump();
-                isCrouching = false;
-                isSliding = false;
-            }
-            else if (isCrouching)
-            {
-                isCrouching = false;
-                isSliding = false;
-            }
-            else
-            {
-                Jump();
-            }
+            isSliding=false;
+            standRequested=true;
         }
-        if (crouchButton.action.triggered && isGrounded && !isSprinting && !upgradeManagerUI.isOpen)
+        if(isGrounded && jumpButton.action.triggered)
         {
-            isCrouching = !isCrouching;
-            isSliding = false;
+            bool launch=!isCrouching || isSliding;
+            isSliding=false;
+            standRequested=isCrouching;
+            if(launch && (!isCrouching || CanStand())) Jump();
         }
-        else if (crouchButtonPressedIn && isGrounded && isSprinting && slideTimer == 0f && !upgradeManagerUI.isOpen)
+        else if(isGrounded && crouchButton.action.triggered && !isSliding)
         {
-            //Sliding logic that locks the player into sliding that direction until the slide is up
-            //and there is a 0.5s cooldown until you can slide again
-
-            isSliding = true;
-            isCrouching = true;
-
-            slideTimer = slideTime + 0.5f; // + cooldown
-            Vector3 slideDir = orientation.forward * verticalMovement;
-            if (slideDir.magnitude < 0.1f)
+            if(isCrouching) standRequested=!standRequested;
+            else if(sprintInput && slideTimer<=0 && Vector3.Dot(rb.linearVelocity,orientation.forward)>3f)
             {
-                slideDir = rb.linearVelocity.normalized;
+                isSliding=isCrouching=true;
+                slideTimer=slideTime+.5f;
+                moveDir=orientation.forward;
+                rb.AddForce(moveDir*slideForce-Vector3.up,ForceMode.Impulse);
+                LabFoley.Emit(LabFoley.Cue.Slide,.83f);
             }
-            rb.AddForce(slideDir.normalized * slideForce, ForceMode.Impulse);
-            rb.AddForce(Vector3.down * 1f, ForceMode.Impulse);
-
-            LabFoley.Emit(LabFoley.Cue.Slide,.83f);
+            else isCrouching=true;
         }
-
-        if (slideTimer > 0) // timer to control how long the player is sliding and the cooldown
-        {
-            slideTimer -= Time.deltaTime;
-            if (slideTimer <= 0f)
-            {
-                slideTimer = 0f;
-            }
-            else if (slideTimer-0.5f <= 0f)
-            {
-                isSliding = false;
-            }
-        }
-
-        ControlCrouch();
-        
-        slopeMoveDir = Vector3.ProjectOnPlane(moveDir, slopeHit.normal); 
-        //using the RaycastHit from the OnSlope method, we can move on a slope (i.e. stairs smoothly with no wierd physics)
+        if(isCrouching && !isSliding && sprintInput && sprintButton.action.WasPressedThisFrame())
+            standRequested=true;
+        ControlCrouch(Time.deltaTime);
+        ControlSpeed();
+        ControlDrag();
 
         foley.Stride(isGrounded,isSprinting,isSliding,isCrouching,
             Mathf.Abs(horizontalMovement)>.01f || Mathf.Abs(verticalMovement)>.01f);
@@ -256,25 +219,25 @@ public class PlayerMovement : MonoBehaviour
 
     
     //Controls basic player movement
+#if UNITY_EDITOR
+    // Only a batch review can substitute the legacy horizontal/vertical axes.
+    public static System.Func<Vector2> ReviewAxes;
+#endif
     void MoveInput()
     {
         horizontalMovement = Input.GetAxisRaw("Horizontal");
         verticalMovement = Input.GetAxisRaw("Vertical");
 
-        if (!rb.useGravity && verticalMovement > 0)
+#if UNITY_EDITOR
+        if(Application.isBatchMode && ReviewAxes!=null)
         {
-            Vector3 wallForward = Vector3.Cross(wr.wallNormal, Vector3.up).normalized;
-
-            //flip to match player’s facing
-            if (Vector3.Dot(wallForward, orientation.forward) < 0)
-                wallForward = -wallForward;
-
-            moveDir = wallForward;
+            Vector2 input=ReviewAxes();
+            horizontalMovement=input.x;
+            verticalMovement=input.y;
         }
-        else if (!isSliding)
-        {
-            moveDir = orientation.forward * verticalMovement + orientation.right * horizontalMovement;
-        }
+#endif
+        if(!isSliding)
+            moveDir=orientation.forward*verticalMovement+orientation.right*horizontalMovement;
     }
 
     void Jump()
@@ -310,26 +273,11 @@ public class PlayerMovement : MonoBehaviour
 
     void ControlSpeed()
     {
-        //Changes the movement speed of the player based on the player's state
-        if (sprintButton.action.IsPressed() && (isGrounded || !rb.useGravity) && verticalMovement > 0f)
-        {
-            moveSpeed = Mathf.Lerp(moveSpeed, rb.useGravity ? sprintSpeed : wallRunSpeed, acceleration * Time.deltaTime);
-            isSprinting = true;
-            if (!isSliding)
-            {
-                isCrouching = false;
-            }
-        }
-        else if (isCrouching)
-        {
-            moveSpeed = Mathf.Lerp(moveSpeed, crouchSpeed, acceleration * Time.deltaTime);
-            isSprinting = false;
-        }
-        else
-        {
-            moveSpeed = Mathf.Lerp(moveSpeed, rb.useGravity ? walkSpeed : wallRunSpeed, acceleration * Time.deltaTime);
-            isSprinting = !rb.useGravity;
-        }
+        bool runningWall=wr && wr.ContactSide!=0;
+        isSprinting=runningWall || (isGrounded && !isCrouching && sprintButton.action.IsPressed() && verticalMovement>0);
+        float target=runningWall?wallRunSpeed:isSliding || isSprinting?sprintSpeed:isCrouching?crouchSpeed:walkSpeed;
+        float response=isSprinting || isCrouching?acceleration*2.8f:acceleration;
+        moveSpeed=Mathf.Lerp(moveSpeed,target,1-Mathf.Exp(-response*Time.deltaTime));
     }
 
     // drag is what one can think of as an ice feeling.
@@ -356,16 +304,26 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    void ControlCrouch()
+    bool CanStand()
     {
-        float targetHeight = isCrouching ? crouchHeight : standingheight;
+        // Sweep only the top cap. Ignore the player's own capsule and triggers.
+        float radius=capsule.radius;
+        var top=capsule.transform.TransformPoint(capsule.center+Vector3.up*(currentHeight*.5f-radius));
+        return !Physics.SphereCast(top,radius-.012f,Vector3.up,out _,standingheight-currentHeight+.012f,
+            Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+    }
 
-        currentHeight = Mathf.Lerp(
-            currentHeight,
-            targetHeight,
-            Time.deltaTime * crouchTransitionSpeed
-        );
-        capsule.height = currentHeight;
+    void ControlCrouch(float dt)
+    {
+        if(standRequested && CanStand()) isCrouching=standRequested=false;
+        if(!isCrouching && currentHeight<standingheight && !CanStand())
+            isCrouching=standRequested=true;
+        float target=isCrouching?crouchHeight:standingheight;
+        float rate=crouchTransitionSpeed*(isSliding?4.8f:3.1f);
+        currentHeight=Mathf.Lerp(currentHeight,target,1-Mathf.Exp(-rate*dt));
+        if(Mathf.Abs(currentHeight-target)<.002f) currentHeight=target;
+        capsule.height=currentHeight;
+        capsule.center=standingCenter+Vector3.up*((currentHeight-standingheight)*.5f);
     }
 
     private void FixedUpdate()
@@ -383,32 +341,28 @@ public class PlayerMovement : MonoBehaviour
 
     void MovePlayer()
     {
-        //Physics for moving the player
-        if (isGrounded && !OnSlope())
+        if(rb.isKinematic) return;
+        if(wr && wr.ContactSide!=0)
         {
-            rb.AddForce(moveDir.normalized * moveSpeed * moveMultiplier, ForceMode.Acceleration);
-            gravityMultiplier = 0f;
+            Vector3 tangent=Vector3.Cross(wr.wallNormal,Vector3.up).normalized;
+            if(Vector3.Dot(tangent,orientation.forward)<0) tangent=-tangent;
+            rb.AddForce(tangent*moveSpeed*moveMultiplier*airMultiplier,ForceMode.Acceleration);
+            gravityMultiplier=0;
         }
-        else if (isGrounded && OnSlope())
+        else if(isGrounded)
         {
-            rb.AddForce(slopeMoveDir.normalized * moveSpeed * moveMultiplier, ForceMode.Acceleration);
-            gravityMultiplier = 0f;
+            var dir=moveDir;
+            if(Physics.Raycast(transform.position,Vector3.down,out var hit,1.5f,groundMask | 1,QueryTriggerInteraction.Ignore))
+                dir=Vector3.ProjectOnPlane(dir,hit.normal);
+            rb.AddForce(dir.normalized*moveSpeed*moveMultiplier,ForceMode.Acceleration);
+            gravityMultiplier=0;
         }
-        else
+        else if(rb.useGravity)
         {
-            rb.AddForce(moveDir.normalized * moveSpeed * moveMultiplier * airMultiplier, ForceMode.Acceleration);
-            if (rb.useGravity)
-            {
-                rb.linearVelocity += Physics.gravity * Time.fixedDeltaTime + Physics.gravity * gravityMultiplier;
-                gravityMultiplier += (float) 0.025 * Time.fixedDeltaTime;
-                //with the build in gravity, its a constant 9.81f of downward force so im using this multiplier to increase
-                //the downward force the longer the player is in the air, adjusting it back to 0 when needed like when wall running
-                //or after transfering
-            }
-            else
-            {
-                gravityMultiplier = 0f;
-            }
+            rb.AddForce(moveDir.normalized*moveSpeed*moveMultiplier*airMultiplier,ForceMode.Acceleration);
+            // Preserve the original 50 Hz jump arc at every physics tick rate.
+            rb.linearVelocity+=Physics.gravity*((1+50*gravityMultiplier)*Time.fixedDeltaTime);
+            gravityMultiplier+=.025f*Time.fixedDeltaTime;
         }
     }
 
@@ -530,7 +484,7 @@ public class PlayerMovement : MonoBehaviour
         {
             currentPlatform = collision.transform;
             lastPlatformPosition = currentPlatform.position;
-            Debug.Log($"stuck  ground {isGrounded} wall run {!rb.useGravity}");
+
         }
     }
 

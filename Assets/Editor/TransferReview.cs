@@ -16,7 +16,7 @@ using Object=UnityEngine.Object;
 public static class TransferReview
 {
     public enum Shot { Benchmark, Idle, Walk, Sprint, Strafe, Jump, Fall, Land, Slide,
-        Throw, Teleport, Reacquire, Rapid, Clip, Signature, Dim, RunningCast, Tap, Cancel, Heat, Burst, MidFlip, Forge, Alternate, Dual, Crouch, FireTap, Pitch, Cutoff, SlideCast, WallLeft, WallRight, WallCast, WallAim, WallFire, WallBlock, WarpDim, Seal, Debris, Link, Temper, TurnCast, LinkLoad, LinkSnap, LinkAbort, LinkTap, Cells, CellRun, Recharge, LinkHold, LinkStow, SlowFocus, SlowExpire }
+        Throw, Teleport, Reacquire, Rapid, Clip, Signature, Dim, RunningCast, Tap, Cancel, Heat, Burst, MidFlip, Forge, Alternate, Dual, Crouch, FireTap, Pitch, Cutoff, SlideCast, WallLeft, WallRight, WallCast, WallAim, WallFire, WallBlock, WarpDim, Seal, Debris, Link, Temper, TurnCast, LinkLoad, LinkSnap, LinkAbort, LinkTap, Cells, CellRun, Recharge, LinkHold, LinkStow, SlowFocus, SlowExpire, SprintJump }
     [Serializable] class Request
     {
         public Shot shot;
@@ -502,12 +502,12 @@ public static class TransferReview
                     forward=11*Ramp(t,0,.3f)*(1-Ramp(t,1.12f,1.8f));
                     slide=t>=.58f && t<1.48f;
                     drop=.78f*(Ramp(t,.58f,.76f)-Ramp(t,1.48f,1.7f)); break;
-                case Shot.Jump: case Shot.Fall: case Shot.Land:
-                    float start=s==Shot.Jump?.46f:s==Shot.Fall?-.39f:-.61f;
+                case Shot.Jump: case Shot.SprintJump: case Shot.Fall: case Shot.Land:
+                    float start=s==Shot.Jump || s==Shot.SprintJump?.46f:s==Shot.Fall?-.39f:-.61f;
                     float u=t-start;
                     air=u>=0 && u<1;
                     if(air){drop=-6*u*(1-u); vertical=6-12*u;}
-                    forward=3.8f*Ramp(t,0,.25f)*(1-Ramp(t,1.4f,1.72f)); break;
+                    forward=(s==Shot.SprintJump?9:3.8f)*Ramp(t,0,.25f)*(1-Ramp(t,1.4f,1.72f)); break;
             }
             if(Cast(s))
             {

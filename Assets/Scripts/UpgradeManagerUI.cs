@@ -144,7 +144,12 @@ public class UpgradeManagerUI : MonoBehaviour
         _ => 0
     };
 
-    public static int Cost(int tier) => tier - 1;
+    static int floorCount;
+    public static int Cost(int tier)
+    {
+        if(floorCount==0) floorCount=CampaignFloors.Count;
+        return CampaignFloors.Price(tier,floorCount);
+    }
 
     public bool Install(Ability ability, int tier)
     {

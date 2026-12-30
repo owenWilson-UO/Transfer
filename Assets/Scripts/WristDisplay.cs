@@ -132,6 +132,7 @@ public sealed partial class WristDisplay : MonoBehaviour
         sector=runner.gameObject.scene.name switch {
             "Level1"=>"01    /    CULTIVATION","Level2"=>"02    /    CRYOGENICS",
             "Level3"=>"03    /    LOCKDOWN","Relay07"=>"07    /    RELAY",_=>"00    /    DIAGNOSTICS"};
+        Guide(hud.transform);
         var relay=FindAnyObjectByType<RelayTrial>();
         if(relay)
         {
@@ -305,6 +306,7 @@ public sealed partial class WristDisplay : MonoBehaviour
     void LateUpdate()
     {
         if(!view) return;
+        Coach();
         progress=Mathf.MoveTowards(progress,open?1:0,Time.unscaledDeltaTime/(open?.32f:.15f));
         if(!open && progress<=0 && (pane.gameObject.activeSelf || (upgradePane && upgradePane.gameObject.activeSelf))) Lower();
         Layout();

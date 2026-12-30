@@ -109,8 +109,19 @@ public sealed class FirstPersonMotion : MonoBehaviour
     Camera lens;
     Quaternion previousView;
     Vector2 lag;
+    float receive=-10;
+    bool receiveRight;
+    internal Transform Receive(bool onRight)
+    {
+        receive=Time.time;
+        receiveRight=onRight;
+        return onRight?right.wrist:left.wrist;
+    }
+
     float inspect=-10;
     public void CheckGlove()=>inspect=Time.time;
+    bool runningTakeoff;
+    float carry;
     float lastCycle, stride, sprint, slide, bank, crouch, rise, landing, fall, slideAge;
     bool wasGrounded, wasSliding;
     float guardPhase;
@@ -160,6 +171,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         if(ignition) ignition.CancelPreparation();
         if(link) link.Gesture?.Clear();
         hardware?.Hide();
+        receive=-10;
         Reset(left);
         Reset(right);
         static void Reset(Limb arm)
@@ -196,9 +208,16 @@ public sealed class FirstPersonMotion : MonoBehaviour
         bool sliding=runner.isSliding && !onWall;
         bool moving=(onWall || grounded) && !sliding;
         int contact=onWall?wall.ContactSide:0;
-        bank=MoveTowards(bank,contact,dt/.195f);
-        stride=Approach(stride,moving && steps && steps.Stepping?InverseLerp(.35f,9f,speed):0,13,dt);
-        sprint=Approach(sprint,moving && runner.isSprinting?InverseLerp(2,9,speed):0,10,dt);
+        bank=MoveTowards(bank,contact,dt/(contact==0?.125f:.155f));
+        // Lead with intent on the first push. Cruise at the player's real
+        // terminal speed and ease back to walking when sprint is released.
+        bool running=moving && runner.isSprinting && steps && steps.Stepping;
+        if(grounded || onWall || sliding) runningTakeoff=running && grounded;
+        carry=Approach(carry,runningTakeoff && !grounded && speed>4?1:0,14,dt);
+        float runWeight=running?Lerp(.70f,1,InverseLerp(1,6.6f,speed)):0;
+        float walkWeight=moving && steps && steps.Stepping?InverseLerp(.35f,9f,speed):0;
+        stride=Approach(stride,Max(walkWeight,runWeight),running?32:14,dt);
+        sprint=Approach(sprint,runWeight,running?34:13,dt);
         crouch=Approach(crouch,runner.isCrouching && !sliding?1:0,10,dt);
         if(sliding && !wasSliding) slideAge=0;
         wasSliding=sliding;
@@ -321,29 +340,30 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float low=slide*(1+.25f*Exp(-slideAge*9)*Sin(slideAge*31));
         float near=Max(0,bank*s);
         float far=Max(0,-bank*s);
-        float drive=sprint*gait*(1-Abs(bank));
+        float drive=sprint*(1-Abs(bank))*(1-slide);
         // Capture the running weight before the slide substitutes its own grip.
-        float fist=Ease(.06f,.65f,drive);
-        float downswing=0;
+        float floatWeight=carry*(1-Abs(bank))*(1-slide);
+        float fist=Max(Ease(.06f,.65f,drive),floatWeight);
+
         Vector3 offset=new(-s*.025f*swing,.045f*swing+.012f*bounce,.051f*swing+.01f*bounce);
         Vector3 turn=new(-10*trail+4*bounce,-s*7*trail,s*5*trail);
         if(drive>0)
         {
-            // Keep the forward fist in its own lane. A small outward shift
-            // compensates for perspective as the forearm moves forward.
-            float reach=s*Cos(phase-.16f);
-            float lift=s*Cos(phase+.22f);
-            // Deepen the return without lifting the forward hand or moving
-            // an aimed weapon. The left wrist starts a little higher.
-            downswing=(rightHand?.073f:.085f)*.5f*(1-lift)*drive;
-            float wrist=s*Cos(phase-.54f);
-            float plant=Cos(2*phase-.46f);
-            var sprintArc=new Vector3(
-                s*((rightHand?-.032f:-.011f)+.010f*reach),
-                .058f*lift-.009f*plant-(rightHand?.011f:0)-(rightHand?.033f:.055f)*(.5f+.5f*lift),
-                .039f+.022f*reach);
-            offset=Vector3.Lerp(offset,sprintArc,drive);
-            turn=Vector3.Lerp(turn,new Vector3(6-11*wrist,-s*(6+2*wrist),s*(10+5*wrist)),drive);
+            // A bent elbow carries each fist in an oval. The wrist trails
+            // the push, drops through the bottom of the frame, then folds in.
+            float beat=phase+(rightHand?0:PI);
+            float reach=Cos(beat-.15f);
+            float lift=Cos(beat+.35f);
+            float swingBack=Sin(beat);
+            float high=.5f+.5f*lift;
+            float wrist=Cos(beat-.56f);
+            var arc=new Vector3(
+                s*((rightHand?-.048f:-.021f)+.022f*reach-.009f*swingBack),
+                -.116f+.194f*high-.014f*Cos(2*beat-.44f)-(rightHand?0:.032f),
+                .023f+.073f*reach-.012f*swingBack);
+            offset=Vector3.Lerp(offset,arc,drive);
+            turn=Vector3.Lerp(turn,new Vector3(8-16*wrist+5*swingBack,-s*(3+5*wrist),
+                s*(12+6*wrist-4*swingBack)),drive);
         }
 
         // Carry the wrists low with the palms facing obliquely inwards.
@@ -363,6 +383,11 @@ public sealed class FirstPersonMotion : MonoBehaviour
             -6*drive+9*landing-8*rise+breath*2-lag.x,
             -s*(6*drive+9*near)+drift*2-lag.y,
             s*(8*flex+29*low+5*crouch+13*brace)+lateral*9))*palm;
+        // Carry a staggered guard over a gap, with the lead wrist lifting
+        // first. Leave room for either hand's ability pass below.
+        p=Vector3.Lerp(p,new Vector3(s*(rightHand?.355f:.39f),
+            (rightHand?-.167f:-.217f)+.045f*rise,.348f+.036f*rise),floatWeight);
+        grip=Quaternion.Slerp(grip,Quaternion.Euler(-13-6*rise,-s*9,s*18)*palm,floatWeight);
         float support=0,extension=0;
         if(rightHand)
         {
@@ -383,7 +408,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         }
         // The free arm braces independently. A cast takes priority and
         // recovers into the current slide, even if it started in midair.
-        p.y-=downswing;
+
         float slideFingers=0;
         if(guardPhase>0)
         {
@@ -424,6 +449,14 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float recovery=Ease(.32f,end,age);
         float point=Ease(.064f,.149f,age);
         float tilt=0;
+        if(Time.time-receive<.94f && rightHand==receiveRight && !charging && !action && !arm.active)
+        {
+            float ageIn=Time.time-receive;
+            float receiveWeight=Ease(0,.23f,ageIn)*(1-Ease(.47f,.94f,ageIn))*(1-slide)*(1-Abs(bank));
+            p=Vector3.Lerp(p,new Vector3(.18f*s,-.142f+.025f*Sin(8*ageIn),.336f),receiveWeight);
+            grip=Quaternion.Slerp(grip,Quaternion.Euler(-13,-s*10,s*46)*palm,receiveWeight);
+            fist*=1-receiveWeight;
+        }
         if(charging)
         {
             support=Ease(0,rightHand?.114f:.134f,held);

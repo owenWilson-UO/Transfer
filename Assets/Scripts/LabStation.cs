@@ -102,6 +102,8 @@ public sealed class LabStation : MonoBehaviour
         glow.type=LightType.Point;
         glow.range=3;
         glow.color=kind==Effect.Transfer?new(.11f,.69f,1):kind==Effect.Psylink?new(.62f,.16f,1):new(1,.34f,.04f);
+        if(!compact && gameObject.scene.name!="Relay07")
+            StationField.Create(transform,glow.color);
         if(!player) return;
         var label=new GameObject("Identification",typeof(TextMeshPro)).GetComponent<TextMeshPro>();
         label.transform.SetParent(transform,false);
@@ -151,6 +153,12 @@ public sealed class LabStation : MonoBehaviour
 
     public static void Pulse(Vector3 point,Effect type)
     {
+        var actor=FindAnyObjectByType<TransferThrowable>();
+        if(actor && actor.gameObject.scene.name!="Relay07")
+        {
+            if(actor.Motion) StationField.Receive(actor.cam,actor.Motion.Receive(type==Effect.Transfer),type);
+            FindAnyObjectByType<WristDisplay>()?.Acquired(type);
+        }
         var signal=type==Effect.Transfer?Effect.Arrival:type==Effect.Psylink?Effect.LinkPulse:Effect.Scorch;
         Burst(signal,point,Vector3.up,.61f,.32f);
         var beep=new GameObject("Pickup latch").AddComponent<AudioSource>();

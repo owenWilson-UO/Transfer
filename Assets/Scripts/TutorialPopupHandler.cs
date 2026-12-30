@@ -20,6 +20,7 @@ public class TutorialPopupHandler : MonoBehaviour
 
     public void ShowPopup(string id)
     {
+        if(gameObject.scene.name=="IntroSequence") return;
         if (toast != null) {
             StopCoroutine(toast);
             if (activeCG)

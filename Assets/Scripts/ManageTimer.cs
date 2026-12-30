@@ -35,10 +35,10 @@ public class ManageTimer : MonoBehaviour
             }
             else
             {
+                if(endScreen.levelComplete) return;
                 timer.StopTimer();
-                finishElevator.startDoorMovement = true;
                 doorWall.isTrigger = false;
-                endScreen.StartEndScreen();
+                endScreen.StartEndScreen(finishElevator,other.attachedRigidbody);
             }
         }
     }

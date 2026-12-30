@@ -51,6 +51,25 @@ public class Elevator : MonoBehaviour
         }
     }
 
+    // End-of-run transport uses the unscaled results clock. The mid-level
+    // trapdoor sequence still uses the original door coroutine.
+    public IEnumerator Seal()
+    {
+        doorLSound.Play();
+        doorRSound.Play();
+        var l=doorL.localPosition;
+        var r=doorR.localPosition;
+        for(float t=0;t<1;t+=Time.unscaledDeltaTime*1.35f)
+        {
+            float u=Mathf.SmoothStep(0,1,t);
+            doorL.localPosition=Vector3.Lerp(l,doorLToPosition,u);
+            doorR.localPosition=Vector3.Lerp(r,doorRToPosition,u);
+            yield return null;
+        }
+        doorL.localPosition=doorLToPosition;
+        doorR.localPosition=doorRToPosition;
+    }
+
     IEnumerator MoveDoors()
     {
         yield return new WaitForSeconds(2f);

@@ -23,13 +23,8 @@ public class WallRun : MonoBehaviour
     
     public float tilt { get; private set; }
 
-    bool wallLeft = false;
-    bool wallRight = false;
-
-    //Check if player is wallrunning using rb.useGravity
-
-    RaycastHit leftWallHit;
-    RaycastHit rightWallHit;
+    float detachTime, lostTime, elapsed;
+    Vector3 blockedNormal;
 
     public Vector3 wallNormal {  get; private set; }
 
@@ -44,136 +39,106 @@ public class WallRun : MonoBehaviour
         rb = GetComponent<Rigidbody>();
     }
 
-    bool CanWallRun()
+    // Sweep both sides at torso height. Ignore pickups, horizontal surfaces,
+    // head-on walls and the last wall during a deliberate push-off.
+    bool FindWall(int side,out RaycastHit hit)
     {
-        return !Physics.Raycast(transform.position, Vector3.down, minimumJumpHeight);
+        float range=wallDistance+(ContactSide==side?.17f:.075f);
+        var dir=orientation.right*side;
+        if(!Physics.SphereCast(rb.position,.105f,dir,out hit,range-.105f,
+            Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)) return false;
+        if(hit.rigidbody==rb || hit.collider.CompareTag("NoWallRun") ||
+            Mathf.Abs(hit.normal.y)>.2f || Vector3.Dot(hit.normal,dir)>-.68f) return false;
+        if(Time.time<detachTime && Vector3.Dot(hit.normal,blockedNormal)>.65f) return false;
+        return true;
     }
 
-    void CheckWall()
+    void Detach(float delay)
     {
-        wallLeft = false;
-        wallRight = false;
-
-        Vector3 origin = transform.position;
-        Vector3 leftDir = -orientation.right;
-        Vector3 leftAngledDir = Quaternion.AngleAxis(-45f, Vector3.up) * leftDir;
-
-        Vector3 rightDir = orientation.right;
-        Vector3 rightAngledDir = Quaternion.AngleAxis(45f, Vector3.up) * rightDir;
-
-        RaycastHit hit;
-
-        // LEFT side raycasts
-        if ((Physics.Raycast(origin, leftDir, out hit, wallDistance) ||
-             Physics.Raycast(origin, leftAngledDir, out hit, wallDistance)) &&
-            !hit.collider.CompareTag("NoWallRun"))
-        {
-            wallLeft = true;
-            leftWallHit = hit;
-        }
-
-        // RIGHT side raycasts
-        if ((Physics.Raycast(origin, rightDir, out hit, wallDistance) ||
-             Physics.Raycast(origin, rightAngledDir, out hit, wallDistance)) &&
-            !hit.collider.CompareTag("NoWallRun"))
-        {
-            wallRight = true;
-            rightWallHit = hit;
-        }
-
-        // Debug rays
-        Debug.DrawRay(origin, leftDir * wallDistance, Color.red);
-        Debug.DrawRay(origin, leftAngledDir * wallDistance, Color.red * 0.75f);
-        Debug.DrawRay(origin, rightDir * wallDistance, Color.blue);
-        Debug.DrawRay(origin, rightAngledDir * wallDistance, Color.blue * 0.75f);
-        Debug.DrawRay(transform.position, Vector3.down * minimumJumpHeight, Color.green);
+        if(ContactSide==0) return;
+        blockedNormal=wallNormal;
+        detachTime=Time.time+delay;
+        ContactSide=0;
+        rb.useGravity=true;
+        elapsed=lostTime=0;
     }
 
-    private void Update()
-    {
-        CheckWall();
+    public void LeaveWall() => Detach(.18f);
+    void OnDisable() => LeaveWall();
 
-        if (CanWallRun() && !playerMovement.isGrounded && playerMovement.verticalMovement > 0)
-        {
-            if (wallLeft)
-            {
-                wallNormal = leftWallHit.normal;
-                StartWallRun();
-            }
-            else if (wallRight)
-            {
-                wallNormal = rightWallHit.normal;
-                StartWallRun();
-            }
-            else
-            {
-                StopWallRun();
-            }
-        } 
+    void Update() => StepContact(Time.deltaTime);
+
+    void StepContact(float dt)
+    {
+        if(dt<=0 || rb.isKinematic) return;
+        bool free=!playerMovement.isGrounded && !playerMovement.isSliding &&
+            playerMovement.verticalMovement>.1f &&
+            !Physics.Raycast(rb.position,Vector3.down,Mathf.Min(minimumJumpHeight,1.28f),
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+        float lateral=playerMovement.horizontalMovement;
+        bool jump=playerMovement.jumpButton.action.triggered;
+        if(ContactSide!=0 && jump && !playerMovement.isGrounded) PushOff();
+        else if(!free || (ContactSide!=0 && lateral*ContactSide<-.35f)) Detach(.13f);
         else
         {
-            StopWallRun();
+            bool left=FindWall(-1,out var l) && lateral<.35f;
+            bool right=FindWall(1,out var r) && lateral>-.35f;
+            if(left || right)
+            {
+                int side=left && (!right || ContactSide<0 || (ContactSide==0 && l.distance<r.distance))?-1:1;
+                var hit=side<0?l:r;
+                wallNormal=Vector3.ProjectOnPlane(hit.normal,Vector3.up).normalized;
+                ContactPoint=hit.point;
+                if(side!=ContactSide)
+                {
+                    var v=Vector3.ProjectOnPlane(rb.linearVelocity,wallNormal);
+                    v.y=Mathf.Clamp(v.y*.45f,-1.2f,3.4f);
+                    rb.linearVelocity=v;
+                    elapsed=0;
+                }
+                ContactSide=side;
+                lostTime=0;
+                rb.useGravity=false;
+            }
+            else if(ContactSide!=0)
+            {
+                lostTime+=dt;
+                if(lostTime>.067f || Mathf.Abs(Vector3.Dot(wallNormal,orientation.right))<.55f)
+                    Detach(0);
+            }
+            if(ContactSide!=0 && jump) PushOff();
         }
+        // Both arm animators reference this camera. Give the body sole
+        // ownership of the lens so their updates cannot fight the wall bank.
+        float baseLens=fov-5;
+        float lens=ContactSide!=0?Mathf.Min(baseLens+7,wallRunfov):
+            baseLens+(playerMovement.isSprinting?2:0);
+        cam.fieldOfView=Mathf.Lerp(cam.fieldOfView,lens,1-Mathf.Exp(-wallRunfovTime*dt));
+        tilt=Mathf.Lerp(tilt,cameraTilt*ContactSide,1-Mathf.Exp(-cameraTiltTime*dt));
     }
 
-    void StartWallRun()
+    void PushOff()
     {
-        if (rb.useGravity)
-        {
-            //stop upwards momentum when wall running
-            Vector3 velocity = rb.linearVelocity;
-            if (velocity.y > 0)
-            {
-                velocity.y = velocity.y/2;
-                rb.linearVelocity = velocity;
-            }
-        }
-        ContactSide = wallLeft ? -1 : 1;
-        ContactPoint = wallLeft ? leftWallHit.point : rightWallHit.point;
-        rb.useGravity = false;
-
-        //apply wall run gravity instead of unity's gravity
-        //rb.AddForce(Vector3.down * wallRunGravity, ForceMode.Force);
-        //removed for testing new wall run
-
-        //this is the logic for adjusting the camera to give a nice transition to and from wall running
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, wallRunfov, wallRunfovTime * Time.deltaTime);
-
-        if (wallLeft)
-        {
-            tilt = Mathf.Lerp(tilt, -cameraTilt, cameraTiltTime * Time.deltaTime);
-        }
-        else if (wallRight)
-        {
-            tilt = Mathf.Lerp(tilt, cameraTilt, cameraTiltTime * Time.deltaTime);
-        }
-
-        //this is the logic for wall jumping / jumping off of a wall
-        if (playerMovement.jumpButton.action.triggered)
-        {
-            if (wallLeft)
-            {
-                Vector3 wallRunJumpDir = transform.up + leftWallHit.normal;
-                rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
-                rb.AddForce(wallRunJumpDir * wallRunJumpForce * 100, ForceMode.Force);
-            }
-            else if (wallRight)
-            {
-                Vector3 wallRunJumpDir = transform.up + rightWallHit.normal;
-                rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
-                rb.AddForce(wallRunJumpDir * wallRunJumpForce * 100, ForceMode.Force);
-            }            
-        }
+        var along=Vector3.ProjectOnPlane(rb.linearVelocity,wallNormal);
+        along.y=0;
+        rb.linearVelocity=along+(Vector3.up+wallNormal)*(wallRunJumpForce*2f);
+        Detach(.24f);
     }
 
-    void StopWallRun()
+    void FixedUpdate()
     {
-        ContactSide = 0;
-        rb.useGravity = true;
-
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, wallRunfovTime * Time.deltaTime);
-        tilt = Mathf.Lerp(tilt, 0, cameraTiltTime * Time.deltaTime);
-
-
+        if(ContactSide==0 || rb.isKinematic) return;
+        elapsed+=Time.fixedDeltaTime;
+        var v=rb.linearVelocity;
+        if(lostTime==0)
+        {
+            float gap=Vector3.Dot(rb.position-ContactPoint,wallNormal)-.51f;
+            float inward=Mathf.Clamp(12*gap,0,1.6f);
+            v-=wallNormal*(Vector3.Dot(v,wallNormal)+inward);
+        }
+        // Let the first stride carry, then gradually lose height.
+        float gravity=Mathf.Max(wallRunGravity,Mathf.Lerp(.25f,3f,Mathf.InverseLerp(.8f,2.4f,elapsed)));
+        v.y-=gravity*Time.fixedDeltaTime;
+        rb.linearVelocity=v;
     }
 }

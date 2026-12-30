@@ -42,6 +42,7 @@ public static partial class RelayBuilder
                 case "Level3": Lockdown(); break;
                 default: throw new System.Exception("Unexpected scene "+scene.name);
             }
+            RunLines(scene.name);
             foreach(var r in room.GetComponentsInChildren<MeshRenderer>())
                 if(!r.GetComponent<TMPro.TMP_Text>())
                     GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);
@@ -245,22 +246,7 @@ public static partial class RelayBuilder
         KeyLight(9.1f,3.07f,1.2f);
         Wash(9.32f,2.37f,.98f,5,3.2f,White);
         Chevrons(8.31f,0,1.49f,blue,-90);
-        DiagnosticRail(0,0,13,11,blue);
-        Runway(0,0,12.8f,1.58f,11.48f,blue);
-        Chevrons(0,0,16.88f,blue);
-        Board("01    /    JUMP",0,3.17f,18.69f,4.5f,blue);
-        Vault(-2.12f,-.38f,20.6f,1.6f,1.48f,blue);
-        DiagnosticRail(0,0,39,30,blue);
-        Board("02    /    SLIDE",0,3.16f,28.45f,4.42f,blue);
-        Board("03    /    WALL RUN",0,3.19f,52.94f,5.18f,blue);
-        // A shorter first wall contact for beginners. The full run stays open.
-        Vault(2.01f,-.14f,58.84f,1.91f,3.96f,blue);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Part("Contact guide",s*2.946f,1.22f,65,.053f,.086f,17.8f,blue);
-            Wash(s*1.43f,3.32f,64+s*4,9,9,White);
-        }
-        DiagnosticRail(0,0,85,19,blue);
+        InductionHall();
         Rack(0,-30.44f,83.62f,blue);
         Board("TRANSFER    /    01",0,-28.1f,82.53f,5,blue);
         foreach(float x in new[]{-5.7f,5.7f}) Bed(x,-33.76f,88,false);
@@ -294,7 +280,6 @@ public static partial class RelayBuilder
         for(int i=0;i<4;i++)
         {
             float z=-32.22f-i*4.94f;
-            Vault(i%2==0?2.78f:.3f,-1.91f+(i%2)*.39f,z,2.94f,2.83f,leaf);
             Exhibit(garden,greenery,-4.19f,-3.39f,z,.98f,1.62f,.9f);
             Exhibit(garden,greenery,8.48f,-3.39f,z,1.26f,1.92f,.93f);
             Wash(1,2.6f,z,9,9,new(.81f,1,.77f));
@@ -306,7 +291,7 @@ public static partial class RelayBuilder
             {
                 float z=-29.7f-j*3;
                 Bay(x,-2.38f,z,-side,leaf);
-                Part("Service bridge",x-side*1.36f,2.07f,z,2.78f,.32f,2.99f,shell);
+                Part("Service bridge",x-side*1.36f,2.07f,z,2.78f,.32f,2.99f,shell,true);
                 Glaze(x-side*2.71f,2.23f,z,2.97f,1.13f);
                 Part("Grow lamp",x-side*2.03f,1.89f,z,.33f,.077f,2.62f,lamp);
                 if(j%2==0) Wash(x-side*2.05f,1.41f,z,7,7,new(.93f,1,.81f));
@@ -314,8 +299,6 @@ public static partial class RelayBuilder
         }
         KeyLight(1,4.74f,-36);
         KeyLight(1,4.74f,-43);
-        // A narrower straight line, entered from the left lip.
-        for(int j=0;j<3;j++) Vault(-1.87f,-1.69f,-33.67f-j*6.78f,1.39f,2.51f,blue);
         for(int j=0;j<4;j++) Wash(-3-j*6,1,-55.6f,9,10,White);
         Wash(-25,6,-25,13,18,White);
         Wash(-26,8.47f,-11.5f,9,14,White);
@@ -358,9 +341,6 @@ public static partial class RelayBuilder
         KeyLight(26,5.66f,42);
         Wash(0,4.82f,25,7,9,White);
         for(int j=0;j<3;j++) Wash(5+j*6,4.8f,32,7,6,White);
-        // Cold test: two recovery islands beside the original long jumps.
-        Vault(24.18f,1.32f,38.12f,2.39f,2.53f,frost);
-        Vault(27.46f,1.32f,49.85f,3.24f,3.16f,frost);
         for(int j=0;j<5;j++)
         {
             float z=31.38f+j*4.53f;
@@ -393,7 +373,7 @@ public static partial class RelayBuilder
             float s=i==1?-1:1;
             float z=18.5f+i*12;
             // Vault the low side or carry speed around its end.
-            Vault(s*1.23f,1.02f,z,3.49f,1.18f,amber);
+            if(i!=1) Vault(s*1.23f,1.02f,z,3.49f,1.18f,amber);
             Chevrons(-s*1.35f,0,z-3,amber);
             for(int side=-1;side<=1;side+=2)
             {

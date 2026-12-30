@@ -45,7 +45,7 @@ public class PsylinkAbilityPickup : MonoBehaviour
             if (tutorialState.showPsylinkPopup)
             {
                 tutorialState.showPsylinkPopup = false;
-                StartCoroutine(ToastCoroutine());
+                // The shared wrist display now handles the pickup cue.
             }
         }
 

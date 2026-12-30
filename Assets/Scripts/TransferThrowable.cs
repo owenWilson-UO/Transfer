@@ -94,6 +94,7 @@ public class TransferThrowable : MonoBehaviour
         if (TransferLockout || upgradeManagerUI.isOpen || upgradeManagerUI.isPaused) return;
         if (activeTransfer != null)
         {
+            activeTransfer.ResolveFlight();
             TeleportToTransfer(activeTransfer, activeTransfer.targetHit);
             return;
         }
@@ -183,6 +184,7 @@ public class TransferThrowable : MonoBehaviour
         if (upgradeManagerUI.isOpen || upgradeManagerUI.isPaused)
             return;
 
+        if(activeTransfer) activeTransfer.ResolveFlight();
         ChangeCrosshair();
         
         if (!readyToThrow && activeTransfer == null)
@@ -219,6 +221,7 @@ public class TransferThrowable : MonoBehaviour
         activeTransfer = proj.GetComponent<ThrowableDetection>();
         if(Motion && gripModel) activeTransfer.LeaveHand(gripModel.transform,cam);
         var projRb = KnifePhysics.Prepare(proj, rb);
+        activeTransfer.TrackFlight(rb);
         Destroy(proj, 10f);
         projRb.AddForce(forceDir * throwForce + transform.up * throwUpwardForce,
                         ForceMode.Impulse);
@@ -259,6 +262,7 @@ public class TransferThrowable : MonoBehaviour
         Vector3 playerAngularVelocity = rb.angularVelocity;
         AbilityFX.Burst(AbilityFX.Effect.Arrival, rb.position, Vector3.up, .91f, .24f);
         rb.isKinematic = true;
+        GetComponent<WallRun>()?.LeaveWall();
         rb.position = destination;
         AbilityFX.Burst(AbilityFX.Effect.Arrival, destination-Vector3.up*.37f, Vector3.up, 1.27f, .29f);
 

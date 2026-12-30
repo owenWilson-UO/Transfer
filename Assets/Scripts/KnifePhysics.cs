@@ -45,11 +45,11 @@ public static class KnifePhysics
         Vector3 center = knife.transform.position;
         if (knife.targetHit)
         {
-            var contact = knife.contactPoint;
+            var normal = knife.ImpactNormal;
             // Capsule support along the impact normal accounts for floors,
             // sloped walls, ceilings and the player's current crouch height.
-            float clearance = radius + Mathf.Abs(Vector3.Dot(axis, contact.normal));
-            center = contact.point + contact.normal * (clearance + Skin);
+            float clearance = radius + Mathf.Abs(Vector3.Dot(axis, normal));
+            center = knife.ImpactPoint + normal * (clearance + Skin);
         }
         destination = center - (player.transform.TransformPoint(player.center) - body.position);
         foreach (var other in Physics.OverlapCapsule(center - axis, center + axis,

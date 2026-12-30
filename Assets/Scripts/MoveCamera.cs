@@ -9,6 +9,7 @@ public class MoveCamera : MonoBehaviour
     Camera lens;
     Rigidbody body;
     LabFoley steps;
+    PlayerMovement runner;
     Vector2 bob;
     float roll;
     Vector3 restPosition;
@@ -19,6 +20,14 @@ public class MoveCamera : MonoBehaviour
     {
         lens = GetComponentInChildren<Camera>(true);
         body = cameraPosition.GetComponentInParent<Rigidbody>();
+        if(body) runner=body.GetComponent<PlayerMovement>();
+        // The original full torso passes through the near plane when the
+        // camera drops. Keep its shadow and render the dedicated arm rigs.
+        if(runner)
+            foreach(var skin in body.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if(skin.transform.parent && (skin.transform.parent.name=="FPSBody" ||
+                    skin.transform.parent.name=="Ch32_nonPBR"))
+                    skin.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
     }
 
     void OnEnable()
@@ -38,7 +47,7 @@ public class MoveCamera : MonoBehaviour
 
     void Update()
     {
-        transform.position = cameraPosition.position;
+        transform.position = cameraPosition.position - Vector3.up*(runner?runner.EyeDrop:0);
     }
 
     void LateUpdate()
@@ -52,8 +61,8 @@ public class MoveCamera : MonoBehaviour
         {
             var v = body.linearVelocity;
             float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
-            float run = Mathf.InverseLerp(5, 12, speed);
-            float amplitude = Mathf.Lerp(.010f, .019f, run) * Mathf.InverseLerp(.5f, 4, speed);
+            float run = Mathf.InverseLerp(3.6f, 8.4f, speed);
+            float amplitude = Mathf.Lerp(.010f, .022f, run) * Mathf.InverseLerp(.5f, 4, speed);
             if (!body.useGravity) amplitude *= .4f; // Wallruns already bank the view.
 
             // One dip per footfall, one lateral weight shift per pair of steps.
@@ -65,8 +74,8 @@ public class MoveCamera : MonoBehaviour
             float drive = body.useGravity ? run : 0;
             dip -= .11f * drive * Mathf.Cos(2 * load);
             float shift = Mathf.Cos(phase - .58f);
-            target = amplitude * new Vector2(Mathf.Lerp(.36f, .58f, drive) * shift, dip);
-            targetRoll = .46f * drive * Mathf.Cos(phase - .88f);
+            target = amplitude * new Vector2(Mathf.Lerp(.36f, .42f, drive) * shift, dip);
+            targetRoll = .57f * drive * Mathf.Cos(phase - .88f);
         }
         float response = steps && steps.Stepping ? 34 : 19;
         float blend = 1 - Mathf.Exp(-response * Time.deltaTime);

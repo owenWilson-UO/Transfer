@@ -6,6 +6,49 @@ public class ThrowableDetection : MonoBehaviour
     public Rigidbody rb { get; private set; }
     public bool targetHit { get; private set; }
     public ContactPoint contactPoint { get; private set; }
+    public Vector3 ImpactPoint { get; private set; }
+    public Vector3 ImpactNormal { get; private set; }
+    static readonly RaycastHit[] flightHits=new RaycastHit[12];
+    Rigidbody thrower;
+    Vector3 previous;
+    float sweepRadius;
+
+    public void TrackFlight(Rigidbody owner)
+    {
+        thrower=owner;
+        previous=rb.position;
+        var capsule=GetComponent<CapsuleCollider>();
+        sweepRadius=capsule.radius*Mathf.Abs(capsule.transform.lossyScale.x);
+    }
+
+    // Cover every completed physics step, including multiple ticks between
+    // frames. The spinning collider's offset must not move the sweep origin.
+    void FixedUpdate() => ResolveFlight();
+
+    public void ResolveFlight()
+    {
+        if(!thrower || targetHit || rb.isKinematic) return;
+        Vector3 delta=rb.position-previous;
+        float length=delta.magnitude;
+        if(length<.00001f) return;
+        var direction=delta/length;
+        int count=Physics.SphereCastNonAlloc(previous,sweepRadius,direction,flightHits,
+            length,Physics.AllLayers,QueryTriggerInteraction.Ignore);
+        int closest=-1;
+        for(int i=0;i<count;i++)
+        {
+            var other=flightHits[i].rigidbody;
+            if(other==thrower || other==rb) continue;
+            if(closest<0 || flightHits[i].distance<flightHits[closest].distance) closest=i;
+        }
+        if(closest>=0)
+        {
+            var hit=flightHits[closest];
+            rb.position=previous+direction*hit.distance;
+            Stick(hit.point,hit.normal);
+        }
+        previous=rb.position;
+    }
 
     [SerializeField] private float spinSpeed = 1080f;
     [Tooltip("Local axis to spin around (e.g. right=X, up=Y, forward=Z)")]
@@ -127,6 +170,13 @@ public class ThrowableDetection : MonoBehaviour
             return;
 
         contactPoint = collision.GetContact(0);
+        Stick(contactPoint.point,contactPoint.normal);
+    }
+
+    void Stick(Vector3 point,Vector3 normal)
+    {
+        ImpactPoint=point;
+        ImpactNormal=normal;
         targetHit = true;
         isSpinning = false;
         rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
