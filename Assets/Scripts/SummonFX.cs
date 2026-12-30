@@ -132,20 +132,20 @@ internal sealed class SummonFX
         float pulse=(.9f+.1f*Sin(Time.time*37))*tune.electricalIntensity;
         var blue=new Color(.015f,.53f,1.8f,energy*pulse);
         ribbons.Glow(tip,.047f,blue);
-        if(age>=0 && (age<.096f || age>.208f)) return;
-        if(age<0 && t>.184f) return;
-        var end=age>=0?view.TransformPoint(0,0,1.35f):hand.Thumb;
+        // The released blade draws the live connection after its flight pose.
+        if(age>=0 || t>.184f) return;
+        var end=hand.Thumb;
         for(int i=0;i<3;i++)
         {
             float seed=Floor(Time.time*27)+17*i;
             var to=end;
-            if(i>0 && age<0 && t>.05f) to=blade.TransformPoint(0,i==1?-.114f:.17f,0);
+            if(i>0 && t>.05f) to=blade.TransformPoint(0,i==1?-.114f:.17f,0);
             for(int j=0;j<=12;j++)
             {
                 float u=j/12f;
                 var p=Vector3.Lerp(tip,to,u);
                 p+=(view.right*(Random01(seed+j)-.5f)+view.up*(Random01(seed+j+71)-.5f))
-                    *Sin(PI*u)*(age>=0?.082f:.024f);
+                    *Sin(PI*u)*.024f;
                 ribbons.Stroke(p,to-tip,i==0?.0045f:.0027f,blue,j==0);
             }
         }

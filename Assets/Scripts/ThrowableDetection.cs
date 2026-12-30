@@ -101,6 +101,7 @@ public class ThrowableDetection : MonoBehaviour
         playback=motion.ReleaseRate(transfer);
         if(transfer)
         {
+            effect.TransferSource=motion;
             draw=motion.DrawAtRelease;
             launchView=motion.ViewRotation;
         }

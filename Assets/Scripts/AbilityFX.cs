@@ -9,6 +9,7 @@ public sealed class AbilityFX : MonoBehaviour
     public Effect Kind { get; private set; }
     public float Formed=1,Power=1;
     internal Renderer Coating;
+    internal FirstPersonMotion TransferSource { private get; set; }
     public bool Linked { get; private set; }
     const float Tau = PI * 2;
     static readonly Color Blue = new(.008f,.28f,1.35f);
@@ -150,6 +151,38 @@ public sealed class AbilityFX : MonoBehaviour
     Vector3 OnBlade(Vector3 point,float scale)
         =>point+(view.position-point).normalized*(.024f*scale);
 
+    // Runs after the arm solve and ThrowableDetection's visual handoff.
+    // Both strands terminate on the visible steel, not the physics origin.
+    void TransferBolt(Vector3 from,Vector3 to,float seed,float power)
+    {
+        float near=Vector3.Dot(from-view.position,view.forward);
+        float far=Vector3.Dot(to-view.position,view.forward);
+        if(near<.035f || far<.035f) return;
+        var sight=(to-view.position)/far-(from-view.position)/near;
+        float span=sight.magnitude;
+        if(span<.005f) return;
+        var sideways=Vector3.Cross(sight,view.forward).normalized;
+        float spread=Min(.026f,span*.14f);
+        draw.Glow(from,.032f*near,Fade(Ice,power));
+        draw.Glow(to,Min(.115f,.012f*far),Fade(Ice,power));
+        for(int strand=0;strand<2;strand++)
+        {
+            var tint=Fade(strand==0?Ice:Blue,power*(strand==0?1:.67f));
+            for(int j=0;j<=16;j++)
+            {
+                float u=j/16f;
+                // Space the bends evenly in the image as the knife recedes.
+                float t=u*near/((1-u)*far+u*near);
+                float depth=Lerp(near,far,t);
+                float noise=Hash(seed+strand*43+j*2.73f)-.5f;
+                var p=Vector3.Lerp(from,to,t);
+                if(j>0 && j<16)
+                    p+=sideways*(depth*spread*noise*Sin(PI*u)*(strand==0?1:1.8f));
+                draw.Stroke(p,sight,depth*(strand==0?.0058f:.0036f),tint,j==0);
+            }
+        }
+    }
+
     void Electricity(float t, float s)
     {
         float pulse = owner && owner.isPreparingThrow ? 1 : .5f+.15f*Sin(8*t);
@@ -180,6 +213,14 @@ public sealed class AbilityFX : MonoBehaviour
         var charge=Vector3.Lerp(hilt,tip,Repeat(t*1.8f,1));
         draw.Glow(OnBlade(charge,s),.025f*s,Fade(Blue,pulse*.51f));
         draw.Glow(OnBlade(tip,s),.018f*s,Fade(Ice,pulse*.78f));
+        if(launched && TransferSource && TransferSource.TransferArc(out var finger,out float elapsed,out float power))
+        {
+            // Conduct the arc down the bevel into the cyan inlay. The very
+            // thin tip disappears edge-on as the blade recedes.
+            var contact=Vector3.Lerp(tip,emitter.TransformPoint(0,.045f,0),
+                SmoothStep(0,1,InverseLerp(.012f,.067f,elapsed)));
+            TransferBolt(finger,contact,seed,power);
+        }
         // The Transfer blade rides the grip during the first part of the flick.
         float flight = t-born-TrailDelay;
         if (launched && flight>0 && travel.sqrMagnitude>.1f)
