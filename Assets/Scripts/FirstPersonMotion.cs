@@ -619,18 +619,23 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 follow+=new Vector3(.014f*flick,.014f*flick-.011f*recoil,.043f*flick-.012f*recoil);
             }
             p=Vector3.Lerp(follow,p,recovery);
-            var aim=rightHand?
-                Quaternion.LookRotation(new Vector3(-.90f,-.40f,.32f),new Vector3(-.02f,.57f,.82f)):
-                Quaternion.LookRotation(new Vector3(1,-.24f,-.31f),new Vector3(.32f,.168f,1));
+            var aim=Quaternion.LookRotation(new Vector3(-s,-.24f,-.31f),new Vector3(-s*.32f,.168f,1));
             var cast=Quaternion.Slerp(arm.releaseRotation,aim,snap);
-            if(back>0)
+            if(rightHand)
             {
                 float release=DetachTime(true);
+                // A tap has no cocked pose. Give it a shorter wrist beat
+                // on the way to the same follow-through.
+                float tap=12*Sin(PI*Ease(release-.025f,release+.114f,age));
+                cast=Quaternion.AngleAxis(tap*(1-back),Vector3.right)*cast;
                 float u=InverseLerp(.024f,release,age);
                 float pitch=KnifePerformance.ReleasePitch*u*u*(1.7f-.7f*u);
                 bladePitch+=pitch*back;
-                var rolled=Quaternion.AngleAxis(pitch*KnifePerformance.WristShare,Vector3.right)*arm.releaseRotation;
-                cast=Quaternion.Slerp(cast,rolled,back*(1-Ease(release,.202f,age)));
+                // Lead with the arm. Let the loaded wrist break through the
+                // release, then settle the extended index onto the aim line.
+                float flick=82*Ease(release-.057f,release+.038f,age)-5*Ease(0,release-.057f,age);
+                var rolled=Quaternion.AngleAxis(flick,Vector3.right)*arm.releaseRotation;
+                cast=Quaternion.Slerp(cast,rolled,back*(1-Ease(release-.005f,release+.085f,age)));
             }
             grip=Quaternion.Slerp(cast,grip,recovery);
             extension=Ease(.02f,.14f,age)*(1-recovery);

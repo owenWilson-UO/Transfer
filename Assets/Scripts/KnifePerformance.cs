@@ -77,7 +77,7 @@ internal sealed class KnifePerformance
         new Vector3(-.96f,-.09f,.25f),new Vector3(.08f,.68f,.74f));
     public static Quaternion ThrowWrist(float pitch)=>
         Quaternion.AngleAxis((pitch-90)*WristShare,Vector3.right)*PinchWrist;
-    public const float WristShare=.42f;
+    const float WristShare=.42f;
 
     public const float ReleasePitch=67f;
 
@@ -118,8 +118,6 @@ internal sealed class KnifePerformance
             if(attack>=0)
             {
                 var full=channel.Sample(j,right?60:45);
-                if(right && j>=thumbRoot && j<thumbRoot+3)
-                    full=Quaternion.Slerp(full,pose.Sample(j,24),.17f);
                 key=Quaternion.Slerp(snapshot[j],full,point);
                 key=Quaternion.Slerp(key,rest,recovery);
             }
@@ -134,19 +132,23 @@ internal sealed class KnifePerformance
         }
         // Oppose the pads across the flat during the turn. Snapshot these
         // corrected joints too, so opening the hand never resets the pinch.
-        if(right && held>.36f && attack<0)
+        if(right && held>.316f && attack<0 && indexRoot!=0 && thumbRoot!=0)
         {
-            float settle=Ease(.36f,.456f,held)*weight;
+            float settle=Ease(.316f,.35f,held)*weight;
             var side=wrist.rotation*Quaternion.Inverse(PinchWrist)*Vector3.right;
-            AimPad(indexRoot,Tip,catchPoint.position+side*.012f,settle);
-            AimPad(thumbRoot,Thumb,catchPoint.position-side*.012f,settle);
+            AimPad(indexRoot,Tip,catchPoint.position+side*.003f,settle);
+            AimPad(thumbRoot,Thumb,catchPoint.position-side*.003f,settle);
+            // Close the second joints on the live midpoint without
+            // stretching either finger or shifting the wrist.
+            var centre=(Tip+Thumb)*.5f;
+            AimPad(indexRoot+1,Tip,centre+side*.002f,settle);
+            AimPad(thumbRoot+1,Thumb,centre-side*.002f,settle);
         }
         sampled=true;
     }
 
     void AimPad(int j,Vector3 tip,Vector3 target,float weight)
     {
-        if(j==0) return;
         var joint=digits[j];
         var turn=Quaternion.FromToRotation(tip-joint.position,target-joint.position);
         joint.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,13*weight)*joint.rotation;
@@ -205,17 +207,20 @@ internal sealed class KnifePerformance
             float u=InverseLerp(.20f,.74f,phase);
             float smooth=SmoothStep(0,1,u);
             float arc=4*u*(1-u);
-            var start=point+rotation*Vector3.up*(.012f*scale);
-            var pinch=Quaternion.Slerp(catchPoint.rotation,
-                wrist.rotation*Quaternion.Inverse(ThrowWrist(pitch))*ThrowPlane(pitch),roll);
-            var end=catchPoint.position-pinch*Vector3.up*(.19f*scale);
+            const float pivot=.012f,contact=.209f;
+            var start=point+rotation*Vector3.up*(pivot*scale);
+            // The flat pivots between the pads while the wrist flicks ahead
+            // of the blade. Seat the last centimetre of the tip in the pinch.
+            var pinch=Quaternion.Slerp(catchPoint.rotation,view.rotation*ThrowPlane(pitch),roll);
+            var seat=Vector3.Lerp(catchPoint.position,(Tip+Thumb)*.5f,Ease(.60f,.74f,phase));
+            var end=seat-pinch*Vector3.up*((contact-pivot)*scale);
             var normal=view.forward;
             var zero=Quaternion.AngleAxis(-180,normal)*pinch;
             rotation=Quaternion.AngleAxis(180*Lerp(u,smooth,.38f),normal)*
                 Quaternion.Slerp(rotation,zero,smooth);
             Vector3 centre=Vector3.Lerp(start,end,u)+
                 view.TransformDirection(new Vector3(-.043f,.183f,.073f))*arc;
-            point=centre-rotation*Vector3.up*(.012f*scale);
+            point=centre-rotation*Vector3.up*(pivot*scale);
         }
         if(weight<1)
         {

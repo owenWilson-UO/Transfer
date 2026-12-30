@@ -234,22 +234,42 @@ public static class PrototypeBodyChecks
         if(step>=arc && step<=arc+(taps?3:partialDraw?4:6)) CheckRelease(true,step-arc);
         if(step>=ember && step<=ember+7) CheckRelease(false,step-ember);
         if(!taps && !partialDraw && step>=arc && step<=arc+20) CheckRoll(step-arc);
-        if(step==arc+15)
+        bool pinch=!taps && !partialDraw && (step>=36 && step<=46 || step>=arc && step<=arc+6);
+        if(pinch || step==arc+15)
         {
             var wrist=player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>()
                 .Single(r=>r.sharedMesh.name=="ManipulatorRight").bones
                 .Single(b=>b && b.name.EndsWith(":RightHand"));
             var digits=wrist.GetComponentsInChildren<Transform>();
-            Vector3 Tip(string name)
+            Transform Bone(string name)=>digits.Single(b=>b.name.EndsWith(":RightHand"+name));
+            var index=Bone("Index3");
+            var thumb=Bone("Thumb3");
+            Vector3 Tip(Transform digit)=>digit.position+digit.up*.022f;
+            if(pinch)
             {
-                var end=digits.Single(b=>b.name.EndsWith(":RightHand"+name+"3"));
-                return lens.WorldToViewportPoint(end.position+end.up*.022f);
+                var knife=step<arc?tool.GripModel:Projectile(true);
+                var seat=knife.TransformPoint(0,.209f,0);
+                // End plates extend 24.4 mm from the joint (ManipulatorBuilder).
+                void CheckPad(Transform digit,float radius)
+                {
+                    var pad=Quaternion.Inverse(digit.rotation)*(seat-digit.position);
+                    if(pad.y<0 || pad.y>.026f || new Vector2(pad.x,pad.z).magnitude>radius)
+                        throw new Exception($"Missed pinch at {step} on {digit.name} {pad:F4}");
+                }
+                CheckPad(index,.011f);
+                CheckPad(thumb,.013f);
+                if(step==arc+6) Debug.Log("PASS Transfer blade between fingertip pads through release");
             }
-            var index=Tip("Index");
-            var thumb=Tip("Thumb");
-            if(index.x<=thumb.x || index.y<=thumb.y || thumb.y<lens.WorldToViewportPoint(wrist.position).y+.065f)
-                throw new Exception("Expected upright Transfer finish with the index outside the thumb");
-            Debug.Log("PASS upright follow-through");
+            else
+            {
+                var origin=Bone("Index1").position;
+                var finger=Tip(index)-origin;
+                var aim=lens.transform.TransformPoint(0,0,1)-origin;
+                float deviation=Vector3.Angle(finger,aim);
+                if(deviation>8 || Vector3.Dot(Tip(thumb)-origin,lens.transform.up)<=0)
+                    throw new Exception($"Expected forward index and raised thumb, aim error {deviation:F1} degrees");
+                Debug.Log($"PASS Transfer follow-through, aim error {deviation:F1} degrees");
+            }
         }
         if(step==ember+13)
         {
