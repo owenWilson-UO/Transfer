@@ -96,6 +96,18 @@ For a new floor, add **Footstep Surface** to its collider object or an ancestor 
 
 Under **Tools > Transfer > Audio Review > Floors**, select a take and compare the same hall footfall with and without its response. Play mix auditions the isolated floor layer. To rebuild all takes, run `python Tools/Audio/produce.py --publish` and `python Tools/Audio/verify.py`. The source ledger and generation briefs cover HollowDeck, GridTread and SafetyPane. The rubber treatment reuses the tread recordings.
 
+### Limb motors and room response
+
+Use **Tools > Transfer > Audio Review > Servos** to hear the four arm strokes and four loaded leg strokes dry. WristDrive supplies the small gear engagement. RotorFoley gives both families the same electric motor, with a faster spin at the wrist. KneeDrive adds a cushioned load at the leg. All three are original Sound generations. The Epidemic Sound reference was auditioned for timing and character only. Generation prompts, source hashes and per-take EQ, timing and layer levels live in the same ledgers as the floor responses.
+
+Rebuild with `python Tools/Audio/produce.py --publish ArmDrive0 ArmDrive1 ArmDrive2 ArmDrive3 LegDrive0 LegDrive1 LegDrive2 LegDrive3`, then run `python Tools/Audio/verify.py`.
+
+JointFoley samples the wrist relative to the camera and the boot relative to the body after the visible pose updates. A reversal or a new push after slowing down can trigger a stroke. Speed changes pitch and level. Opposing limbs share a minimum interval and skip the previous take. Preserve the hand bone suffixes and the boot names under Unit 07 joints when changing the rig. All four sources follow their joints and route to Movement.
+
+Each foot contact stays at the point of impact as the listener passes it. The existing bay and hall recordings carry the short steel ring and initial reflections. Every 180 ms LabFoley measures four horizontal clearances and the roof. The nearest boundary sets the early return delay. Span and enclosure control the decay and level of a single moving Unity reverb zone. The slide and motors send less than the soles. The close TransferAudio voices bypass the zone. Other spatial sources that use Unity zones can share the room. This estimates enclosure from colliders and does not simulate sound transmission through walls.
+
+In Play Mode, check a stationary glove inspection before walking and sprinting through induction. Listen for a brief wrist stroke without a footfall. Slide through the gate, run both walls and stop. The last step should trail away behind the listener and the motors should go quiet. Compare a tight lift, a high enclosed chamber and an exposed platform. For a controlled check, play the same Run0Bay take in each space with pitch and volume fixed. Listen past the end of the 293 ms recording for the room alone.
+
 ### Takeoff and landing
 
 Treat the robot's feet as articulated hardware with padded soles. SoftStride and QuietSoles carry the load against the floor. TreadBrush follows the toe as it releases. A filtered AlloySole click suggests the joint opening. On landing, two contacts spaced 54–64 ms apart absorb the weight, followed by a muted HeelPlate catch. The source ledger covers these recordings and the shared Blade accent.
@@ -116,7 +128,7 @@ In the induction course, sprint and slide beneath the amber gate. Check the quie
 
 TransferAudio persists across scene changes. Only the interlock is allowed to carry through the scene cut. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.
 
-The active left-hand grip gates the burner. FirstPersonMotion triggers the right release at 20 percent and catch at 74 percent of the actual windup. Quick taps bypass gestures they never reach. LabFoley keeps the ten-voice pool and movement phase. Its successful launch and relocation events now use Cast and the correct Shift render. A fresh room probe selects the bay or hall. The Shift snapshot briefly pulls movement, ambience and environmental effects down 5 dB, then recovers in 260 ms. Mouse, physics and charge logic are unchanged.
+The active left-hand grip gates the burner. FirstPersonMotion triggers the right release at 20 percent and catch at 74 percent of the actual windup. Quick taps bypass gestures they never reach. LabFoley reserves six close voices for equipment and abilities and five stationary voices for contacts. Its successful launch and relocation events use Cast and the correct Shift render. A fresh room probe selects the bay or hall. The Shift snapshot briefly pulls movement, ambience and environmental effects down 5 dB, then recovers in 260 ms. Mouse, physics and charge logic are unchanged.
 
 In the existing project MCP workflow use refresh_unity with compile requested, wait for readiness, then execute `return TransferAudioCheck.RunVideo();` in a dedicated batch editor. RunVideo writes a 30 fps camera sequence and synchronously rendered stereo audio. Wait for PASS slice in Logs/AudioCheck/result.txt, then run `python Tools/Audio/export_capture.py`. Use Run() for a shorter setup without image capture. The opening regression is OpeningChecks.RunSkip in its own batch session, which exits when complete.
 

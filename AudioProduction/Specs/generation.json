@@ -174,5 +174,23 @@
     "caption": {
       "description": "Dry studio Foley collection. Close microphone against heavy steel industrial catwalk grating. Six individual measured footfalls spaced one second apart. Compact iron clunks with a short bright double rattle as the heavy grid settles back onto its supports. Satisfying fine mechanical detail. No sustained ring, no creak, no echoes, no background, no clothing sounds, no voices or music."
     }
+  },
+  "WristDrive": {
+    "seconds": 8,
+    "caption": {
+      "description": "Isolated cinematic robot servo movement Foley collection, eight quick separate elbow and wrist articulations around 0.18 to 0.35 seconds each, a second apart. A compact precision rotary electric drive snaps into motion and brakes, silky high geared zrrip, tiny steel ratchet engagement and short cushioned stop. Each quick stroke rises then falls through a small arc with real motor acceleration, alternating directions, organic granular gear detail. Close dry stereo studio, clear silence between separate takes. No music, voice, beeps, laser shots or background."
+    }
+  },
+  "KneeDrive": {
+    "seconds": 8,
+    "caption": {
+      "description": "Dry isolated sound effects, a powered robotic knee flexing and extending under load. Eight short separate strokes about a second apart. Each movement is a fast thick mid-low geared servo whirr winding and unwinding with quick acceleration and deceleration into a soft damped bearing stop. Tactile smooth metallic sliding detail in the gearbox, subtle pneumatic cushion. Restrained and weighty. Close stereo perspective. No impacts, no footsteps, no constant hum, no musical tones, no speech or background. Studio silence between motions."
+    }
+  },
+  "RotorFoley": {
+    "seconds": 8,
+    "caption": {
+      "description": "Close studio stereo Foley reel. Small industrial robotic actuator swivels forward then back in short isolated bursts under a sound blanket. Six crisp miniature motor spins with finely meshing gears. Each is a distinct rapid zip of real electric motor and soft mechanical friction with a tiny clutch sound as it stops. Short natural pitch movement and a little rattling texture, no ringing or squeaking. A second of silence between the takes. No room reverb, voices, music or ambience."
+    }
   }
 }

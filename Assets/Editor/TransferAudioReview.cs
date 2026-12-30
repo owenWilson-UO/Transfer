@@ -10,7 +10,7 @@ public sealed class TransferAudioReview : EditorWindow
 {
     const string Root="AudioProduction/";
     const string Context="Transfer.Review.StartScene";
-    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump","Floors"};
+    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump","Floors","Servos"};
     static readonly string[][] lists={
         new[]{"Facility","Ventilation","Valve","Rail"},
         new[]{"InsideGlass","PedalStudy"},
@@ -26,7 +26,8 @@ public sealed class TransferAudioReview : EditorWindow
          from i in Enumerable.Range(0,3) select action+i+room).ToArray(),
         (from FootstepSurface.Kind floor in Enum.GetValues(typeof(FootstepSurface.Kind))
          where floor!=FootstepSurface.Kind.HardFloor
-         from i in Enumerable.Range(0,3) select "Floor"+floor+i).ToArray()};
+         from i in Enumerable.Range(0,3) select "Floor"+floor+i).ToArray(),
+        (from drive in new[]{"ArmDrive","LegDrive"} from i in Enumerable.Range(0,4) select drive+i).ToArray()};
     static readonly Type Util=typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
     const BindingFlags Flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
     static readonly MethodInfo Play=Util.GetMethod("PlayPreviewClip",Flags,null,new[]{typeof(AudioClip),typeof(int),typeof(bool)},null);

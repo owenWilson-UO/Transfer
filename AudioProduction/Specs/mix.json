@@ -1044,5 +1044,65 @@
       ["SoftStride", 5.077, 5.27, 0.9, 0, -6, "highpass=f=75,lowpass=f=550"],
       ["TreadBrush", 1.636, 1.82, 1.09, 0.008, -10, "highpass=f=320,lowpass=f=3800"]
     ]
+  },
+  "ArmDrive0": {
+    "profile": "key", "peak": -15, "rms": -27.5, "publish": true,
+    "layers": [
+      ["RotorFoley", 3.202, 3.566, 1.43, 0, -5, "atempo=1.72,highpass=f=410,lowpass=f=5350"],
+      ["WristDrive", 0.426, 0.708, 1.72, 0.003, -8.5, "highpass=f=550,lowpass=f=5300"]
+    ]
+  },
+  "LegDrive0": {
+    "profile": "body", "peak": -14.5, "rms": -27.5, "publish": true,
+    "layers": [
+      ["KneeDrive", 0.63, 0.871, 0.87, 0, -9, "atempo=1.55,highpass=f=160,lowpass=f=2200"],
+      ["RotorFoley", 3.202, 3.566, 0.9, 0, -6, "atempo=2,highpass=f=255,lowpass=f=3700"],
+      ["WristDrive", 6.887, 7.195, 1.53, 0.002, -10, "lowpass=f=3700"]
+    ]
+  },
+  "ArmDrive1": {
+    "profile": "key", "peak": -15, "rms": -27.5, "publish": true,
+    "layers": [
+      ["RotorFoley", 5.094, 5.424, 1.27, 0, -5, "atempo=1.72,highpass=f=410,lowpass=f=5350"],
+      ["WristDrive", 1.802, 2.075, 1.84, 0.003, -8.5, "highpass=f=550,lowpass=f=5300"]
+    ]
+  },
+  "LegDrive1": {
+    "profile": "body", "peak": -14.5, "rms": -27.5, "publish": true,
+    "layers": [
+      ["KneeDrive", 2.672, 2.93, 0.91, 0, -9, "atempo=1.55,highpass=f=160,lowpass=f=2200"],
+      ["RotorFoley", 5.094, 5.424, 0.88, 0, -6, "atempo=2,highpass=f=255,lowpass=f=3700"],
+      ["WristDrive", 0.417, 0.748, 1.57, 0.002, -10, "lowpass=f=3700"]
+    ]
+  },
+  "ArmDrive2": {
+    "profile": "key", "peak": -15, "rms": -27.5, "publish": true,
+    "layers": [
+      ["RotorFoley", 6.68, 7.04, 1.36, 0, -5, "atempo=1.72,highpass=f=410,lowpass=f=5350"],
+      ["WristDrive", 3.612, 3.892, 1.67, 0.003, -8.5, "highpass=f=550,lowpass=f=5300"]
+    ]
+  },
+  "LegDrive2": {
+    "profile": "body", "peak": -14.5, "rms": -27.5, "publish": true,
+    "layers": [
+      ["KneeDrive", 4.869, 5.102, 0.89, 0, -9, "atempo=1.55,highpass=f=160,lowpass=f=2200"],
+      ["RotorFoley", 6.68, 7.04, 0.98, 0, -6, "atempo=2,highpass=f=255,lowpass=f=3700"],
+      ["WristDrive", 5.118, 5.423, 1.68, 0.002, -10, "lowpass=f=3700"]
+    ]
+  },
+  "ArmDrive3": {
+    "profile": "key", "peak": -15, "rms": -27.5, "publish": true,
+    "layers": [
+      ["RotorFoley", 1.56, 1.93, 1.48, 0, -5, "atempo=1.72,highpass=f=410,lowpass=f=5350"],
+      ["WristDrive", 5.096, 5.376, 1.87, 0.003, -8.5, "highpass=f=550,lowpass=f=5300"]
+    ]
+  },
+  "LegDrive3": {
+    "profile": "body", "peak": -14.5, "rms": -27.5, "publish": true,
+    "layers": [
+      ["KneeDrive", 6.773, 7.016, 0.95, 0, -9, "atempo=1.55,highpass=f=160,lowpass=f=2200"],
+      ["RotorFoley", 1.56, 1.93, 0.89, 0, -6, "atempo=2,highpass=f=255,lowpass=f=3700"],
+      ["WristDrive", 3.614, 3.93, 1.55, 0.002, -10, "lowpass=f=3700"]
+    ]
   }
 }

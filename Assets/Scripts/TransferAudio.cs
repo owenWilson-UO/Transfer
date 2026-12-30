@@ -119,6 +119,8 @@ public sealed class TransferAudio : MonoBehaviour
         t.SetParent(transform,false);
         var v=t.gameObject.AddComponent<AudioSource>();
         v.playOnAwake=false;
+        // Keep the close mix (including the music and UI) out of the lab acoustics.
+        v.bypassReverbZones=true;
         v.outputAudioMixerGroup=Group(bus);
         v.priority=bus==Bus.Interface?72:128;
         return v;

@@ -154,5 +154,23 @@
     "sha256": "9c9e24fea06da7458256d163d1856f166b13d921eb512e37a9da3d0bb3304238",
     "brief": "Specs/generation.json#GridTread",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "WristDrive": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "b8f7b2f52ada726cbb1f8bfc6af6d12f571ac52cfa30de5a379a5c1b488e5e76",
+    "brief": "Specs/generation.json#WristDrive",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "KneeDrive": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "bed5a5032f459d551a402d0ad2a9ea06373f3ddf88266a865df667de0702fd70",
+    "brief": "Specs/generation.json#KneeDrive",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "RotorFoley": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "5e69795cd98af9e451be93c9c151b4d78ba113425280bf95fed021af75aea19d",
+    "brief": "Specs/generation.json#RotorFoley",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

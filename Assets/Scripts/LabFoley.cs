@@ -3,6 +3,7 @@ using UnityEngine;
 // A small pool keeps the previous footfall's reflected energy alive during the
 // next step. The tread mixes live in ControlAudio alongside the knife cues.
 [RequireComponent(typeof(Rigidbody))]
+[DefaultExecutionOrder(150)] // after the hands (90) and Unit 07 leg solve (120)
 public sealed class LabFoley : MonoBehaviour
 {
     public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle,Takeoff }
@@ -13,7 +14,14 @@ public sealed class LabFoley : MonoBehaviour
     readonly int[] lastResponse=new int[FloorCount];
     public FootstepSurface.Kind LastSurface {get;private set;}
     static LabFoley listener;
-    readonly AudioSource[] voices=new AudioSource[10];
+    readonly AudioSource[] voices=new AudioSource[6];
+    readonly AudioSource[] contacts=new AudioSource[5];
+    int contactIndex;
+    Transform field,view;
+    WallRun wallRun;
+    JointFoley joints;
+    AudioReverbZone room;
+    float size,enclosure,targetSize,targetEnclosure,firstReturn;
     readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Takeoff+1,Steps,2];
     AudioSource glide,air;
     AudioClip glideBay,glideHall;
@@ -39,7 +47,12 @@ public sealed class LabFoley : MonoBehaviour
         body=GetComponent<Rigidbody>();
         listener=this;
         audioRig=TransferAudio.Current;
-        if(TryGetComponent<TransferThrowable>(out var blade)) audioRig.Equip(blade);
+        if(TryGetComponent<TransferThrowable>(out var blade))
+        {
+            audioRig.Equip(blade);
+            view=blade.cam;
+        }
+        wallRun=GetComponent<WallRun>();
         foreach(Cue cue in System.Enum.GetValues(typeof(Cue)))
         for(int variant=0;variant<Variations(cue);variant++)
         for(int space=0;space<2;space++)
@@ -64,12 +77,48 @@ public sealed class LabFoley : MonoBehaviour
             }
         }
         for(int i=0;i<voices.Length;i++) voices[i]=Voice(false);
+        field=new GameObject("Lab contacts").transform;
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(field.gameObject,gameObject.scene);
+        for(int i=0;i<contacts.Length;i++)
+        {
+            var point=new GameObject("Footfall "+i).transform;
+            point.SetParent(field,false);
+            var foot=contacts[i]=point.gameObject.AddComponent<AudioSource>();
+            foot.playOnAwake=false;
+            foot.spatialBlend=.93f;
+            foot.spread=36;
+            foot.minDistance=1.9f;
+            foot.maxDistance=16;
+            foot.dopplerLevel=0;
+            foot.reverbZoneMix=.88f;
+        }
+        room=gameObject.AddComponent<AudioReverbZone>();
+        room.reverbPreset=AudioReverbPreset.User;
+        room.minDistance=3;
+        room.maxDistance=5;
+        room.roomHF=-560;
+        room.decayHFRatio=.62f;
+        room.reflections=-520;
+        room.reverb=160;
+        room.density=95;
+        room.diffusion=91;
         glide=Voice(true);
+        glide.bypassReverbZones=false;
+        glide.spatialBlend=.58f;
+        glide.dopplerLevel=0;
+        glide.reverbZoneMix=.47f;
         air=Voice(true);
         glideBay=Resources.Load<AudioClip>("ControlAudio/GlideBay");
         glideHall=Resources.Load<AudioClip>("ControlAudio/GlideHall");
         air.clip=Resources.Load<AudioClip>("ControlAudio/SlideAir");
         if(!glideBay || !glideHall || !air.clip) Debug.LogError("Missing slide loop");
+    }
+
+    void Start()
+    {
+        if(view) joints=new JointFoley(transform.root,view,audioRig.Group(TransferAudio.Bus.Movement),random);
+        Probe();
+        UpdateRoom(1);
     }
 
     AudioSource Voice(bool loop)
@@ -92,6 +141,12 @@ public sealed class LabFoley : MonoBehaviour
     // pauses or the controller is disabled, the loops also release.
     void LateUpdate()
     {
+        if(Time.deltaTime>0)
+        {
+            if(Time.time>=nextProbe) Probe();
+            UpdateRoom(1-Mathf.Exp(-Time.deltaTime*6));
+            joints?.Follow(Time.deltaTime);
+        }
         float speed=slideSpeed;
         slideSpeed=0;
         if(speed<=0 && !glide.isPlaying) return;
@@ -131,8 +186,21 @@ public sealed class LabFoley : MonoBehaviour
         glide.volume=air.volume=slideSpeed=0;
     }
 
-    void OnDisable() { if(glide && air) StopSlide(); }
-    void OnDestroy() { if(listener==this) listener=null; }
+    void OnEnable() { if(room) room.enabled=true; }
+    void OnDisable()
+    {
+        if(glide && air) StopSlide();
+        if(room) room.enabled=false;
+        foreach(var foot in contacts) if(foot) foot.Stop();
+        joints?.Stop();
+    }
+    void OnDestroy()
+    {
+        if(listener==this) listener=null;
+        if(field) Destroy(field.gameObject);
+        if(room) Destroy(room);
+        joints?.Dispose();
+    }
 
     static bool IsStep(Cue cue) => cue==Cue.Walk || cue==Cue.Run;
     static bool IsMovement(Cue cue) => IsStep(cue) || cue==Cue.Takeoff || cue==Cue.Land || cue==Cue.Slide || cue==Cue.Settle;
@@ -162,11 +230,46 @@ public sealed class LabFoley : MonoBehaviour
 
     void Probe()
     {
-        float width=Distance(Vector3.right)+Distance(Vector3.left);
-        float depth=Distance(Vector3.forward)+Distance(Vector3.back);
+        float east=Distance(Vector3.right),west=Distance(Vector3.left);
+        float north=Distance(Vector3.forward),south=Distance(Vector3.back),roof=Distance(Vector3.up);
+        float width=east+west,depth=north+south;
         float span=Mathf.Min(width,depth);
-        Hall=span>(Hall?8.1f:9.2f) || (span>5.5f && Distance(Vector3.up)>5.6f);
+        Hall=span>(Hall?8.1f:9.2f) || (span>5.5f && roof>5.6f);
+        float nearest=Mathf.Min(Mathf.Min(east,west),Mathf.Min(north,south));
+        firstReturn=Mathf.Clamp(2*Mathf.Min(nearest,roof)/343,.005f,.06f);
+        targetSize=Mathf.InverseLerp(3,16,.55f*span+.25f*Mathf.Max(width,depth)+.4f*roof);
+        // A missing roof and long unobstructed rays let energy escape.
+        targetEnclosure=.4f*Boundary(roof)+.15f*(Boundary(east)+Boundary(west)+Boundary(north)+Boundary(south));
         nextProbe=Time.time+.18f;
+    }
+
+    static float Boundary(float distance)=>Mathf.InverseLerp(12,8,distance);
+
+    void UpdateRoom(float blend)
+    {
+        size=Mathf.Lerp(size,targetSize,blend);
+        enclosure=Mathf.Lerp(enclosure,targetEnclosure,blend);
+        // A corridor can be open at both ends and still have strong returns.
+        float escape=1-enclosure;
+        room.room=Mathf.RoundToInt(-830-2370*escape*escape);
+        room.decayTime=.32f+size*1.54f*enclosure;
+        room.reflectionsDelay=Mathf.Lerp(room.reflectionsDelay,firstReturn,blend);
+        room.reverbDelay=.009f+.022f*size;
+    }
+
+    AudioSource Contact(Collider floor,bool step)
+    {
+        var source=contacts[contactIndex];
+        contactIndex=(contactIndex+1)%contacts.Length;
+        var right=view?Vector3.ProjectOnPlane(view.right,Vector3.up).normalized:transform.right;
+        var origin=body.position+right*(step?(side==0?-.15f:.15f):0);
+        var position=origin-Vector3.up;
+        if(wallRun && wallRun.ContactSide!=0 && wallRun.ContactCollider==floor)
+            position=wallRun.ContactPoint;
+        else if(floor && floor.Raycast(new Ray(origin,Vector3.down),out var hit,1.6f))
+            position=hit.point;
+        source.transform.position=position;
+        return source;
     }
 
     void Play(Cue cue,float gain,Collider contact=null)
@@ -189,10 +292,11 @@ public sealed class LabFoley : MonoBehaviour
         else if(cue==Cue.Land) index=Pick(JumpTakes,ref lastLanding);
         var clip=bank[(int)cue,index,Hall?1:0];
         if(!clip) return;
-        var src=voices[voice];
-        voice=(voice+1)%voices.Length;
+        bool movement=IsMovement(cue);
+        var src=movement?Contact(contact,step):voices[voice];
+        if(!movement) voice=(voice+1)%voices.Length;
         var bus=cue==Cue.Shift?TransferAudio.Bus.Teleportation:
-            IsMovement(cue)?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
+            movement?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
         src.outputAudioMixerGroup=audioRig.Group(bus);
         src.priority=cue==Cue.Shift?24:step?155:80;
         if(cue==Cue.Shift){ audioRig.Displace(); gain*=.9f; }
@@ -200,7 +304,7 @@ public sealed class LabFoley : MonoBehaviour
         src.clip=clip;
         src.pitch=step?.967f+(float)random.NextDouble()*.066f:
             cue==Cue.Land?Mathf.Lerp(1.04f,.94f,Mathf.InverseLerp(.44f,.94f,gain)):1;
-        src.panStereo=step?(side==0?-.12f:.12f):cue==Cue.Arc?.14f:0;
+        src.panStereo=cue==Cue.Arc?.14f:0;
         AudioClip response=null;
         if(step || cue==Cue.Land)
         {
