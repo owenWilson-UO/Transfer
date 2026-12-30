@@ -57,6 +57,7 @@ public sealed partial class WristDisplay
             switch(hint)
             {
                 case Hint.Move: Label(0,"L"); break;
+                case Hint.Sprint: Label(0,sony?"L3":"LS"); break;
                 case Hint.SprintJump:
                     Label(0,sony?"L3":"LS",-38,0,16);
                     Label(1,"+");
@@ -78,6 +79,7 @@ public sealed partial class WristDisplay
             case Hint.SprintJump:
                 Label(0,"SHIFT",-44,0,16); Label(1,"+"); Label(2,"SPACE",46,0,16);
                 break;
+            case Hint.Sprint: Label(0,"SHIFT"); break;
             case Hint.Slide: Label(0,"C"); break;
             case Hint.Jump: Label(0,"SPACE"); break;
         }
@@ -120,29 +122,39 @@ public sealed partial class WristDisplay
                 hint=Hint.Move; title=pad!=null?"MOVE LEFT STICK":"MOVE";
                 line="Follow the blue track left."; side=-1;
             }
-            else if(p.z>4 && p.z<17.4f)
+            else if(p.z>4 && p.z<13)
+            {
+                hint=Hint.Sprint; title="SPRINT";
+                line=pad!=null?"Press the left stick.":"Hold while moving forward.";
+            }
+            else if(p.z>=13 && p.z<InductionRoute.Takeoff)
             {
                 hint=Hint.SprintJump; title="SPRINT + JUMP";
                 line=pad!=null?"Press stick, then jump.":"Jump at the edge.";
             }
-            else if(p.z>=20 && p.z<29 && !movement.isSliding)
+            else if(p.z>=InductionRoute.Landing && p.z<InductionRoute.Shutter && !movement.isSliding)
             {
                 hint=Hint.Slide; title="SLIDE    /    WHILE RUNNING";
                 line="Slide under the shutter."; tone=new(1,.68f,.28f); side=-1;
             }
-            else if(p.z>=33 && p.z<78.2f)
+            else if(p.z>=InductionRoute.Clear && p.z<InductionRoute.Catch)
             {
-                bool first=p.z<55.22f;
+                bool first=p.z<InductionRoute.Crossing;
                 side=first?1:-1;
                 if(contact.ContactSide!=0)
                 {
                     if(first && p.z>48){title="PUSH OFF"; line="Jump away or ride on.";}
                 }
-                else if(p.z<(first?46:68))
+                else if(p.z<(first?InductionRoute.Practice:InductionRoute.Launch))
                 {
                     title="WALL RUN";
-                    line=first?"Jump to the left wall.":"Jump to the right wall.";
+                    line=first?"Run left, then jump.":"Run right, then jump.";
                 }
+            }
+            else if(p.z>=InductionRoute.Catch && p.z<InductionRoute.FastGate && !movement.isSliding)
+            {
+                hint=Hint.Slide; title="OPTIONAL SLIDE";
+                line="Slide right or run left."; tone=new(1,.68f,.28f); side=-1;
             }
         }
         if(line!=null)

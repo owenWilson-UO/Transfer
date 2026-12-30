@@ -33,6 +33,11 @@ public static class CourseRun
         Application.logMessageReceived+=(m,s,t)=>{if(t==LogType.Error || t==LogType.Exception || t==LogType.Assert) failed=true;};
         EditorApplication.update+=Tick;
     }
+    public static void BakeAndRun()
+    {
+        RelayBuilder.BakeInduction();
+        Run();
+    }
     public static void Run()
     {
         if(!Application.isBatchMode)throw new InvalidOperationException("Batch only");
@@ -43,7 +48,7 @@ public static class CourseRun
     static Vector2 Axes()
     {
         float z=body.position.z;
-        float x=z<29?.8f:z<55.22f?-2.34f:z<78.2f?2.34f:0;
+        float x=z<20?0:z<35?-1.6f:z<InductionRoute.Crossing?-3.47f:z<89?2.32f:0;
         float correction=(x-body.position.x)*1.16f-body.linearVelocity.x*.14f;
         return new Vector2(wall.ContactSide!=0?0:Mathf.Clamp(correction,-1,1),1);
     }
@@ -88,10 +93,11 @@ public static class CourseRun
             }
             float z=body.position.z;
             bool leap=false,duck=false;
-            if(z>15 && !jump) jump=leap=true;
-            if(z>26.65f && !slide) slide=duck=true;
-            if(z>41.15f && !left) left=leap=true;
-            if(z>62.9f && !right) right=leap=true;
+            if(z>18 && !jump) jump=leap=true;
+            if(z>32.15f && !slide) slide=duck=true;
+            if(z>45.4f && !left) left=leap=true;
+            if(z>66.3f && !right) right=leap=true;
+            if(z>85.15f && z<85.65f) duck=true;
             var keys=new GamepadState().WithButton(GamepadButton.LeftStick);
             if(leap) keys=keys.WithButton(GamepadButton.South);
             if(duck) keys=keys.WithButton(GamepadButton.East);
@@ -119,9 +125,9 @@ public static class CourseRun
             RenderTexture.active=previous;
             File.WriteAllBytes($"{folder}/f{shot:D4}.png",tex.EncodeToPNG());
             shot++;
-            if(z>88 || shot>450 || body.position.y< -1)
+            if(z>94 || shot>450 || body.position.y< -1)
             {
-                if(!slid || !touchedLeft || !touchedRight || z<88) throw new Exception("Course failed at "+body.position);
+                if(!slid || !touchedLeft || !touchedRight || z<94) throw new Exception("Course failed at "+body.position);
                 Debug.Log("PASS continuous course "+shot);
                 Exit();
             }

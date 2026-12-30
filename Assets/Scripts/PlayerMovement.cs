@@ -151,15 +151,14 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         if (upgradeManagerUI.isPaused || upgradeManagerUI.isOpen || Time.deltaTime<=0) return;
-        if(induction && rb.position.z>7 && rb.position.z<96 &&
+        if(induction && rb.position.z>InductionRoute.Start && rb.position.z<InductionRoute.Exit &&
            rb.position.y< -1.15f && rb.position.y> -10)
         {
             // Retry this obstacle immediately. The course timer keeps running.
             float z=rb.position.z;
             wr.LeaveWall();
             rb.linearVelocity=Vector3.zero;
-            rb.position=z<20?new(.6f,1.04f,10):z<33?new(.9f,1.16f,22):
-                z<55.22f?new(-1.4f,1.04f,35):z<78.2f?new(0,.95f,56.6f):new(0,1.04f,80);
+            rb.position=InductionRoute.Retry(z);
             isSliding=isCrouching=standRequested=false;
             slideTimer=gravityMultiplier=0;
         }

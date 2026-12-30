@@ -23,7 +23,7 @@ public static class AscentChecks
     static PlayerUpgradeData data;
     static EndScreen end;
     static RenderTexture target;
-    static readonly Vector3[] probes={new(.3f,1,11),new(.95f,1.12f,22),new(0,1,36),new(0,.91f,57)};
+    static readonly Vector3[] probes={new(.3f,1,15),new(-.95f,1,27),new(-1,1,40),new(0,1,57)};
     static AscentChecks()
     {
         if(!Application.isBatchMode || !SessionState.GetBool(Key,false)) return;
@@ -96,11 +96,19 @@ public static class AscentChecks
             {
                 Shot("Lesson"+step);
                 if(++step<=4) { Place(probes[step-1]);return; }
-                Place(new(-1,-1.23f,48));return;
+                // The old first pit is now a walkable practice lane.
+                Place(new(-1,.26f,48));step=21;return;
+            }
+            if(step==21)
+            {
+                if(Mathf.Abs(body.position.y-.22f)>.12f || body.position.z<InductionRoute.Practice)
+                    throw new Exception("Missed first wall did not land on the recovery lane");
+                Place(new(0,-1.23f,72));step=5;return;
             }
             if(step==5)
             {
-                if(stage==0 && body.position.z>40) throw new Exception("Did not return to launch");
+                if(stage==0 && Vector3.Distance(body.position,InductionRoute.Retry(72))>.32f)
+                    throw new Exception("Missed second wall did not return to crossover");
                 if(stage==3)
                 {
                     if(data.maxIgnitionAmount!=1 || Object.FindAnyObjectByType<IgnitionAbilityPickup>())
@@ -392,9 +400,9 @@ public static class AscentChecks
         {
             foreach(int side in new[]{0,-1,1})
             {
-                float startZ=side==0?16:side<0?42.4f:64.1f;
-                float finishZ=side==0?20:side<0?55.22f:78.2f;
-                body.position=new Vector3(side==0?.7f:side*2.29f,side>0?.93f:1.02f,startZ);
+                float startZ=side==0?18:side<0?46.4f:67.4f;
+                float finishZ=side==0?InductionRoute.Landing:side<0?InductionRoute.Crossing:InductionRoute.Catch;
+                body.position=new Vector3(side==0?0:side<0?-3.44f:2.29f,1.02f,startZ);
                 body.linearVelocity=Vector3.forward*8.75f;
                 Physics.SyncTransforms();
                 Flag("verticalMovement",1f);
@@ -416,7 +424,7 @@ public static class AscentChecks
                     if(body.position.z>finishZ && body.linearVelocity.y>=-.05f && body.position.y<1.16f) break;
                 }
                 Debug.Log($"CROSS {side} {body.position} ticks {ticks}");
-                if(wall.ContactSide!=0 || body.position.z<finishZ || body.position.y<.85f || body.position.y>1.16f || (side!=0 && ticks<35)) throw new Exception("Cannot ride lane "+side);
+                if(wall.ContactSide!=0 || body.position.z<finishZ || body.position.y<(side>0?.55f:.85f) || body.position.y>1.16f || (side!=0 && ticks<35)) throw new Exception("Cannot ride lane "+side);
                 wall.LeaveWall();
             }
         }

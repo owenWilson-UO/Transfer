@@ -1,4 +1,7 @@
 using UnityEditor;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using static InductionRoute;
 using UnityEngine;
 
 public static partial class RelayBuilder
@@ -30,42 +33,114 @@ public static partial class RelayBuilder
             for(float z=z0+2;z<z1-.1f;z+=2)
                 Part("Panel seam",x,y+.007f,z,width-.45f,.003f,.019f,rail);
         }
-        void Carry(int s,float z0,float z1)
+        // A single tread per incline. The upper face, including its end
+        // points, follows the slope so the capsule never hits a stair lip.
+        void Ramp(float x,float w,float a,float b,float bottom,float top)
         {
-            float mid=(z0+z1)*.5f,d=z1-z0;
-            Part("Magnetic track",s*3.23f,1.5f,mid,.76f,7,d,rail,true);
-            for(int j=0;j<2;j++)
-                Part("Live rail",s*2.84f,.35f+3.46f*j,mid,.024f,.085f,d-.2f,blue);
-            for(int k=0;k<7;k++)
+            Vector3 delta=new(0,top-bottom,b-a);
+            var rot=Quaternion.LookRotation(delta,Vector3.up);
+            var mid=new Vector3(x,(top+bottom)/2,(a+b)/2);
+            void Strip(string name,float offset,float height,float width,float thickness,Material m,bool solid=false)
             {
-                float z=z0+(k+.5f)*d/7;
-                Part("Wall pad",s*2.84f,2.08f,z,.015f,3.17f,d/7-.04f,rubber);
+                var p=mid+rot*new Vector3(offset,height,0);
+                Part(name,p.x,p.y,p.z,width,thickness,delta.magnitude,m,solid).transform.rotation=rot;
+            }
+            Strip("Return incline",0,-.15f,w,.3f,floor,true);
+            for(int s=-1;s<=1;s+=2) Strip("Guide edge",s*(w/2-.16f),.008f,.09f,.012f,blue);
+        }
+
+        // The lines connect each launch point to the next. All markings
+        // and wall panels are flush, with no extra physics geometry.
+        void Line(float x0,float z0,float x1,float z1,float y,Material ink)
+        {
+            var v=new Vector3(x1-x0,0,z1-z0);
+            var turn=Quaternion.LookRotation(v);
+            int n=Mathf.Max(1,Mathf.RoundToInt(v.magnitude/1.4f));
+            for(int i=0;i<n;i++)
+            {
+                var p=new Vector3(x0,y+.014f,z0)+v*((i+.5f)/n);
+                Part("Pace marker",p.x,p.y,p.z,.086f,.009f,.78f,ink).transform.rotation=turn;
+            }
+        }
+        void Carry(int side,float face,float a,float b)
+        {
+            float z=(a+b)/2,d=b-a;
+            Part("Magnetic track",face+side*.46f,1.15f,z,.92f,7.4f,d,rail,true);
+            for(int j=0;j<2;j++)
+                Part("Live rail",face-side*.012f,.43f+3.66f*j,z,.024f,.088f,d-.08f,blue);
+            int n=Mathf.RoundToInt(d/2.25f);
+            for(int k=0;k<n;k++)
+            {
+                float at=a+(k+.5f)*d/n;
+                Part("Wall pad",face-side*.011f,2.26f,at,.016f,3.42f,d/n-.042f,rubber);
+                Part("Crown",face-side*.011f,4.52f,at,.016f,.59f,d/n-.042f,shell);
                 for(int v=-1;v<=1;v+=2)
-                    Part("Drive chevron",s*2.821f,2.03f+v*.395f,z,.019f,1.04f,.176f,blue)
+                    Part("Drive chevron",face-side*.024f,2.11f+v*.36f,at,.012f,.983f,.152f,blue)
                         .transform.rotation=Quaternion.Euler(-v*38,0,0);
             }
-            Wash(s,3.6f,mid,9,6,Cold);
+            Wash(face-side*1.8f,3.67f,z,10,7,Cold);
         }
-        Deck(0,7,17,6,0);
-        Chevrons(.8f,0,14.4f,blue);
-        Deck(.94f,20,33,5.9f,.12f);
-        Chevrons(.94f,.12f,25.75f,amber);
-        // Deep shutter. A runner can slide under it or crouch through.
-        Part("Pressure seal",.94f,4.71f,30,6.1f,6.42f,2.9f,rail,true);
-        Part("Shutter",.94f,3.47f,28.52f,5.76f,3.68f,.08f,shell);
-        Part("Hot lip",.94f,1.56f,28.49f,6,.12f,.08f,amber);
-        for(int i=-4;i<=4;i++)
-            Part("Hazard stripe",.94f+i*.6f,1.94f,28.46f,.23f,.48f,.02f,rubber)
-                .transform.rotation=Quaternion.Euler(0,0,-28);
-        Deck(-.22f,33,43,6,0);
-        Chevrons(-1.92f,0,40.3f,blue);
-        Carry(-1,42.94f,55.22f);
-        Deck(0,55.22f,64.7f,5.85f,-.09f);
-        Chevrons(-.69f,-.09f,57.66f,blue,37);
-        Chevrons(1.94f,-.09f,62.13f,blue);
-        Carry(1,64.7f,78.2f);
-        Deck(0,78.2f,96,6,-.01f);
-        Chevrons(0,-.01f,84,blue);
+
+        void Press(float x,float z,float width,float depth,string title)
+        {
+            // 1.40 m under the full collision surface, including the leading lip.
+            Part("Compression seal",x,4.66f,z+depth/2,width,6.52f,depth,rail,true);
+            Case("Pressure plate",x,2.64f,z-.018f,width-.06f,2.39f,.06f,shell);
+            Part("Hot lip",x,1.445f,z-.043f,width,.09f,.068f,amber);
+            for(int i=-4;i<=4;i++)
+                Part("Hazard stripe",x+i*width*.093f,1.84f,z-.066f,width*.037f,.42f,.02f,rubber)
+                    .transform.rotation=Quaternion.Euler(0,0,-30);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float post=x+side*(width/2-.28f);
+                Part("Clutch",post,5.65f,z-.06f,.47f,4.38f,.14f,rubber);
+                Part("Actuator",post,5.67f,z-.15f,.096f,3.35f,.05f,amber);
+                Case("Latch",post,3.62f,z-.16f,.53f,.57f,.32f,satin);
+                Part("Clearance light",post,1.414f,z+depth/2,.13f,.045f,depth-.04f,lamp);
+            }
+            Board(title,x,2.89f,z-.137f,width-.93f,amber,3.12f);
+            Wash(x,.79f,z+.7f,4,2.1f,Warm);
+        }
+
+        // Calibration runway. The first landing is level and wider than
+        // the opening. No precision strafe is needed to make the jump.
+        Deck(0,Start,Takeoff,7,0);
+        Runway(0,0,12.48f,1.34f,9.12f,blue);
+        Chevrons(0,0,9,blue);
+        Chevrons(0,0,17.94f,blue);
+        Part("Jump line",0,.016f,Takeoff-.17f,6.52f,.014f,.14f,blue);
+        Deck(-.25f,Landing,Practice,7.5f,0);
+        Line(0,Landing+.45f,-1.34f,31,0,amber);
+        Chevrons(-1.48f,0,31.54f,amber);
+        Press(-.25f,Shutter,7.5f,Clear-Shutter,"02     /     SLIDE");
+
+        // First wall is a rehearsal. Miss the entry and the low lane
+        // brings you back to the very same crossover without a restart.
+        Line(-1.52f,Clear,-3.31f,44,0,blue);
+        Chevrons(-3.25f,0,44.82f,blue);
+        Carry(-1,LeftFace,Clear,Crossing);
+        Deck(-.25f,Practice,51.1f,7.5f,-.78f);
+        Ramp(-.25f,7.5f,51.1f,Crossing,-.78f,0);
+        Chevrons(-.25f,-.78f,48.6f,blue);
+
+        // A full landing for a walk-up start, with a faster diagonal
+        // line for a push-off from the first wall.
+        Deck(-.55f,Crossing,Launch,7.1f,0);
+        Chevrons(-2.95f,0,56.85f,blue,42);
+        Line(-2.1f,57.85f,2.13f,63.92f,0,blue);
+        Chevrons(2.16f,0,65.65f,blue);
+        Carry(1,RightFace,60.2f,Catch);
+        Deck(.17f,Catch,82.5f,7.2f,-.37f);
+        Ramp(.17f,7.2f,82.5f,85.8f,-.37f,0);
+        Deck(.17f,85.8f,Exit,7.2f,0);
+
+        // A choice on the way out. Carry the right wall's momentum
+        // under a second press or peel left through the open arch.
+        Press(1.88f,FastGate,3.78f,2.12f,"SLIDE");
+        Chevrons(2,-.37f,80.3f,amber);
+        Chevrons(-.9f,-.37f,80.27f,blue,-26);
+        Chevrons(0,0,91.6f,blue);
+        Board("EXIT", -1.65f,3.94f,FastGate,3.11f,blue);
         // Observation gallery and a shared service trench below the tests.
         Part("Service trench",0,-6.7f,51.5f,18,.4f,89,rail,true);
         foreach(int z in new[]{7,96})
@@ -97,36 +172,73 @@ public static partial class RelayBuilder
                 }
             }
         }
-        // The observation bays break up the long sight line. Recessed
-        // lighting marks the slide bay in amber and the contact bays in blue.
-        for(int i=0;i<4;i++)
+
+        // Sunken plant beds frame the launch. The second half opens
+        // vertically onto two suspended test cells on alternating sides.
+        for(int s=-1;s<=1;s+=2)
         {
-            float z=new[]{19f,30f,55f,78f}[i];
-            Material cue=i==1?amber:blue;
-            for(int s=-1;s<=1;s+=2)
+            Part("Nursery tray",s*6.39f,-1.52f,17.6f,3.82f,1.72f,19,rail,true);
+            Part("Nursery glass",s*4.62f,1.88f,17.6f,.05f,5.9f,19,window,true).tag="NoWallRun";
+            Part("Nursery lamps",s*6.35f,4.85f,17.6f,2.72f,.144f,18,shell);
+            for(int i=0;i<4;i++) Bed(s*5.53f,-.67f,10.9f+4.46f*i,false,4.2f);
+            Part("Reflector",s*5.72f,4.76f,17.6f,.55f,.05f,17.43f,lamp);
+            for(int i=0;i<5;i++)
+                Part("Partition",s*4.66f,1.73f,8.68f+4.46f*i,.17f,6.12f,.25f,shell);
+            Part("Sample rail",s*4.64f,1.3f,17.6f,.1f,.09f,18,satin);
+            for(int i=0;i<3;i++)
             {
-                float x=6.85f*s;
-                Case("Observation bay",x,1.83f,z,2.84f,6.26f,4.46f,rail,true);
-                Case("Bay face",x,1.21f,z-2.22f,2.75f,4.96f,.21f,shell);
-                Case("Equipment recess",x,1.16f,z-2.35f,2.42f,4.42f,.12f,rubber);
-                Part("Bay light",x,2.97f,z-2.43f,1.94f,.072f,.03f,cue);
-                Sign("0"+(i+1),x,1.55f,z-2.45f,10,Color.white);
-                for(int j=0;j<4;j++)
-                    Part("Return vent",x,.06f+j*.13f,z-2.44f,1.68f,.049f,.02f,satin);
-                Part("Rail",s*5.41f,1.71f,z,.078f,.084f,4.25f,cue);
-                Part("Truss",s*4.66f,5.85f,z,.46f,4.26f,.56f,rail)
-                    .transform.rotation=Quaternion.Euler(0,0,s*26);
-                Wash(s*4.16f,2.4f,z-3.66f,6,5,i==1?Warm:Cold);
+                float z=29+i*3.65f;
+                Case("Pump cabinet",s*6.25f,1.22f,z,3.65f,6.49f,3.44f,shell,true);
+                Part("Heat sink",s*4.41f,1.93f,z,.08f,3.9f,2.87f,rail);
+                for(int k=0;k<5;k++)
+                    Part("Exhaust",s*4.35f,1.88f,z-1+k*.49f,.08f,3.63f,.11f,k==0?amber:satin);
+            }
+            float at=s>0?48.4f:71.5f;
+            for(int i=-1;i<=1;i++)
+            {
+                float x=s*6.3f,z=at+i*5.12f;
+                Case("Suspended test cell",x,.2f,z,3.91f,11.7f,4.38f,shell,true);
+                Case("Isolation chamber",x-s*1.92f,1.24f,z,.34f,6.6f,3.83f,rail);
+                Part("Inspection glass",x-s*2.11f,1.5f,z,.04f,5.58f,3.28f,rubber);
+                for(int j=-1;j<=1;j++)
+                    Part("Scan column",x-s*2.14f,1.66f,z+j*.83f,.03f,4.68f-.72f*Mathf.Abs(j),.094f,j==0?lamp:blue);
+                Part("Isolation seam",x-s*2.16f,-1.26f,z,.025f,.095f,3.26f,blue);
+                if(i==-1)
+                {
+                    Case("Index backing",x,1.97f,z-2.21f,3.37f,4.12f,.15f,rail);
+                    Sign(s>0?"03":"04",x,2.16f,z-2.31f,13,Color.white);
+                    Part("Stage line",x,.88f,z-2.32f,2.56f,.083f,.036f,blue);
+                }
             }
         }
-        foreach(var item in new[]{("01    /    JUMP",16f),("02    /    SLIDE",28.2f),("03    /    WALL RUN",42f),("04    /    TRANSIT",91f)})
+        foreach(var sign in new[]{("01    /    JUMP",0f,18.9f),("03    /    LEFT WALL",-.54f,45.8f),
+            ("04    /    RIGHT WALL",-.63f,66.9f)})
         {
-            float x=item.Item2==28.2f?.94f:0;
-            float h=x==0?4.86f:3.44f;
-            Board(item.Item1,x,h,item.Item2,5.84f,x==0?blue:amber);
-            if(x==0) for(int s=-1;s<=1;s+=2)
-                Part("Hanger",s*2.55f,6.55f,item.Item2,.065f,2.6f,.07f,rail);
+            Board(sign.Item1,sign.Item2,4.42f,sign.Item3,6.14f,blue);
+            for(int s=-1;s<=1;s+=2)
+                Part("Hanger",sign.Item2+s*2.55f,6.31f,sign.Item3,.065f,3.07f,.07f,rail);
         }
         room=parent;
+    }
+
+    // Replace only the hall, preserving the wake room, lab and scene references.
+    public static void BakeInduction()
+    {
+        if(!Application.isBatchMode) throw new System.InvalidOperationException("Batch only");
+        var scene=EditorSceneManager.OpenScene("Assets/Scenes/Owen/IntroSequence.unity");
+        room=scene.GetRootGameObjects().Single(g=>g.name==Group).transform;
+        var old=room.Cast<Transform>().Single(t=>t.name=="B1   /   Induction hall");
+        Object.DestroyImmediate(old.gameObject);
+        bevel=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Lab/Panel.asset");
+        shell=Finish("Lab white");rail=Finish("Carbide");rubber=Finish("Seal");satin=Finish("Alloy");
+        blue=Finish("TransferBlue");amber=Finish("IgnitionAmber");lamp=Finish("Light");floor=Finish("Deck");
+        window=Finish("Safety glass");glass=Finish("Glass");leaf=Finish("Chlorophyll");
+        garden=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Lab/Hydroponics.asset");
+        greenery=new[]{Finish("Myrtle"),Finish("Fern"),Finish("Lime"),Finish("Veins")};
+        InductionHall();
+        foreach(var r in room.GetChild(room.childCount-1).GetComponentsInChildren<MeshRenderer>())
+            if(!r.GetComponent<TMPro.TMP_Text>())
+                GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);
+        if(!EditorSceneManager.SaveScene(scene)) throw new System.Exception("Unable to save induction hall");
     }
 }

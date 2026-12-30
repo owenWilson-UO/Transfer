@@ -5,7 +5,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class TutorialGlyph : MaskableGraphic
 {
-    public enum Action { Move, SprintJump, Slide, Jump, Right, Left }
+    public enum Action { Move, Sprint, SprintJump, Slide, Jump, Right, Left }
     Action action;
     bool pad;
     static readonly Color Ink=new(.035f,.084f,.128f);
@@ -73,7 +73,7 @@ public sealed class TutorialGlyph : MaskableGraphic
             Box(v,0,17,33,5,2,color);
             return;
         }
-        if(combo || action==Action.Move)
+        if(combo || action==Action.Move || action==Action.Sprint)
         {
             float x=combo?-38:0;
             Box(v,x,0,52,52,26,Seat);
@@ -81,7 +81,7 @@ public sealed class TutorialGlyph : MaskableGraphic
             Box(v,x,0,37,37,18,color);
             Box(v,x,0,33,33,16,Ink);
         }
-        if(action==Action.Move) return;
+        if(action==Action.Move || action==Action.Sprint) return;
         float cx=combo?38:0;
         Box(v,cx,0,42,42,21,color);
         Box(v,cx,0,37,37,18,Ink);
@@ -101,6 +101,7 @@ public sealed class TutorialGlyph : MaskableGraphic
                 Key(v,-44,0,64,36);
                 Key(v,46,0,70,36);
                 break;
+            case Action.Sprint: Key(v,0,0,84,36); break;
             case Action.Jump: Key(v,0,0,104,36); break;
             case Action.Slide: Key(v,0,0,40,36); break;
             default: Mouse(v); break;
