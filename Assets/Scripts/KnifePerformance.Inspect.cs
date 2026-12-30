@@ -7,10 +7,19 @@ internal sealed partial class KnifePerformance
     readonly Transform middle;
     Vector3 lastPivot;
     float joined;
-    Quaternion lastAngle;
+    Quaternion lastAngle, wristBend=Quaternion.identity;
     float previousInspect=-1;
 
     static float Lift(float t)=>Ease(0,.34f,t)*(1-Ease(1.94f,InspectDuration,t));
+
+    // Cock the wrist before the finger opens, then follow through past
+    // release. The smaller second push leads the middle finger's roll.
+    static float WristDrive(float t)
+    {
+        static float Flick(float u)=>
+            -.65f*Ease(-.16f,-.06f,u)+1.65f*Ease(-.06f,.13f,u)-Ease(.13f,.39f,u);
+        return Flick(t-.35f)+.78f*Flick(t-.82f);
+    }
 
     public static void InspectReach(float t,ref Vector3 p,ref Quaternion grip,ref float support)
     {
@@ -22,6 +31,9 @@ internal sealed partial class KnifePerformance
         var palm=Quaternion.LookRotation(new Vector3(-.36f,-.15f,-.94f),new Vector3(-.76f,.62f,.26f));
         var turn=Quaternion.AngleAxis(-15*pass+14*catchAt,Vector3.forward)*
             palm*Quaternion.AngleAxis(27*pass-13*catchAt,Vector3.up);
+        float push=WristDrive(t), follow=WristDrive(t-.06f);
+        turn*=Quaternion.Euler(1.5f*follow,-6*follow,-2*push);
+        goal+=new Vector3(-.005f*push,.006f*follow,.004f*push);
         p=Vector3.Lerp(p,goal,lift);
         grip=Quaternion.Slerp(grip,turn,lift);
         support=lift;
@@ -60,6 +72,10 @@ internal sealed partial class KnifePerformance
     public void Inspect(Transform blade,Transform view,float t)
     {
         float lift=Lift(t);
+        // Bend after the arm solve so the cuff trails the hand. All grip
+        // sockets and finger contacts below inherit the same wrist pose.
+        wristBend=Quaternion.Euler(4*WristDrive(t-.06f)*lift,0,-8*WristDrive(t)*lift);
+        wrist.localRotation*=wristBend;
         float turns=InspectTurns(t);
         float orbit=2*PI*turns;
         float pass=Ease(.69f,.81f,turns)*(1-Ease(1.68f,1.80f,turns));
@@ -131,6 +147,9 @@ internal sealed partial class KnifePerformance
     public void JoinFlip(Transform blade,Transform view,float held)
     {
         if(held>=.144f || !blade || joined>=1) return;
+        // The arm snapshot carries the forearm pose. Unwind the extra
+        // joint bend as the fingers meet the normal throw grip.
+        wrist.localRotation*=Quaternion.Slerp(wristBend,Quaternion.identity,Ease(0,.114f,held));
         float blend=Ease(0,.144f,held);
         // Transport the grip, not the blade centre. Resolve the remaining
         // turn from the last frame so a moving wrist cannot reverse a half turn.
