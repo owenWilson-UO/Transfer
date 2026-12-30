@@ -192,5 +192,12 @@
     "caption": {
       "description": "Close studio stereo Foley reel. Small industrial robotic actuator swivels forward then back in short isolated bursts under a sound blanket. Six crisp miniature motor spins with finely meshing gears. Each is a distinct rapid zip of real electric motor and soft mechanical friction with a tiny clutch sound as it stops. Short natural pitch movement and a little rattling texture, no ringing or squeaking. A second of silence between the takes. No room reverb, voices, music or ambience."
     }
+  },
+  "PrecisionDrive": {
+    "seconds": 8,
+    "seed": 436722,
+    "caption": {
+      "description": "Isolated sound effect recorded with a contact microphone directly on a miniature precision electric gearmotor from a laboratory robot arm. Six smooth articulated motor rotations, alternating forward and reverse, each lasts about three quarters of a second. Soft steady electric whir with very fine closely spaced gear teeth rolling smoothly, gentle changes in gear speed, clean coast into silence. Intimate detailed mechanical texture, like motorized camera lens focus under a padded jacket. Completely dry, no whooshing, no air, no room or background, no impacts, no music, no voices."
+    }
   }
 }
