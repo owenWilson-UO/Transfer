@@ -12,27 +12,41 @@ public static class SignatureBuilder
         RelayBuilder.Surface("Forged","293242",.62f,.43f);
         RelayBuilder.Surface("Honed","59677A",.66f,.62f);
         RelayBuilder.Surface("Kiln","FF6A0B",.06f,.36f,2.32f);
-        foreach(string id in new[]{"ArcKnife","EmberKnife"})
-        {
-            var src=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Lab/Models/"+id+".fbx");
-            var go=new GameObject(id);
-            try
-            {
-                var mesh=src.GetComponentInChildren<MeshFilter>().sharedMesh;
-                go.AddComponent<MeshFilter>().sharedMesh=mesh;
-                var materials=src.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(m=>{
-                    var name=m.name.Split('.')[0];
-                    var mat=AssetDatabase.LoadAssetAtPath<Material>("Assets/Lab/"+name+".mat");
-                    if(!mat) throw new Exception("Unmapped "+name);
-                    return mat;
-                }).ToArray();
-                go.AddComponent<MeshRenderer>().sharedMaterials=materials;
-                Debug.Log(id+" bounds "+mesh.bounds+" materials "+string.Join(",",materials.Select(m=>m.name)));
-                PrefabUtility.SaveAsPrefabAsset(go,"Assets/Lab/Resources/"+id+".prefab");
-            }
-            finally {Object.DestroyImmediate(go);}
-        }
+        BakeKnife("ArcKnife");
+        BakeIgnition();
         BakeHand();
+    }
+
+    [MenuItem("Tools/Transfer/Bake Ignition blade")]
+    public static void BakeIgnition()
+    {
+        const string path="Assets/Lab/WhiteHeat.mat";
+        var shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Lab/WhiteHeat.shader");
+        if(!shader || ShaderUtil.ShaderHasError(shader)) throw new Exception("Invalid White Heat shader");
+        if(!AssetDatabase.LoadAssetAtPath<Material>(path))
+            AssetDatabase.CreateAsset(new Material(shader),path);
+        BakeKnife("EmberKnife");
+    }
+
+    static void BakeKnife(string id)
+    {
+        var src=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Lab/Models/"+id+".fbx");
+        var go=new GameObject(id);
+        try
+        {
+            var mesh=src.GetComponentInChildren<MeshFilter>().sharedMesh;
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var materials=src.GetComponentInChildren<MeshRenderer>().sharedMaterials.Select(m=>{
+                var name=m.name.Split('.')[0];
+                var mat=AssetDatabase.LoadAssetAtPath<Material>("Assets/Lab/"+name+".mat");
+                if(!mat) throw new Exception("Unmapped "+name);
+                return mat;
+            }).ToArray();
+            go.AddComponent<MeshRenderer>().sharedMaterials=materials;
+            Debug.Log(id+" bounds "+mesh.bounds+" materials "+string.Join(",",materials.Select(m=>m.name)));
+            PrefabUtility.SaveAsPrefabAsset(go,"Assets/Lab/Resources/"+id+".prefab");
+        }
+        finally {Object.DestroyImmediate(go);}
     }
 
     public static void BakeHand()=>BakeHand("SignatureHand","BladeGrip");

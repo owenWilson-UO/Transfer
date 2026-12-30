@@ -47,7 +47,7 @@ Shader "Transfer/Channel Surface"
             half4 frag(Pixel i):SV_TARGET
             {
                 float t=_Erosion.z;
-                float h=saturate((i.local.y+.164)/.388);
+                float h=saturate((i.local.y+.164)/(_Stage.z>.5?.388:.421));
                 float2 p=(i.local.xy+float2(.57,-.23)*i.local.z)*61;
                 float2 flow=.13*sin(p.yx*2.4+float2(1,-1)*t*5)+.07*sin(p.yx*6-t*3);
                 float crack=crust(p+flow+float2(0,-t*1.46));

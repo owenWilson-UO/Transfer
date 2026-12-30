@@ -216,7 +216,8 @@ public static class RelayChecks
                 Require(body.position.y > .8f && body.position.y < 1.3f,"player grounded");
                 Require(tool.transferAmount==0 && !tool.VisibleBlade && trial.loadout.maxPsylinkAmount==0 &&
                         trial.loadout.maxIgnitionAmount==0,"empty hands at spawn");
-                tool.SendMessage("LaunchTransfer");
+                body.GetComponent<IgnitionThrowable>().CancelPreparation();
+                tool.SendMessage("OnThrowEnded",default(InputAction.CallbackContext));
                 Require(!tool.HasActiveTransfer,"no unearned throw");
                 Screen(tool.cam.GetComponent<Camera>(),"NoTools");
                 CheckDials("Slow 1.0s");
@@ -411,6 +412,18 @@ public static class RelayChecks
             {
                 Require(KnifePhysics.CanLaunch(body,body.position+Vector3.forward,tool.objectToThrow),"open launch");
                 Require(!KnifePhysics.CanLaunch(body,body.position+Vector3.right*14,tool.objectToThrow),"wall occlusion");
+                // Weapons now materialize on demand. Exercise both real
+                // windups before inspecting the generated light ribbons.
+                Require(!tool.VisibleBlade && !body.GetComponent<IgnitionThrowable>().BladeReady,"empty hands before summoning");
+                tool.SendMessage("OnThrowStarted",default(InputAction.CallbackContext));
+                typeof(IgnitionThrowable).GetMethod("HandleInput",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)
+                    .Invoke(body.GetComponent<IgnitionThrowable>(),new object[]{true,false});
+                since=Time.timeAsDouble;
+                step=48;
+            }
+            else if(step==48 && Time.timeAsDouble-since>.89)
+            {
+                Require(tool.VisibleBlade && body.GetComponent<IgnitionThrowable>().BladeReady,"both summons ready");
                 var views = trial.transform.root.gameObject.scene.GetRootGameObjects()
                     .SelectMany(g=>g.GetComponentsInChildren<MeshRenderer>(true))
                     .Where(m=>m.name.StartsWith("Lab")).ToArray();
@@ -503,15 +516,15 @@ public static class RelayChecks
             else if (step==6 && !fire && Time.timeAsDouble-since>.92)
             {
                 fire=true;
-                Require(Object.FindObjectsByType<AbilityFX>().Any(f=>f.Kind==AbilityFX.Effect.Scorch),"thermal ignition");
+                var burn=Object.FindAnyObjectByType<IgnitionBurn>();
+                Require(burn && burn.Burning && burn.HasBurnAudio,"thermal ignition and spatial burn audio");
                 Capture(tool.cam.GetComponent<Camera>(),"Ignited");
             }
             else if (step == 6 && Time.timeAsDouble-since>2.6)
             {
-                Require(!Object.FindObjectsByType<AbilityFX>().Any(f=>f.Kind==AbilityFX.Effect.Scorch),"fire clears");
+                Require(!Object.FindObjectsByType<IgnitionBurn>().Any(b=>b.Burning),"fire clears");
                 Require(GameObject.Find("Thermal seal")==null, "Ignition removes seal");
-                var foley=body.GetComponent<LabFoley>();
-                Require(foley.Has(LabFoley.Cue.Heat) && foley.Has(LabFoley.Cue.Burn),"Ignition cast and flare audio");
+                Require(TransferAudio.Current.FireCasts>0 && !TransferAudio.Current.FlameActive,"Ignition cast and ready loop cleanup");
                 Require(body.position.z<85 && !tool.HasActiveTransfer, "Ignition never teleports player");
                 body.position = new Vector3(0,-4,30);
                 step++;

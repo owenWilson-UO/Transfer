@@ -42,6 +42,13 @@ Shader "Transfer/AbilityLight"
             {
                 float2 p = v.data.xy;
                 float gain = v.color.a;
+                if (v.data.z > 4.5)
+                {
+                    float2 uv=p*2.3+float2(v.data.w,-_Time.y*1.47);
+                    float eddy=noise(uv)+.43*noise(uv*2.7+_Time.y*.37);
+                    float ash=smoothstep(.18,.91,eddy-dot(p,p))*gain;
+                    return half4(v.color.rgb*ash,ash);
+                }
                 // Transfer sparks. A hot core and a wider blue fringe keep
                 // the short exposure readable against both glass and white walls.
                 if (v.data.z > 3.5)
@@ -68,11 +75,11 @@ Shader "Transfer/AbilityLight"
                     float h = p.y;
                     float2 uv = float2(p.x*1.4 + seed, h*2.8 - t*4.6);
                     float bend = noise(uv * .69) - .5;
-                    float x = p.x + h * (bend*.98 + .18*sin(t*7+seed+h*6));
+                    float x = p.x + h * (bend*1.34 + .245*sin(t*7+seed+h*7));
                     float edge = noise(uv+float2(2*bend,0))*.66 +
                         noise(uv*2.7+float2(seed,t*2))*.25 + noise(uv*5.1)*.09;
-                    float heat = .89 - abs(x)*1.26 - h*1.07 + (edge-.46)*(.62+h*.78);
-                    float a = smoothstep(-.14,.12,heat) * smoothstep(0,.12,h) *
+                    float heat = .89 - abs(x)*1.26 - h*1.07 + (edge-.46)*(.94+h*.97);
+                    float a = smoothstep(-.15,.09,heat) * smoothstep(0,.17,h) *
                         (1-smoothstep(.75,1,h)) * (1-smoothstep(.8,1,abs(p.x))) * gain;
                     half3 rgb = lerp(half3(.96,.034,.002),half3(2.5,.41,.006),smoothstep(.02,.28,heat));
                     rgb = lerp(rgb,half3(3.6,2.1,.32),smoothstep(.29,.7,heat));

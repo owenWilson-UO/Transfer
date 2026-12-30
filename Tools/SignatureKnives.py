@@ -1,7 +1,8 @@
 """Run via local Blender MCP on Transfer's isolated rig session."""
 import bpy, math
 from pathlib import Path
-base=Path(bpy.data.filepath).parent
+ember_only=globals().get('ember_only',False)
+base=Path(bpy.app.driver_namespace['transfer_scratch']) if ember_only else Path(bpy.data.filepath).parent
 assert base.name=='AnimationLab' and (base/'FPS_ARMS.fbx').exists()
 proj=base.parents[1]
 # Reuse the same dimensioned handle and chamfer helpers as the other lab tools.
@@ -15,62 +16,78 @@ def steelcut(points,depth,m,b=.00055,y=0):
     profile(points,depth,m,b,y)
 # Build a closed grind from transverse sections in millimetres.
 # Two honed facets meet on a fine edge. The flat narrows into a single point.
-for name in ('ArcKnife','EmberKnife'):
+for name in (('EmberKnife',) if ember_only else ('ArcKnife','EmberKnife')):
     for libdata in (bpy.data.objects,bpy.data.meshes):
         if libdata.get(name): libdata[name].name=name+' previous'
-def grind(rows,point,face,bevel,lip,spine):
+def grind(rows,point,face,bevel,lip,spine,flat_back=False):
     vertices=[]
     faces=[]
     slots=[]
+    # The hot lip at l stays a single apex. Give Ignition a squared spine
+    # opposite it, with shoulders that narrow as the point approaches.
+    sides=(2,1,0,3,4,3,0,1,2) if flat_back else (2,1,0,3,3,0,1,2)
+    stride=len(sides)
     for j,(z,l,r,h,a,b) in enumerate(rows):
-        # Outline the edge, secondary bevel, central flat and swedge.
-        vertices.extend([(x*.001,y*.001,z*.001) for x,y in [
-            (l,0),(l+(a-l)*.23,h*.26),(a,h),(b,h),(r,0),
-            (b,-h),(a,-h),(l+(a-l)*.23,-h*.26)]])
+        back=[(r,h*.57),(r,-h*.57)] if flat_back else [(r,0)]
+        ring=[(l,0),(l+(a-l)*.23,h*.26),(a,h),(b,h),
+              *back,(b,-h),(a,-h),(l+(a-l)*.23,-h*.26)]
+        vertices.extend((x*.001,y*.001,z*.001) for x,y in ring)
         if j:
-            for k in range(8):
-                u=(j-1)*8+k
-                v=(j-1)*8+(k+1)%8
-                faces.append((u,u+8,v+8,v))
-                slots.append((2,1,0,3,3,0,1,2)[k])
-    faces.append(tuple(range(8)))
+            for k,slot in enumerate(sides):
+                u=(j-1)*stride+k
+                v=(j-1)*stride+(k+1)%stride
+                faces.append((u,u+stride,v+stride,v))
+                slots.append(slot)
+    faces.append(tuple(range(stride)))
     slots.append(0)
     n=len(vertices)
     vertices.append((point[0]*.001,0,point[1]*.001))
-    for k in range(8):
-        faces.append((n-8+k,n,n-8+(k+1)%8))
-        slots.append((2,1,1,3,3,1,1,2)[k])
+    for k,slot in enumerate(sides):
+        faces.append((n-stride+k,n,n-stride+(k+1)%stride))
+        slots.append(1 if slot==0 else slot)
     mesh=bpy.data.meshes.new('Hollow grind')
     mesh.from_pydata(vertices,[],faces)
     mesh.update()
-    for m in (face,bevel,lip,spine):mesh.materials.append(m)
-    for f,slot in zip(mesh.polygons,slots):f.material_index=slot
+    if face==bevel==lip==spine:
+        # U measures distance from the honed edge across the taper. V marks
+        # individual facets, giving the grind a hard specular break.
+        mesh.materials.append(face)
+        uv=mesh.uv_layers.new(name="UVMap")
+        across=(0,.047,.224,.80)+(1,)*(stride-7)+(.80,.224,.047)
+        for f,slot in zip(mesh.polygons,slots):
+            for loop in f.loop_indices:
+                i=mesh.loops[loop].vertex_index
+                uv.data[loop].uv=(.04 if i==n else across[i%stride],slot/4)
+    else:
+        for m in (face,bevel,lip,spine):mesh.materials.append(m)
+        for f,slot in zip(mesh.polygons,slots):f.material_index=slot
     ob=bpy.data.objects.new('Ground steel',mesh)
     bpy.context.collection.objects.link(ob)
     parts.append(ob)
 
 # Scale only the ground steel and inlays, from the guard out.
 # Each cutting portion exceeds the full grip including its pommel.
-def proportion(first,stretch):
+def proportion(first,stretch,width=1.32):
     from mathutils import Matrix
-    transform=Matrix.Translation((0,0,.013)) @ Matrix.Diagonal((1.32,1,stretch,1)) @ Matrix.Translation((0,0,-.013))
+    transform=Matrix.Translation((0,0,.013)) @ Matrix.Diagonal((width,1,stretch,1)) @ Matrix.Translation((0,0,-.013))
     for ob in parts[first:]:
         ob.data.transform(ob.matrix_world.inverted() @ transform @ ob.matrix_world)
         ob.data.update()
 
-grip(cyan)
-first=len(parts)
-grind([(13,-17,17,4.6,-7,10),(86,-16,16,4.6,-7,10),
-       (115,-14,13,3.7,-6,8),(144,-9,7,2.3,-3,4)],
-      (0,174),dark,steel,ceramic,steel)
-for s in (-1,1):
-    steelcut([(-4,21),(2,28),(2,87),(-4,95)],.0011,cyan,.00018,s*.0046)
-    steelcut([(4,21),(9,21),(9,75),(4,87)],.0012,ceramic,.0003,s*.0047)
-    for z in (.033,.043,.053):
-        block(.006,s*.0055,z,.005,.0009,.002,dark,.00025,20)
-proportion(first,1.28)
-blue=export('ArcKnife')
-blue.location.x=.094
+if not ember_only:
+    grip(cyan)
+    first=len(parts)
+    grind([(13,-17,17,4.6,-7,10),(86,-16,16,4.6,-7,10),
+           (115,-14,13,3.7,-6,8),(144,-9,7,2.3,-3,4)],
+          (0,174),dark,steel,ceramic,steel)
+    for s in (-1,1):
+        steelcut([(-4,21),(2,28),(2,87),(-4,95)],.0011,cyan,.00018,s*.0046)
+        steelcut([(4,21),(9,21),(9,75),(4,87)],.0012,ceramic,.0003,s*.0047)
+        for z in (.033,.043,.053):
+            block(.006,s*.0055,z,.005,.0009,.002,dark,.00025,20)
+    proportion(first,1.28)
+    blue=export('ArcKnife')
+    blue.location.x=.094
 # Recess each hot insert into a metal-lined window.
 core=material('Kiln',(.98,.20,.008),.18,.3,2)
 body=material('Forged',(.038,.047,.067),.81,.29)
@@ -91,10 +108,11 @@ for s in [-1,1]:
     disk(0,s*.026,.001,.007,.003,body,n=12)
     disk(0,s*.028,.001,.003,.001,dark,n=6)
 first=len(parts)
+steel_heat=material('WhiteHeat',(1,.125,.006),.58,.23,1.6)
 # A steeper drop point above four individually framed vents.
 grind([(12,-17,17,4.5,-10,9),(91,-16,16,4.5,-10,9),
        (110,-15,12,4,-9,7),(132,-12,4,2.65,-8,1)],
-      (-7,158),body,steel,core,edge)
+      (-7,158),steel_heat,steel_heat,steel_heat,steel_heat,flat_back=True)
 for s in (-1,1):
     for j in range(4):
         a=21+19*j
@@ -102,11 +120,11 @@ for s in (-1,1):
         steelcut([(-9,a+19),(8,a+11),(8,a+18),(-9,a+26)],.0024,body,.00045,s*.005)
     steelcut([(-10,18),(-8,18),(-8,98),(-10,101)],.0024,body,.00035,s*.005)
     steelcut([(7,18),(9,18),(9,93),(7,96)],.0024,body,.00035,s*.005)
-proportion(first,1.38)
+proportion(first,1.68,1.74)
 orange=export('EmberKnife')
 orange.location.x=-.094
 # Display copies in the workbench without modifying the exported transforms.
-for ob in (orange,blue):
+for ob in ((orange,) if ember_only else (orange,blue)):
     for mat in ob.data.materials:
         node=mat.node_tree.nodes.get("Principled BSDF")
         mat.diffuse_color=node.inputs["Base Color"].default_value
@@ -119,5 +137,5 @@ for a in bpy.context.screen.areas:
         with bpy.context.temp_override(area=a,region=next(r for r in a.regions if r.type=='WINDOW')):
             bpy.ops.view3d.view_axis(type='TOP')
             bpy.ops.view3d.view_selected(use_all_regions=False)
-bpy.ops.wm.save_as_mainfile(filepath=str(base/'LongEdge.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=str(base/('EdgeTurn.blend' if ember_only else 'LongEdge.blend')))
 

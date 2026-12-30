@@ -158,19 +158,36 @@ internal sealed class SummonFX
         var up=age>=0?Vector3.Slerp(view.up,view.forward,Ease(0,.15f,age)):view.up;
         var root=tip+up*.008f;
         ribbons.Glow(root,.058f,orange);
+        // A pilot flame connects the raised fingertip to the pommel.
+        if(age<0 && peel>.01f)
+        {
+            float gap=Max(.003f,Vector3.Dot(blade.position-tip,view.up)-.1605f*Abs(blade.lossyScale.y));
+            ribbons.Flame(root,up*gap*(1.31f+.17f*Sin(now*31)),.008f,peel*.82f*tune.flameIntensity,1.4f);
+        }
+        if(age>=0)
+        {
+            float snap=Ease(0,.082f,age)*(1-Ease(.109f,.28f,age));
+            for(int i=0;i<16;i++)
+            {
+                float a=i*2.4f;
+                var v=(view.right*Cos(a)+view.up*Sin(a))*.078f+view.forward*(.15f+.17f*Random01(i));
+                var q=root+v*Ease(.018f,.245f,age);
+                ribbons.Spark(q,v*.15f,.004f,new Color(3.4f,.61f,.024f,snap*gain));
+            }
+        }
         float height=age>=0?.075f:(.045f+.203f*Ease(.17f,.38f,t))*(1-Ease(.33f,.49f,t));
         for(int i=0;i<5 && height>.001f;i++)
         {
             float v=Sin(i*7+now*19);
-            var draft=view.right*(.054f*v)+view.up*(.056f*Cos(i*5+now*14));
-            ribbons.Flame(root,(up+draft)*height*(1.22f+.27f*v),.013f+height*.102f,gain*.73f,i*1.73f);
+            var draft=view.right*(.118f*v)+view.up*(.115f*Cos(i*5+now*14));
+            ribbons.Flame(root,(up+draft)*height*(1.22f+.27f*v),.012f+height*.124f,gain*.66f,i*1.73f);
         }
-        for(int i=0;i<12*tune.particleDensity;i++)
+        for(int i=0;i<12*tune.particleDensity && (age>=0 || peel<1);i++)
         {
             float life=Repeat(now*(1.8f+Random01(i))+i*.618f,1);
             var drift=up*(.08f+.064f*Random01(31+i))+view.right*(Random01(i)-.5f)*.13f;
             var p=root+drift*life;
-            var c=orange;c.a*=1-life;
+            var c=orange;c.a*=(1-life)*(age>=0?1:1-peel);
             ribbons.Spark(p,drift*.056f,.0023f,c);
         }
         if(age>=0 || t<.48f || t>.92f) return;
@@ -181,7 +198,7 @@ internal sealed class SummonFX
             float u=(t-.49f-.23f*(tune.dissolveDirection<0?1-h:h))/.20f;
             if(u<0 || u>=1) continue;
             float side=i%2==0?1:-1;
-            Vector3 p=blade.TransformPoint(.013f*side,Lerp(-.157f,.214f,h),0);
+            Vector3 p=blade.TransformPoint(.013f*side,Lerp(-.157f,.2566f,h),0);
             p+=view.right*(side*u*(.041f+.067f*Random01(i)))+view.up*(.089f*u-.124f*u*u)-view.forward*.017f;
             float size=(.003f+.005f*Random01(i+104))*(1-u);
             ribbons.Chip(p,size,now*12+i,new Color(2-.86f*u,.39f*(1-u),.008f,1-u));

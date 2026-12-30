@@ -84,6 +84,13 @@ internal sealed class SignalMesh
         Pair(p+up*radius, right*radius, color, 1,1,0,true);
     }
 
+    public void Ash(Vector3 p,float radius,float opacity,float seed)
+    {
+        var tint=new Color(.048f,.036f,.034f,opacity);
+        Pair(p-up*radius,right*radius,tint,-1,5,seed,false);
+        Pair(p+up*radius,right*radius,tint,1,5,seed,true);
+    }
+
     public void Flame(Vector3 p, Vector3 plume, float width, float strength, float seed)
     {
         Color tint = new Color(1,1,1,strength);

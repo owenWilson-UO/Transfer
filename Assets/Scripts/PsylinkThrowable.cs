@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using System.Linq;
 using System.Collections.Generic;
 using System.Collections;
 using UnityEngine.InputSystem;
@@ -29,9 +28,29 @@ public class PsylinkThrowable : MonoBehaviour
     public bool UsedLeftHandThisFrame => lastLaunchFrame == Time.frameCount;
     private int lastLaunchFrame = -1;
     private bool launchRequested;
+    private bool? socketLoaded;
     [SerializeField] private GameObject projectile;
     private bool playDespawn = false;
     public List<PsylinkAndObject> activePsylinks { get; private set; }
+    internal PsylinkGesture Gesture { get; private set; }
+
+    internal void BindHand(Transform lens,Transform wrist)
+    {
+        Gesture=new PsylinkGesture(lens,wrist);
+        // Only the legacy Animator uses the preview projectile. The procedural
+        // hand has its own collider-free bearing, scaled independently of flight.
+        projectile.SetActive(false);
+    }
+
+    void OnDestroy()=>Gesture?.Dispose();
+
+    public bool Linked(GameObject target)
+    {
+        if(activePsylinks!=null)
+            foreach(var item in activePsylinks)
+                if(item.obj==target) return true;
+        return false;
+    }
 
     private void Start()
     {
@@ -49,6 +68,7 @@ public class PsylinkThrowable : MonoBehaviour
 
     private void OnDisable()
     {
+        Gesture?.Clear();
         throwButton.action.performed -= RequestLaunch;
         launchRequested = false;
         throwButton.action.Disable();
@@ -63,14 +83,19 @@ public class PsylinkThrowable : MonoBehaviour
             hit.transform.CompareTag("PsylinkInteractable") &&
             hit.transform.TryGetComponent<PsylinkInteractableObject>(out var target) &&
             !target.isMoving && playerUpgradeData.maxPsylinkAmount > 0 &&
-            !activePsylinks.Any(item => item.obj == hit.transform.gameObject);
+            !Linked(hit.transform.gameObject);
+        bool loaded=playerUpgradeData.maxPsylinkAmount>0;
+        bool live=!upgradeManagerUI.isOpen && !upgradeManagerUI.isPaused;
+        if(loaded && socketLoaded==false && live) Gesture?.Load();
+        socketLoaded=loaded;
+        Gesture?.Aim(psylinkInSight && readyToThrow && live,hit.point,loaded);
         if (psylinkInSight && readyToThrow)
         {
             dot.color = new(dot.color.r, dot.color.g, dot.color.b, 0f);
             circleDot.color = new(dot.color.r, dot.color.g, dot.color.b, 1f);
             outerCrossHair.rectTransform.Rotate(0f, 0f, 100f * Time.unscaledDeltaTime);
-            leftAnimController.PlayPsylinkWindup(true);
-            if (projectile.transform.localScale == Vector3.zero)
+            if(Gesture==null) leftAnimController.PlayPsylinkWindup(true);
+            if (Gesture==null && projectile.transform.localScale == Vector3.zero)
             {
                 PsylinkDetection pd = projectile.GetComponent<PsylinkDetection>();
                 pd.playSpawnAnimation = true;
@@ -94,7 +119,7 @@ public class PsylinkThrowable : MonoBehaviour
 
             }
         }
-        if (!psylinkInSight)
+        if (Gesture==null && !psylinkInSight)
         {
             leftAnimController.PlayPsylinkWindup(false);
         }
@@ -109,7 +134,7 @@ public class PsylinkThrowable : MonoBehaviour
                     activePsylinks.RemoveAt(0);
                 }
                 lastLaunchFrame = Time.frameCount;
-                leftAnimController.PlayPsylinkThrow();
+                if(Gesture==null) leftAnimController.PlayPsylinkThrow();
                 Throw(hit);
                 readyToThrow = false;
             }
@@ -119,17 +144,20 @@ public class PsylinkThrowable : MonoBehaviour
 
     private void Throw(RaycastHit hit)
     {
-        PsylinkDetection pd = projectile.GetComponent<PsylinkDetection>();
-        pd.StopSpawnCoroutine();
-        projectile.transform.localScale = Vector3.zero;
-        playDespawn = false;
-
+        if(Gesture==null)
+        {
+            projectile.GetComponent<PsylinkDetection>().StopSpawnCoroutine();
+            projectile.transform.localScale = Vector3.zero;
+            playDespawn = false;
+        }
 
         GameObject projectileThrow = Instantiate(objectToThrow, attackPoint.position, cam.rotation);
         projectileThrow.transform.rotation = Quaternion.LookRotation(new Ray(cam.position, cam.forward).direction);
         Quaternion tilt = Quaternion.Euler(90f, 0f, 0f);
         projectileThrow.transform.rotation = projectileThrow.transform.rotation * tilt;
-        projectileThrow.GetComponent<PsylinkDetection>().Launch(hit.normal);
+        var body=projectileThrow.GetComponent<PsylinkDetection>();
+        Gesture?.Launch(body);
+        body.Launch(hit.normal,this);
         StartCoroutine(MoveToTarget(projectileThrow.transform, hit.point, 0.25f));
     }
 

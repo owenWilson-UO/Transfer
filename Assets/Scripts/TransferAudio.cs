@@ -30,9 +30,10 @@ public sealed class TransferAudio : MonoBehaviour
     readonly AudioSource[,] channel=new AudioSource[2,4];
     readonly int[] nextChannel=new int[2];
     static readonly string[] electric={"Converge","Condense","Catch","Flip","Catch","Electrical","ArcHold","Converge","Electrical"};
-    static readonly string[] thermal={"SparkTip","Kindle","Cinders","Crucible","SparkTip","Fracture","Ignition","Kindle","Cinders"};
+    static readonly string[] thermal={"SparkTip","Kindle","Cinders","Crucible","SparkTip","Fracture","Ignition","FireCast","Cinders"};
     static readonly float[] gains={.54f,.48f,.29f,.61f,.63f,.19f,.36f,.4f,.5f};
-    AudioSource pulse,charge;
+    AudioSource pulse,charge,fireCast,embers;
+    public int FireCasts {get;private set;}
     float intensity;
     // Offline capture advances simulated time independently of editor wall time.
     static float Clock=>Time.captureFramerate>0?Time.time:Time.unscaledTime;
@@ -65,6 +66,8 @@ public sealed class TransferAudio : MonoBehaviour
         score=Voice(Bus.Music);
         flame=Voice(Bus.Weapons);
         charge=Voice(Bus.Weapons);
+        fireCast=Voice(Bus.Weapons);
+        embers=Voice(Bus.Weapons);
         for(int i=0;i<2;i++) for(int j=0;j<4;j++) channel[i,j]=Voice(Bus.Weapons);
         activity=Voice(Bus.EnvironmentalEffects);
         activity.spatialBlend=.78f;
@@ -195,6 +198,7 @@ public sealed class TransferAudio : MonoBehaviour
         blade=tool;
         foreach(var key in electric) Get(key);
         foreach(var key in thermal) Get(key);
+        foreach(var key in new[]{"Timber","FlareHit","Splinter","Buckle","Char"}) Get(key);
         ignition=tool.GetComponent<IgnitionThrowable>();
         // Prefab fire emitters would otherwise double the held flame.
         foreach(var v in tool.transform.root.GetComponentsInChildren<AudioSource>(true))
@@ -223,6 +227,21 @@ public sealed class TransferAudio : MonoBehaviour
         intensity=0;
     }
     public void SetIntensity(float amount)=>intensity=Mathf.Clamp01(amount);
+    // Contact and collapse originate at the obstacle, not inside the helmet.
+    public AudioSource BurnVoice(GameObject emitter,string key,float gain)
+    {
+        var voice=emitter.AddComponent<AudioSource>();
+        voice.playOnAwake=false;
+        voice.outputAudioMixerGroup=Group(Bus.EnvironmentalEffects);
+        voice.spatialBlend=.94f;
+        voice.rolloffMode=AudioRolloffMode.Linear;
+        voice.minDistance=4;
+        voice.maxDistance=29;
+        voice.dopplerLevel=0;
+        Play(voice,key,gain);
+        return voice;
+    }
+    static readonly float[] fireGains={.72f,.42f,.42f,.58f,.36f,.41f,.42f,.73f,.58f};
     public void Channel(bool arc,int cue)
     {
         var keys=arc?electric:thermal;
@@ -232,12 +251,20 @@ public sealed class TransferAudio : MonoBehaviour
             Bed(arc?charge:flame,keys[cue],pan);
             return;
         }
+        // A committed cast outlives the hand's recovery. Cancelling a
+        // wind-up still stops its voices and ready loop immediately.
+        if(!arc && cue>=7)
+        {
+            if(cue==7) FireCasts++;
+            Play(cue==7?fireCast:embers,keys[cue],fireGains[cue],pan,.035f);
+            return;
+        }
         if(arc && cue==3) Rolls++;
         if(arc && cue==4) Catches++;
         int hand=arc?1:0;
         var source=channel[hand,nextChannel[hand]];
         nextChannel[hand]=(nextChannel[hand]+1)%4;
-        Play(source,keys[cue],gains[cue],pan,.045f);
+        Play(source,keys[cue],arc?gains[cue]:fireGains[cue],pan,.045f);
         if(arc && cue==2) source.pitch*=1.45f;
     }
 

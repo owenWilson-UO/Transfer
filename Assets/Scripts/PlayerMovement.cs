@@ -72,6 +72,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] Material slowMotionMaterial;
     [SerializeField] float vignettePowerStart;
     [SerializeField] float vignettePowerDuringSloMotion;
+    [SerializeField, Range(0,1)] float timeEchoStrength = 1f;
+    [SerializeField, Range(0,1)] float soundDissipation = 1f;
+    SlowMotionFX slowEffects;
     [SerializeField] Image slowMoFillImage;
     public float SlowCharge => slowMoFillImage.fillAmount;
     [SerializeField] Image slowMoHighlightImage;
@@ -138,11 +141,14 @@ public class PlayerMovement : MonoBehaviour
         crouchButton.action.Disable();
 
         slowMotionButton.action.Disable();
+        if (slowEffects) slowEffects.SetDepth(0,0,0);
     }
 
     private void Start()
     {
         foley=gameObject.AddComponent<LabFoley>();
+        if (TryGetComponent<TransferThrowable>(out var transfer) && transfer.cam)
+            slowEffects = transfer.cam.gameObject.AddComponent<SlowMotionFX>();
         rb = GetComponent<Rigidbody>();
         wr = GetComponent<WallRun>();
         capsule = rb.GetComponentInChildren<CapsuleCollider>();
@@ -285,7 +291,7 @@ public class PlayerMovement : MonoBehaviour
             if (slowMoCoroutine != null) StopCoroutine(slowMoCoroutine);
             if (slowMoTimerCoroutine != null) StopCoroutine(slowMoTimerCoroutine);
 
-            slowMoCoroutine = StartCoroutine(SmoothTimeScale(targetTimeScale, vignettePowerStart, vignettePowerDuringSloMotion));
+            slowMoCoroutine = StartCoroutine(SmoothTimeScale(targetTimeScale));
             slowMoTimerCoroutine = StartCoroutine(SlowMoTimer());
             //This will automatically turn off the slow motion ability if the slowMotionButton is not pressed
             //before the players current maxDuration time has passsed.
@@ -297,7 +303,7 @@ public class PlayerMovement : MonoBehaviour
             if (slowMoCoroutine != null) StopCoroutine(slowMoCoroutine);
             if (slowMoTimerCoroutine != null) StopCoroutine(slowMoTimerCoroutine);
 
-            slowMoCoroutine = StartCoroutine(SmoothTimeScale(1f, vignettePowerDuringSloMotion, vignettePowerStart));
+            slowMoCoroutine = StartCoroutine(SmoothTimeScale(1f));
             isInSlowMotion = false;
         }
     }
@@ -406,28 +412,46 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    IEnumerator SmoothTimeScale(float target, float startShaderValue, float targetShaderValue)
+    // Unity's unscaled clock can track real render time during offline captures.
+    // In the editor use the recording step for real-time ability timers.
+    static float SlowStep
+    {
+        get
+        {
+#if UNITY_EDITOR
+            if (Time.captureDeltaTime > 0f) return Time.captureDeltaTime;
+#endif
+            return Time.unscaledDeltaTime;
+        }
+    }
+
+    void ApplySlowScale(float scale)
+    {
+        // Menus can open during the exit ramp. Leave their pause in control.
+        if (!upgradeManagerUI.isPaused && !upgradeManagerUI.isOpen) Time.timeScale = scale;
+        Time.fixedDeltaTime = 0.02f * scale;
+        float depth = Mathf.InverseLerp(1f, targetTimeScale, scale);
+        if (slowEffects) slowEffects.SetDepth(depth, timeEchoStrength, soundDissipation);
+        else if (slowMotionMaterial)
+            slowMotionMaterial.SetFloat("_VignettePower", Mathf.Lerp(vignettePowerStart, vignettePowerDuringSloMotion, depth));
+    }
+
+    IEnumerator SmoothTimeScale(float target)
     {
         float start = Time.timeScale;
         float elapsed = 0f;
 
         while (elapsed < easeDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += SlowStep;
             float t = elapsed / easeDuration;
 
-            Time.timeScale = Mathf.Lerp(start, target, t);
-            Time.fixedDeltaTime = 0.02f * Time.timeScale;
-
-            float shaderValue = Mathf.Lerp(startShaderValue, targetShaderValue, t);
-            slowMotionMaterial.SetFloat("_VignettePower", shaderValue);
+            ApplySlowScale(Mathf.Lerp(start, target, t));
 
             yield return null;
         }
 
-        Time.timeScale = target;
-        Time.fixedDeltaTime = 0.02f * target;
-        slowMotionMaterial.SetFloat("_VignettePower", targetShaderValue);
+        ApplySlowScale(target);
         if (target == 1f) // Going out of slow motion
         {
             //start slow motion cooldown timer
@@ -444,7 +468,7 @@ public class PlayerMovement : MonoBehaviour
         //show progresss left on slow motion ability
         while (slowMotionDurationUsed < duration)
         {
-            slowMotionDurationUsed += Time.unscaledDeltaTime;
+            slowMotionDurationUsed += SlowStep;
             slowMoFillImage.fillAmount = 1f - Mathf.Clamp01(slowMotionDurationUsed / duration);
             slowMoHighlightImage.fillAmount = 1f - Mathf.Clamp01(slowMotionDurationUsed / duration);
 
@@ -453,7 +477,7 @@ public class PlayerMovement : MonoBehaviour
 
         slowMotionCoolingDown = true;
         if (slowMoCoroutine != null) StopCoroutine(slowMoCoroutine);
-        slowMoCoroutine = StartCoroutine(SmoothTimeScale(1f, vignettePowerDuringSloMotion, vignettePowerStart));
+        slowMoCoroutine = StartCoroutine(SmoothTimeScale(1f));
         LabFoley.Emit(LabFoley.Cue.Release);
         isInSlowMotion = false;
         slowMoFillImage.fillAmount = 0f;

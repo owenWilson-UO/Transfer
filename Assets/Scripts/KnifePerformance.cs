@@ -117,11 +117,16 @@ internal sealed class KnifePerformance
         sampled=true;
     }
 
-    public void Suspend(Transform model,Transform view,float height,float forward)
+    public void Suspend(Transform model,Transform view,float height,float forward,float turn)
     {
         if(!model) return;
-        // Roll the blade about the fingertip, including on a pitched camera.
-        var rotation=view.rotation*Quaternion.Euler(90*forward,-8*(1-forward),0);
+        // Imported +X is the white cutting lip. Start toward screen centre,
+        // yaw it downrange, then pitch the whole blade over the fingertip.
+        // Keep the current angle on early release and finish during the flick.
+        // Let the palm lead by up to six degrees without delaying launch.
+        float follow=turn-.26f*turn*(1-turn);
+        var edge=Quaternion.AngleAxis(-90f*Lerp(follow,1,forward),Vector3.up);
+        var rotation=view.rotation*Quaternion.AngleAxis(90*forward,Vector3.right)*edge;
         var basePoint=Tip+rotation*Vector3.up*height;
         model.SetPositionAndRotation(basePoint+rotation*Vector3.up*(.1605f*Abs(model.lossyScale.y)),rotation);
     }

@@ -35,7 +35,17 @@ public class ReviewBindings
         Assert.IsEmpty(source.GetComponentsInChildren<Rigidbody>(true));
         var materials=source.GetComponent<MeshRenderer>().sharedMaterials;
         Assert.IsTrue(materials.Length>0 && materials.All(m=>m && m.shader));
-        if(core!="") CollectionAssert.Contains(materials.Select(m=>m.name).ToArray(),core);
+        if(core!="")
+        {
+            CollectionAssert.Contains(materials.Select(m=>m.name).ToArray(),core);
+            var heat=materials.Single(m=>m.name=="WhiteHeat");
+            Assert.AreEqual("Transfer/White Heat",heat.shader.name);
+            var mesh=source.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual(mesh.subMeshCount,materials.Length);
+            Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0));
+            Assert.AreEqual(.2566f,mesh.bounds.max.y,.001f,"Heated point");
+            Assert.AreEqual(-.1595f,mesh.bounds.min.y,.001f,"Original pommel");
+        }
     }
 
     [Test]
@@ -61,7 +71,8 @@ public class ReviewBindings
         Assert.AreEqual("Transfer/Channel Surface",surface.shader.name);
         Assert.IsFalse(ShaderUtil.ShaderHasError(surface.shader));
         Assert.IsNotNull(Resources.Load("SummonSettings"));
-        foreach(string name in new[]{"Converge","Condense","ArcHold","SparkTip","Kindle","Crucible","Fracture","Cinders"})
+        foreach(string name in new[]{"Converge","Condense","ArcHold","SparkTip","Kindle","Crucible","Fracture","Cinders",
+            "FireCast","Char","FlareHit","Timber","Splinter","Buckle"})
             Assert.IsNotNull(Resources.Load<AudioClip>("ControlAudio/"+name),name);
     }
 

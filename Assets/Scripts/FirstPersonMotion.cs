@@ -98,6 +98,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
     readonly Limb right=new(), left=new();
     TransferThrowable transfer;
     IgnitionThrowable ignition;
+    PsylinkThrowable link;
+    ChargeHardware hardware;
+    float braceletLift;
     PlayerMovement runner;
     LabFoley steps;
     WallRun wall;
@@ -127,6 +130,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
         previousView=view.rotation;
         runner=GetComponent<PlayerMovement>();
         ignition=GetComponent<IgnitionThrowable>();
+        link=GetComponent<PsylinkThrowable>();
+        if(link) link.BindHand(view,left.wrist);
+        hardware=new ChargeHardware(transfer,ignition,link,left.wrist,right.wrist);
         wall=GetComponent<WallRun>();
         body=GetComponent<Rigidbody>();
         rightArm.DriveArms();
@@ -152,6 +158,8 @@ public sealed class FirstPersonMotion : MonoBehaviour
     {
         if(transfer) transfer.CancelPreparation();
         if(ignition) ignition.CancelPreparation();
+        if(link) link.Gesture?.Clear();
+        hardware?.Hide();
         Reset(left);
         Reset(right);
         static void Reset(Limb arm)
@@ -162,7 +170,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             arm.released=-10;
         }
     }
-    void OnDestroy(){left.fx?.Dispose();right.fx?.Dispose();}
+    void OnDestroy(){left.fx?.Dispose();right.fx?.Dispose();hardware?.Dispose();}
 
     static float Approach(float value,float goal,float speed,float dt)
         => Lerp(value,goal,1-Exp(-speed*dt));
@@ -219,6 +227,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         if(contact!=0) PlacePalm(contact>0?right:left,cycle);
         Pose(right,cycle,transfer.isPreparingThrow,transfer.Available,dt);
         Pose(left,cycle,ignition.Charging,ignition.Available,dt);
+        hardware.Tick();
     }
 
     // Keep the palm parallel to the surface identified by WallRun. Only the
@@ -281,7 +290,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
         arm.cancel=MoveTowards(arm.cancel,0,dt*speed/.16f);
         if(charging) arm.held+=dt*speed*duration/(rightHand?settings.transferDuration:settings.ignitionDuration);
         float held=arm.held;
-        arm.wind=Flip(held);
+        // Finish the magma peel broadside, then turn the palm and its
+        // suspended edge together. Neither turn is a condition for firing.
+        arm.wind=rightHand?Flip(held):Ease(.755f,1.035f,held);
         bool action=age<end;
         arm.state=charging?(held>=duration?State.Ready:held<(rightHand?.155f:.35f)?State.Summoning:State.Preparing):
             action?(age<.125f?State.Releasing:age<.32f?State.FollowThrough:State.Recovering):
@@ -362,6 +373,14 @@ public sealed class FirstPersonMotion : MonoBehaviour
             brace=Max(brace,check);
         }
         var travel=p-new Vector3(s*.38f,-.24f,.32f);
+        // Include the bottom socket at rest. Preserve the stride, slide,
+        // wall contact and held weapon targets.
+        if(rightHand)
+        {
+            bool installed=transfer.upgradeManagerUI.Tier(UpgradeManagerUI.Ability.Transfer)>0;
+            braceletLift=Approach(braceletLift,installed?1:0,13,dt);
+            p+=new Vector3(-.008f,.025f,.013f)*((1-gait)*braceletLift);
+        }
         // The free arm braces independently. A cast takes priority and
         // recovers into the current slide, even if it started in midair.
         p.y-=downswing;
@@ -433,9 +452,21 @@ public sealed class FirstPersonMotion : MonoBehaviour
             }
             else
             {
+                // The cuff leads the spark, yields under the forming blade,
+                // then lifts as the crust splits. Keep the index plumb.
+                float lift=Sin(PI*Ease(0,.205f,held));
+                float press=Ease(.175f,.406f,held)-Ease(.441f,.716f,held);
+                float settle=Sin(PI*Ease(.53f,.86f,held));
+                motion+=new Vector3(-.021f*lift+.006f*press,.015f*lift-.019f*press+.006f*settle,
+                    -.016f*lift+.017f*press);
+                // Carry the wrist forward a centimetre as it rolls over.
+                float sweep=Sin(PI*arm.wind);
+                motion+=new Vector3(-.006f*sweep,-.005f*sweep,.011f*arm.wind);
                 p=Vector3.Lerp(arm.releasePoint,new Vector3(-.381f,-.241f,.44f)+motion,support);
-                grip=Quaternion.Slerp(arm.releaseRotation,
-                    Quaternion.LookRotation(new Vector3(.71f,0,.70f),Vector3.up),Ease(0,.134f+.021f*arm.peel,held));
+                // The left palm is +Z on the rig. Face the lens from the
+                // lower left, keeping the index on +Y throughout the turn.
+                var firePalm=Quaternion.AngleAxis(144f-90f*arm.wind,Vector3.up);
+                grip=Quaternion.Slerp(arm.releaseRotation,firePalm,Ease(0,.134f+.021f*arm.peel,held));
             }
             // Lift the cuff off the wall as the planted hand turns over.
             // Fade to zero before the blade catch or ignition gesture.
@@ -457,6 +488,14 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 new Vector3(.321f,-.07f,.384f),back);
             Vector3 follow=Curve(arm.releasePoint,arc,reach,target,thrust);
             follow+=new Vector3(s*.025f,-.034f,-.021f)*relax;
+            if(!rightHand)
+            {
+                float load=Sin(PI*Ease(0,.078f,age));
+                float flick=Sin(PI*Ease(.046f,.247f,age));
+                float recoil=Sin(PI*Ease(.15f,.39f,age));
+                follow+=new Vector3(-.014f*load+.014f*flick,.008f*load+.014f*flick-.011f*recoil,
+                    -.021f*load+.043f*flick-.012f*recoil);
+            }
             p=Vector3.Lerp(follow,p,recovery);
             var aim=Quaternion.LookRotation(new Vector3(-s,-.24f,-.31f),new Vector3(-s*.32f,.168f,1));
             grip=Quaternion.Slerp(Quaternion.Slerp(arm.releaseRotation,aim,snap),grip,recovery);
@@ -470,16 +509,20 @@ public sealed class FirstPersonMotion : MonoBehaviour
             p=Vector3.Lerp(p,arm.releasePoint,support);
             grip=Quaternion.Slerp(grip,arm.releaseRotation,support);
         }
+        var field=!rightHand && link && link.isActiveAndEnabled ? link.Gesture : null;
+        float braceWeight=Max(glide,support);
+        field?.Pose(ref p,ref grip,ref extension,ref braceWeight,charging || action || arm.cancel>0);
         arm.hasPose=true;
         arm.lastPoint=p;
         float planted=charging || action || arm.cancel>0?glide*(1-support):glide;
         p.x*=Lerp(Min(1,lens.aspect/1.55f),1,planted);
         // Maintain elbow support through the first frame of a summon.
         // Finger blending still uses the independent weapon clock.
-        arm.Reach(view,p,grip,extension,weight,Max(glide,support),drive);
+        arm.Reach(view,p,grip,extension,weight,braceWeight,drive);
         arm.lastGrip=Quaternion.Inverse(view.rotation)*arm.wrist.rotation;
         arm.performance.Articulate(time,drive,fist,brace,slideFingers,glide,weight,held,arm.wind,action?age:-1,
             rightHand?point:Ease(0,.065f,age),recovery,support);
+        field?.Draw(weight);
         if(rightHand)
         {
             float spin=action?arm.windAtRelease:arm.wind;
@@ -488,7 +531,8 @@ public sealed class FirstPersonMotion : MonoBehaviour
             arm.performance.Place(knife,spin,weight,view);
         }
         else arm.performance.Suspend(knife,view,
-            settings.hoverDistance+settings.hoverAmplitude*Sin(time*3.45f),tilt);
+            settings.hoverDistance+settings.hoverAmplitude*Sin(time*3.45f),tilt,
+            action?arm.windAtRelease:arm.wind);
         arm.fx?.Tick(arm.performance,held,action?age:-1,charging);
     }
 

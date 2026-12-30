@@ -1,5 +1,5 @@
 """Verify the channeling takes made by TransferReview.Channels in Play Mode."""
-import csv, pathlib, sys
+import csv, math, pathlib, sys
 from review import Take, rotation
 
 def check(path):
@@ -36,11 +36,18 @@ def check(path):
         if h['right']=='Ready' and prev['right']!='Ready':
             flips+=1
     expected = (2 if name=='Burst' else int(name in (
-        'Throw','WarpDim','Signature','Dual','Tap','MidFlip','Benchmark','Teleport','Reacquire','RunningCast','SlideCast','WallCast','Alternate')),
-        int(name in ('Forge','Dual','Alternate','FireTap','Heat','Pitch','WallFire')))
+        'Throw','WarpDim','Signature','Dual','Recharge','Tap','MidFlip','Benchmark','Teleport','Reacquire','RunningCast','SlideCast','WallCast','Alternate')),
+        int(name in ('Forge','Temper','TurnCast','Seal','Debris','Dual','Recharge','Alternate','FireTap','Heat','Pitch','WallFire')))
     assert (launches,burns)==expected, (name,launches,burns)
-    if name in ('Signature','Dual','RunningCast','SlideCast','WallCast'): assert flips==1
-    if name in ('Forge','Dual'): assert any(h['left']=='Ready' for h in hands)
+    if name in ('Signature','Dual','Recharge','RunningCast','SlideCast','WallCast'): assert flips==1
+    if name in ('Forge','Temper','Debris','Seal','Dual'): assert any(h['left']=='Ready' for h in hands)
+    if name in ('Recharge','Cells'):
+        for key in ('arcCount','fireCount'):
+            steps=[(i,int(h[key])) for i,h in enumerate(hands) if i==0 or h[key]!=hands[i-1][key]]
+            expected_counts=[3,2,3] if name=='Recharge' else [1,2,3,2,1,0]
+            assert [n for i,n in steps]==expected_counts, (key,steps)
+            if name=='Recharge':
+                assert abs(steps[2][0]-steps[1][0]-5*take.rate)<=3, (key,steps)
     if name=='Dual': assert any(h['left']==h['right']=='Ready' for h in hands)
     if name=='Cancel': assert hands[-1]['right']=='Empty'
     if name in ('Benchmark','Teleport','Reacquire','Burst','WarpDim'):
@@ -54,6 +61,24 @@ def check(path):
             end=next(i for i,p in enumerate(take.pose) if i>start and p['warping']=='False')
             assert all(p['warping']=='False' for p in take.pose[end:])
             assert abs(float(take.pose[-1]['distortion'])-float(take.pose[0]['distortion'])) < .001
+    if 'hotIn' in hands[0] and name in ('Forge','Temper','Pitch','Debris','TurnCast'):
+        # Camera-space +X faces the crosshair, +Z goes downrange.
+        angle=lambda h:math.degrees(math.atan2(float(h['hotForward']),float(h['hotIn'])))
+        rows=[h for h in hands if h['ignition']=='True' and h['left'] in ('Preparing','Ready')]
+        assert rows and min(float(h['palmForward']) for h in rows)<-.8
+        assert all(abs(angle(h))<.05 and float(h['palmForward'])<-.8
+                   for h in rows if float(h['formed'])<.999)
+        for a,b in zip(rows,rows[1:]):
+            assert -.01<=angle(b)-angle(a)<540/take.rate, (name,b)
+        for h in rows:
+            palm=math.degrees(math.atan2(float(h['palmIn']),float(h['palmForward'])))
+            assert -.05<=144-palm-angle(h)<=6.1, (name,h)
+        if name=='TurnCast':
+            assert 15<angle(rows[-1])<70
+            assert hands[round(1.24*take.rate)]['left']=='Releasing'
+        else:
+            assert abs(angle(rows[-1])-90)<.05
+            assert all(0<float(h['tipY'])<1 for h in rows)
     peak=max(rotation(a,b) for a,b in zip(take.pose,take.pose[1:]))
     print(f'{name:14s} {len(hands):3d} x {take.rate} Hz   launches {launches}/{burns}   peak wrist step {peak:.2f} deg')
     return len(hands)

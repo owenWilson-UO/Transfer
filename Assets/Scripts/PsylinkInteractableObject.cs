@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Linq;
 
 public class PsylinkInteractableObject : MonoBehaviour
 {
@@ -19,7 +18,7 @@ public class PsylinkInteractableObject : MonoBehaviour
 
     private void Update()
     {
-        bool isActive = pt.activePsylinks.Any(item => item.obj == gameObject);
+        bool isActive = pt.Linked(gameObject);
         Vector3 target = isActive ? b.position : a;
         transform.position = Vector3.MoveTowards(transform.position, target, speed * Time.deltaTime);
         

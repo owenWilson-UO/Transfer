@@ -16,7 +16,7 @@ using Object=UnityEngine.Object;
 public static class TransferReview
 {
     public enum Shot { Benchmark, Idle, Walk, Sprint, Strafe, Jump, Fall, Land, Slide,
-        Throw, Teleport, Reacquire, Rapid, Clip, Signature, Dim, RunningCast, Tap, Cancel, Heat, Burst, MidFlip, Forge, Alternate, Dual, Crouch, FireTap, Pitch, Cutoff, SlideCast, WallLeft, WallRight, WallCast, WallAim, WallFire, WallBlock, WarpDim }
+        Throw, Teleport, Reacquire, Rapid, Clip, Signature, Dim, RunningCast, Tap, Cancel, Heat, Burst, MidFlip, Forge, Alternate, Dual, Crouch, FireTap, Pitch, Cutoff, SlideCast, WallLeft, WallRight, WallCast, WallAim, WallFire, WallBlock, WarpDim, Seal, Debris, Link, Temper, TurnCast, LinkLoad, LinkSnap, LinkAbort, LinkTap, Cells, CellRun, Recharge, LinkHold, LinkStow, SlowFocus, SlowExpire }
     [Serializable] class Request
     {
         public Shot shot;
@@ -35,6 +35,25 @@ public static class TransferReview
     static StreamWriter hands;
     static BinaryWriter mix;
     static bool fireReleased;
+    static GameObject obstacle;
+    static int contactFrame,clearFrame,castCount;
+    static IgnitionBurn activeBurn;
+    static bool LinkCast(Shot s)=>s==Shot.Link || s==Shot.LinkHold || s==Shot.LinkSnap || s==Shot.LinkTap;
+    static bool SocketShot(Shot s)=>LinkCast(s) || s==Shot.LinkLoad || s==Shot.LinkAbort || s==Shot.LinkStow;
+    static int LinkFrame(Shot s)=>Mathf.RoundToInt((s==Shot.LinkHold?5f:s==Shot.LinkTap?.68f:s==Shot.LinkSnap?.98f:2.25f)*request.fps);
+    static Transform hatch,projection;
+    static MeshFilter ribbons;
+    static Transform[] tips;
+    static readonly System.Collections.Generic.List<Vector4> ribbonUV=new();
+    static readonly System.Collections.Generic.List<Color> ribbonColors=new();
+    static int hatchFrame,popFrame,linkFrame;
+    static bool FocusShot(Shot s)=>s==Shot.SlowFocus || s==Shot.SlowExpire;
+    static bool MeterShot(Shot s)=>FocusShot(s) || s==Shot.Cells || s==Shot.CellRun || s==Shot.Recharge;
+    static Renderer blueMeter,purpleMeter;
+    static Renderer[] thermal;
+    static MaterialPropertyBlock meterProps;
+    static bool spentPair;
+    static bool BurnShot(Shot s)=>s==Shot.Seal || s==Shot.Debris;
     static int rolls,catches;
     static Transform fingerL,fingerR;
     static PlayerMovement movement;
@@ -100,7 +119,7 @@ public static class TransferReview
         if(!src || !string.IsNullOrEmpty(replacement) && !AssetDatabase.LoadAssetAtPath<AnimationClip>(replacement))
             throw new ArgumentException("Choose an existing clip.");
         var cfg=new Request{shot=which,fps=fps,variant=replacement,clip=AssetDatabase.GetAssetPath(src),
-            seconds=which==Shot.Forge || which==Shot.Dual || which==Shot.Alternate?3.1f:which==Shot.Signature?3.4f:which==Shot.RunningCast?3.2f:which==Shot.Clip?src.length:which==Shot.Benchmark?5:which==Shot.Idle?3.4f:which==Shot.Rapid?3:2.4f,
+            seconds=FocusShot(which)?5f:which==Shot.LinkHold?7.3f:which==Shot.LinkStow?4.3f:which==Shot.Cells?6:which==Shot.Recharge?8:which==Shot.CellRun?3:which==Shot.Temper?5.65f:LinkCast(which)?4.55f:BurnShot(which)?5.3f:which==Shot.Forge || which==Shot.Dual || which==Shot.Alternate?3.1f:which==Shot.Signature?3.4f:which==Shot.RunningCast?3.2f:which==Shot.Clip?src.length:which==Shot.Benchmark?5:which==Shot.Idle?3.4f:which==Shot.Rapid?3:2.4f,
             previousScene=AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene),
             folder=Path.Combine(Root,which==Shot.Clip?src.name:which.ToString(),string.IsNullOrEmpty(tag)?"review":tag,
                 DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+fps+"fps")};
@@ -239,9 +258,14 @@ public static class TransferReview
         body.linearDamping=0;
         body.detectCollisions=false;
         foreach(var s in Object.FindObjectsByType<LabStation>()) s.gameObject.SetActive(false);
+        if(FocusShot(request.shot))
+            trial.loadout.maxSlowMotionDuration=request.shot==Shot.SlowExpire?2f:3f;
         trial.loadout.maxTransferAmount=tool.transferAmount=2;
         var fire=burner=body.GetComponent<IgnitionThrowable>();
         fireReleased=false;
+        contactFrame=clearFrame=-1;
+        activeBurn=null;
+        castCount=TransferAudio.Current.FireCasts;
         rolls=TransferAudio.Current.Rolls;
         catches=TransferAudio.Current.Catches;
         trial.loadout.maxIgnitionAmount=fire.ignitionAmount=1;
@@ -265,7 +289,7 @@ public static class TransferReview
             wallMesh=new Mesh();
         }
         hands=new StreamWriter(Path.Combine(request.folder,"hands.csv"));
-        hands.WriteLine("frame,right,left,transfer,ignition,indexUp,bladeUp,fireForward,arcForward,fireCount,arcCount");
+        hands.WriteLine("frame,right,left,transfer,ignition,indexUp,bladeUp,fireForward,arcForward,fireCount,arcCount,hotIn,hotForward,palmIn,palmForward,formed,tipX,tipY");
         var model=(GameObject)typeof(TransferThrowable).GetField("gripModel",
             System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(tool);
         grip=model?model.transform:null;
@@ -305,14 +329,63 @@ public static class TransferReview
         position=new Vector3(-1.6f,1,-3.5f);
         if(WallShot(request.shot))
             position=new Vector3(West(request.shot)?-10.64f:10.64f,1,West(request.shot)?15.85f:56.1f);
+        if(SocketShot(request.shot) && request.shot!=Shot.LinkLoad)
+        {
+            trial.loadout.maxPsylinkAmount=1;
+            position=new Vector3(7,1,56);
+        }
+        obstacle=null;
+        if(BurnShot(request.shot))
+        {
+            if(request.shot==Shot.Seal)
+            {
+                obstacle=GameObject.FindWithTag("IgnitionInteractable");
+                position=new Vector3(0,1,82);
+            }
+            else
+            {
+                obstacle=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/IgnitionInteractable.prefab"));
+                var box=obstacle.GetComponent<Collider>().bounds;
+                obstacle.transform.position+=new Vector3(-1.9f,1.55f,3)-box.center;
+            }
+            if(!obstacle) throw new Exception("No thermal target");
+        }
         baseHeight=position.y;
-        index=-request.fps;
+        if(MeterShot(request.shot))
+        {
+            int tier=request.shot==Shot.Cells?1:3;
+            trial.loadout.maxPsylinkAmount=tier;
+            trial.loadout.maxTransferAmount=tool.transferAmount=tier;
+            trial.loadout.maxIgnitionAmount=fire.ignitionAmount=tier;
+        }
+        if(MeterShot(request.shot) || SocketShot(request.shot))
+        {
+            blueMeter=right.parent.Find("Capacitors").GetComponent<Renderer>();
+            purpleMeter=left.parent.Find("LinkMeter").GetComponent<Renderer>();
+            thermal=left.GetComponentsInChildren<Renderer>(true)
+                .Where(r=>r.name=="ThermalPlate").OrderByDescending(r=>r.transform.parent.name).ToArray();
+            if(thermal.Length!=3) throw new Exception("Missing index plates");
+            meterProps=new MaterialPropertyBlock();
+            spentPair=false;
+        }
+        // Let the off-camera inventory grant finish. LinkLoad records the grant itself.
+        index=-request.fps*(trial.loadout.maxPsylinkAmount>0?2:1);
+        if(SocketShot(request.shot))
+        {
+            hatch=left.Find("PsySocket(Clone)/Distal");
+            projection=view.transform.Find("Psylink field/LabPsylink(Clone)");
+            if(!hatch || !projection) throw new Exception("Missing Psylink hardware");
+            hatchFrame=popFrame=linkFrame=-1;
+            ribbons=projection.parent.Find("Light ribbons").GetComponent<MeshFilter>();
+            tips=left.GetComponentsInChildren<Transform>().Where(b=>b.name.Contains(":LeftHand") && b.name.EndsWith("3")).ToArray();
+            if(tips.Length!=5) throw new Exception("Expected five left fingertip bones");
+        }
         Stage();
     }
 
     static void Flag(string name,bool on)=>typeof(PlayerMovement).GetProperty(name).SetValue(movement,on);
     static float Ramp(float t,float a,float b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,t));
-    static bool Cast(Shot s)=>s==Shot.Benchmark || s==Shot.Throw || s==Shot.Teleport || s==Shot.Reacquire || s==Shot.Signature || s==Shot.RunningCast || s==Shot.Tap || s==Shot.Burst || s==Shot.MidFlip || s==Shot.Alternate || s==Shot.Dual || s==Shot.SlideCast || s==Shot.WallCast || s==Shot.WarpDim;
+    static bool Cast(Shot s)=>s==Shot.Recharge || s==Shot.Benchmark || s==Shot.Throw || s==Shot.Teleport || s==Shot.Reacquire || s==Shot.Signature || s==Shot.RunningCast || s==Shot.Tap || s==Shot.Burst || s==Shot.MidFlip || s==Shot.Alternate || s==Shot.Dual || s==Shot.SlideCast || s==Shot.WallCast || s==Shot.WarpDim;
 
     static void Stage()
     {
@@ -320,7 +393,7 @@ public static class TransferReview
         Shot s=request.shot;
         float forward=0,side=0,vertical=0,drop=0;
         bool slide=false,air=false;
-        float launch=s==Shot.WallCast?1.46f:s==Shot.SlideCast?1.32f:s==Shot.Alternate?.47f:s==Shot.Dual?1.77f:s==Shot.Benchmark?2.7f:s==Shot.Signature?1.95f:s==Shot.RunningCast?1.18f:.72f;
+        float launch=s==Shot.Recharge?1.4f:s==Shot.WallCast?1.46f:s==Shot.SlideCast?1.32f:s==Shot.Alternate?.47f:s==Shot.Dual?1.77f:s==Shot.Benchmark?2.7f:s==Shot.Signature?1.95f:s==Shot.RunningCast?1.18f:.72f;
         if(t>=0)
         {
             switch(s)
@@ -348,10 +421,41 @@ public static class TransferReview
                     break;
                 case Shot.Crouch:
                     drop=.64f*(Ramp(t,.3f,.57f)-Ramp(t,1.6f,1.95f)); break;
-                case Shot.Pitch: case Shot.Cutoff: case Shot.Heat: case Shot.Forge: case Shot.FireTap: case Shot.Dual: case Shot.Alternate:
+                case Shot.Cells:
+                    // Only the presentation reel sets counts directly. Recharge
+                    // below exercises real expenditures and the HUD cooldown.
+                    int tier=t<1.2f?1:t<2.4f?2:3;
+                    int stock=t<3.8f?tier:t<4.4f?2:t<5?1:0;
+                    trial.loadout.maxTransferAmount=trial.loadout.maxIgnitionAmount=trial.loadout.maxPsylinkAmount=tier;
+                    tool.transferAmount=burner.ignitionAmount=stock;
+                    break;
+                case Shot.SlowFocus: case Shot.SlowExpire:
+                    if(index==request.fps || (s==Shot.SlowFocus && index==3*request.fps))
+                        movement.SlowMotion();
+                    forward=7*Ramp(t,0,.4f)*(1-Ramp(t,4,4.6f));
+                    break;
+                case Shot.CellRun:
+                    forward=10*Ramp(t,.21f,.59f)*(1-Ramp(t,2.17f,2.66f));
+                    break;
+                case Shot.Recharge:
+                    goto case Shot.Forge;
+                case Shot.LinkLoad:
+                    if(t>=.4f) trial.loadout.maxPsylinkAmount=1;
+                    break;
+                case Shot.Link: case Shot.LinkHold: case Shot.LinkStow: case Shot.LinkSnap: case Shot.LinkAbort: case Shot.LinkTap:
+                    // Psylink casts from the Camera Holder, above the child camera's roll.
+                    var holder=view.transform.parent;
+                    holder.rotation=Quaternion.Slerp(Quaternion.identity,
+                        Quaternion.LookRotation(new Vector3(7,0,66.5f)-holder.position),
+                        Ramp(t,.35f,.7f)*(s==Shot.LinkStow?1-Ramp(t,3.45f,3.62f):s==Shot.LinkAbort?1-Ramp(t,1.03f,1.16f):1));
+                    if(LinkCast(s) && index==LinkFrame(s))
+                        typeof(PsylinkThrowable).GetField("launchRequested",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)
+                            .SetValue(body.GetComponent<PsylinkThrowable>(),true);
+                    break;
+                case Shot.Seal: case Shot.Debris: case Shot.Temper: case Shot.TurnCast: case Shot.Pitch: case Shot.Cutoff: case Shot.Heat: case Shot.Forge: case Shot.FireTap: case Shot.Dual: case Shot.Alternate:
                     if(s==Shot.Heat || s==Shot.Dual) forward=10*Ramp(t,0,.3f)*(1-Ramp(t,1.1f,1.5f));
                     float press=West(s)?.73f:s==Shot.Alternate?.53f:s==Shot.Dual?.46f:.35f;
-                    float release=s==Shot.WallBlock?1.5f:s==Shot.WallFire?1.91f:s==Shot.FireTap?.415f:s==Shot.Alternate?.81f:s==Shot.Heat?.96f:s==Shot.Dual?1.49f:2.12f;
+                    float release=s==Shot.TurnCast?1.24f:s==Shot.Temper?4.6f:s==Shot.WallBlock?1.5f:s==Shot.WallFire?1.91f:s==Shot.FireTap?.415f:s==Shot.Alternate?.81f:s==Shot.Heat?.96f:s==Shot.Dual?1.49f:2.12f;
                     bool down=index==Mathf.RoundToInt(press*request.fps);
                     bool up=index==Mathf.RoundToInt(release*request.fps);
                     if(s==Shot.Pitch)
@@ -368,7 +472,7 @@ public static class TransferReview
                     {
                         const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
                         typeof(IgnitionThrowable).GetMethod("HandleInput",flags).Invoke(burner,new object[]{down,up});
-                        if(up) fireReleased=burner.ignitionAmount==0;
+                        if(up) fireReleased=burner.ignitionAmount==(s==Shot.Recharge?2:0);
                         if(up && s==Shot.WallBlock)
                         {
                             // The left launch volume is obstructed until push-off.
@@ -434,7 +538,7 @@ public static class TransferReview
                 returned|=shifted && tool.Available && !tool.VisibleBlade;
             }
         }
-        position+=new Vector3(side,0,forward)/request.fps;
+        position+=new Vector3(side,0,forward)*(FocusShot(s)?Time.timeScale:1f)/request.fps;
         position.y=baseHeight-drop;
         body.position=position;
         body.transform.position=position;
@@ -458,6 +562,74 @@ public static class TransferReview
 
     static void FlagThrow(bool held)=>typeof(TransferThrowable).GetProperty("isPreparingThrow").SetValue(tool,held);
 
+    // Inspect the draw state submitted to the shader rather than relying
+    // on inventory counters alone. In-flight Transfer is still in inventory.
+    static void CheckMeters()
+    {
+        void CheckSeat(Transform wrist,Transform insert)
+        {
+            var axis=(wrist.position-wrist.parent.position).normalized;
+            var center=wrist.position-axis*.019f;
+            if(insert.parent!=wrist.parent || Vector3.Distance(insert.position,center)>.0002f ||
+                Vector3.Dot(insert.up,axis)<.9999f)
+                throw new Exception($"Misaligned {insert.name} at frame {index}");
+        }
+        CheckSeat(left,purpleMeter.transform);
+        CheckSeat(right,blueMeter.transform);
+        void Check(Renderer part,int cap,int count)
+        {
+            if(part.enabled!=(cap>0)) throw new Exception($"Visibility mismatch {part.name} at {index}");
+            if(cap<=0) return;
+            part.GetPropertyBlock(meterProps);
+            var cells=meterProps.GetVector("_Cells");
+            if(cells.w!=cap || cells.x!=(count>0?1:0) || cells.y!=(count>1?1:0) || cells.z!=(count>2?1:0))
+                throw new Exception($"Charge mismatch {part.name} at {index}, {cells} expected {count} of {cap}");
+        }
+        var data=trial.loadout;
+        int free=data.maxPsylinkAmount-body.GetComponent<PsylinkThrowable>().activePsylinks.Count;
+        int arc=tool.transferAmount-(tool.HasActiveTransfer?1:0);
+        Check(blueMeter,data.maxTransferAmount,arc);
+        Check(purpleMeter,data.maxPsylinkAmount,free);
+        for(int i=0;i<3;i++) Check(thermal[i],i<data.maxIgnitionAmount?1:0,i<burner.ignitionAmount?1:0);
+        if(request.shot==Shot.Recharge)
+        {
+            spentPair|=arc==2 && burner.ignitionAmount==2;
+            if(index>=request.fps*7.9f && (!spentPair || arc!=3 || burner.ignitionAmount!=3))
+                throw new Exception("Expected both weapons to spend and recharge");
+        }
+    }
+
+    // Check actual luminous strip starts at each glove tip, independently
+    // of the disc's decorative rings and the small glow sprites.
+    static void CheckFilaments()
+    {
+        float t=(float)index/request.fps;
+        if(t<1.5f) return;
+        var mesh=ribbons.sharedMesh;
+        mesh.GetVertices(surfacePoints);
+        mesh.GetUVs(0,ribbonUV);
+        mesh.GetColors(ribbonColors);
+        int count=0;
+        foreach(var tip in tips)
+        {
+            var origin=tip.position+tip.up*.023f;
+            origin+=.011f*(view.transform.position-origin).normalized;
+            var p=ribbons.transform.InverseTransformPoint(origin);
+            for(int i=0;i<surfacePoints.Count;i+=2)
+            {
+                if(ribbonUV[i].z!=0 || ribbonColors[i].a<=0) continue;
+                if(((surfacePoints[i]+surfacePoints[i+1])*.5f-p).sqrMagnitude>1e-8f) continue;
+                count++;
+                break;
+            }
+        }
+        bool launch=request.shot==Shot.LinkHold;
+        bool held=t<=(launch?5.21f:3.45f);
+        bool clear=t>=(launch?5.55f:3.98f);
+        if((held && count!=5) || (clear && count!=0) || (count!=0 && count!=5))
+            throw new Exception($"Found {count} fingertip links at frame {index} of {request.shot}");
+    }
+
     static void Advance()
     {
         if(mix!=null)
@@ -472,13 +644,53 @@ public static class TransferReview
         }
         if(index>=0)
         {
+            if(MeterShot(request.shot) || SocketShot(request.shot)) CheckMeters();
+            if(FocusShot(request.shot))
+            {
+                if(index>=2*request.fps && index<3*request.fps-1 &&
+                   (!movement.isInSlowMotion || Time.timeScale>=.99f))
+                    throw new Exception("Slow motion did not engage");
+                if(index==4*request.fps && (movement.isInSlowMotion || !Mathf.Approximately(Time.timeScale,1f)))
+                    throw new Exception("Slow motion did not recover");
+            }
+            if(SocketShot(request.shot))
+            {
+                if(request.shot==Shot.LinkHold || request.shot==Shot.LinkStow) CheckFilaments();
+                bool shown=projection.gameObject.activeSelf;
+                if(index==0 && shown) throw new Exception("Disc visible before acquisition");
+                if(hatchFrame<0 && Quaternion.Angle(hatch.localRotation,Quaternion.identity)>80) hatchFrame=index;
+                if(popFrame<0 && shown && projection.localScale.x>.38f) popFrame=index;
+                if(body.GetComponent<PsylinkThrowable>().UsedLeftHandThisFrame)
+                {
+                    if(shown || linkFrame>=0) throw new Exception("Duplicate Psylink visual or cast");
+                    linkFrame=index;
+                }
+            }
+            if(BurnShot(request.shot) && fireReleased)
+            {
+                if(contactFrame<0)
+                {
+                    activeBurn=Object.FindAnyObjectByType<IgnitionBurn>();
+                    if(activeBurn && activeBurn.HasBurnAudio) contactFrame=index;
+                }
+                if(clearFrame<0 && !obstacle) clearFrame=index;
+            }
             hadKnife|=tool.VisibleBlade;
             var v=view.transform;
             var heat=burner.GripModel;
-            hands.WriteLine(FormattableString.Invariant($"{index},{tool.Motion.RightState},{tool.Motion.LeftState},{tool.VisibleBlade},{burner.BladeReady},{Vector3.Dot(v.up,fingerL.up)},{Vector3.Dot(v.up,heat.up)},{Vector3.Dot(v.forward,fingerL.up)},{Vector3.Dot(v.forward,fingerR.up)},{burner.ignitionAmount},{tool.transferAmount}"));
+            var hot=v.InverseTransformDirection(heat.right);
+            var palm=v.InverseTransformDirection(left.forward);
+            var hotTip=view.WorldToViewportPoint(heat.TransformPoint(.01218f,.2566f,0));
+            hands.WriteLine(FormattableString.Invariant($"{index},{tool.Motion.RightState},{tool.Motion.LeftState},{tool.VisibleBlade},{burner.BladeReady},{Vector3.Dot(v.up,fingerL.up)},{Vector3.Dot(v.up,heat.up)},{Vector3.Dot(v.forward,fingerL.up)},{Vector3.Dot(v.forward,fingerR.up)},{burner.ignitionAmount},{tool.transferAmount},{hot.x},{hot.z},{palm.x},{palm.z},{heat.GetComponent<AbilityFX>().Formed},{hotTip.x},{hotTip.y}"));
             if(tool.Motion.LeftState==FirstPersonMotion.State.Ready &&
                 (!burner.BladeReady || Vector3.Dot(v.up,fingerL.up)<.995f || Vector3.Dot(v.up,heat.up)<.999f))
                 throw new Exception("Finger or blade off vertical");
+            if(tool.Motion.LeftState==FirstPersonMotion.State.Ready)
+            {
+                var point=hotTip;
+                if(point.z<=0 || point.x<=0 || point.x>=1 || point.y>=1 || point.y<=0)
+                    throw new Exception("Ignition point outside view at frame "+index+" "+point);
+            }
             if(tool.VisibleBlade && (!tool.isPreparingThrow || tool.HasActiveTransfer) ||
                heat.gameObject.activeInHierarchy && !burner.Charging) throw new Exception("Uncommanded blade at "+index);
             Vector3 p=v.InverseTransformPoint(right.position);
@@ -541,6 +753,29 @@ public static class TransferReview
             }
             if(request.shot==Shot.Cancel && (tool.VisibleBlade || tool.HasActiveTransfer || tool.transferAmount!=2))
                 throw new Exception("Cancel consumed or displayed a weapon");
+            if(SocketShot(request.shot))
+            {
+                var s=request.shot;
+                File.WriteAllText(Path.Combine(request.folder,"socket.txt"),
+                    $"open {hatchFrame} pop {popFrame} launch {linkFrame} fps {request.fps}");
+                if(linkFrame!=(LinkCast(s)?LinkFrame(s):-1) || projection.gameObject.activeSelf ||
+                    Quaternion.Angle(hatch.localRotation,Quaternion.identity)>.1f)
+                    throw new Exception("Psylink did not launch immediately or clean up");
+                if((s==Shot.LinkLoad || s==Shot.Link) && (hatchFrame<0 || popFrame<=hatchFrame))
+                    throw new Exception("Missing Psylink compartment opening or disc ejection");
+                if(!LinkCast(s) && body.GetComponent<PsylinkThrowable>().activePsylinks.Count!=0)
+                    throw new Exception("Presentation spent a Psylink");
+            }
+            if(LinkCast(request.shot) && (body.GetComponent<PsylinkThrowable>().activePsylinks.Count!=1 ||
+                Mathf.Abs(GameObject.FindWithTag("PsylinkInteractable").transform.position.x)>.15f || burner.ignitionAmount!=1))
+                throw new Exception("Expected one link, a centred shuttle and no Ignition spend");
+            if(BurnShot(request.shot))
+            {
+                File.WriteAllText(Path.Combine(request.folder,"burn.txt"),$"impact {contactFrame} clear {clearFrame} fps {request.fps}");
+                if(obstacle || !fireReleased || contactFrame<0 || Mathf.Abs(clearFrame-contactFrame-2*request.fps)>2 ||
+                   TransferAudio.Current.FireCasts!=castCount+1 || TransferAudio.Current.FlameActive)
+                    throw new Exception("Expected one audible cast, two seconds of burn and no held flame");
+            }
             if(request.shot==Shot.WarpDim && (!shifted || !returned))
                 throw new Exception("Dim teleport did not complete");
             if(shifted && (tool.Warping || Mathf.Abs(tool.WarpDistortion)>.001f))

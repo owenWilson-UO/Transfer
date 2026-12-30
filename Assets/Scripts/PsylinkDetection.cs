@@ -1,6 +1,4 @@
 using System.Collections;
-using System.Linq;
-using TMPro;
 using UnityEngine;
 
 public class PsylinkDetection : MonoBehaviour
@@ -13,12 +11,59 @@ public class PsylinkDetection : MonoBehaviour
     public bool targetHit {  get; private set; }
     public bool InFlight { get; private set; }
     public Vector3 ContactNormal { get; private set; }
+    PsylinkGesture gesture;
+    AbilityFX halo;
+    Transform bearing;
+    Vector3 releasePoint;
+    Quaternion releaseAngle;
+    float released, projectedScale=.55f;
+    internal Vector3 Focus=>bearing?bearing.position:releasePoint;
 
-    public void Launch(Vector3 surfaceNormal)
+    internal void FromProjection(PsylinkGesture source,Vector3 point,Quaternion angle,float scale)
     {
+        gesture=source;
+        releasePoint=point;
+        releaseAngle=angle;
+        projectedScale=scale;
+        released=Time.time;
+        foreach(var legacy in GetComponentsInChildren<ParticleSystem>(true))
+            legacy.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
+
+    // The real trigger always starts at LeftThrowPoint and travels the same
+    // quarter-second path. Only the visible disc leaves the grasp projection.
+    void LateUpdate()=>UpdateBearing();
+    void UpdateBearing()
+    {
+        if(!bearing || targetHit) return;
+        float u=Mathf.SmoothStep(0,1,(Time.time-released)/.106f);
+        Vector3 point=Vector3.Lerp(releasePoint,transform.position,u);
+        bearing.SetPositionAndRotation(point,releaseAngle*Quaternion.AngleAxis(990*(Time.time-released),Vector3.forward));
+        bearing.localScale=Vector3.one*(Mathf.Lerp(projectedScale,1.08f,u)/Mathf.Max(.001f,Mathf.Abs(transform.lossyScale.x)));
+    }
+
+    public void Launch(Vector3 surfaceNormal,PsylinkThrowable owner=null)
+    {
+        pt=owner;
         InFlight = true;
-        LabFoley.Emit(LabFoley.Cue.Pull);
+        // Keep the room-specific reflections under the close magnetic voices.
+        LabFoley.Emit(LabFoley.Cue.Pull,gesture==null?1:.26f);
         ContactNormal = surfaceNormal;
+        if(gesture!=null)
+        {
+            // Launch runs after Start on the player. Mount immediately so the
+            // legacy projectile cannot flash for a frame before its own Start.
+            LabTool.Fit(gameObject, "Psylink");
+            halo=GetComponentInChildren<AbilityFX>();
+            if(halo)
+            {
+                bearing=halo.transform;
+                // The old free-flight helix projects back through the lens on
+                // short launches. Use hand filaments until the surface pulse.
+                halo.enabled=false;
+            }
+            UpdateBearing();
+        }
     }
 
     private bool isSpinning;
@@ -45,7 +90,7 @@ public class PsylinkDetection : MonoBehaviour
         }
         if (!rb.isKinematic) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-        pt = FindAnyObjectByType<PsylinkThrowable>();
+        if(!pt) pt = FindAnyObjectByType<PsylinkThrowable>();
 
         isSpinning = true;
         playSpawnAnimation = false;
@@ -102,12 +147,13 @@ public class PsylinkDetection : MonoBehaviour
         pt.readyToThrow = true;
         isSpinning = false;
 
-        foreach (var item in pt.activePsylinks.ToList())
+        for(int i=pt.activePsylinks.Count-1;i>=0;i--)
         {
+            var item=pt.activePsylinks[i];
             if (item.obj == other.gameObject)
             {
                 Destroy(item.psylink);
-                pt.activePsylinks.Remove(item);
+                pt.activePsylinks.RemoveAt(i);
             }
         }
 
@@ -118,7 +164,14 @@ public class PsylinkDetection : MonoBehaviour
         });
 
         targetHit = true;
-        LabFoley.Emit(LabFoley.Cue.Clamp);
+        LabFoley.Emit(LabFoley.Cue.Clamp,gesture==null?1:.25f);
+        gesture?.Contact(this);
+        if(bearing)
+        {
+            var up=Mathf.Abs(ContactNormal.y)>.96f?Vector3.forward:Vector3.up;
+            bearing.SetPositionAndRotation(transform.position+ContactNormal*.038f,Quaternion.LookRotation(ContactNormal,up));
+            halo.enabled=true;
+        }
         rb.linearVelocity = Vector3.zero;
         rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
         rb.isKinematic = true;

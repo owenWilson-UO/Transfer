@@ -80,7 +80,12 @@ public sealed class AbilityFX : MonoBehaviour
     }
 
     void OnDestroy() => draw?.Dispose();
-    void OnDisable() => sampled = false;
+    void OnDisable()
+    {
+        sampled=false;
+        nextSpark=0;
+        sparkAt=-1;
+    }
 
     static Color Fade(Color c,float alpha) { c.a = Clamp01(alpha); return c; }
     static float Hash(float x) => Repeat(Sin(x*41.35f+2.7f)*4374.4f,1);
@@ -186,12 +191,12 @@ public sealed class AbilityFX : MonoBehaviour
 
     MaterialPropertyBlock heat;
     Renderer heater;
-    PlayerMovement movement;
-    int hotSlot=-1;
-    float ignition,airflow;
+    int hotSlot=-1,steelSlot=-1;
+    float sparkAt=-1,nextSpark,seedAtStrike;
+    static readonly int HeatLevel=Shader.PropertyToID("_Heat");
 
     // Local +X is the imported cutting edge. Interpolate the same
-    // sections as the EmberKnife grind so fire follows the rising tip.
+    // sections as the EmberKnife grind so sparks leave the sharpened lip.
     Vector3 CuttingEdge(float u)
     {
         float z=.016f+.141f*u;
@@ -199,59 +204,87 @@ public sealed class AbilityFX : MonoBehaviour
             z<.11f?Lerp(.016f,.015f,InverseLerp(.091f,.11f,z)):
             z<.132f?Lerp(.015f,.012f,InverseLerp(.11f,.132f,z)):
             Lerp(.012f,.007f,InverseLerp(.132f,.158f,z));
-        return emitter.TransformPoint(1.32f*x,.013f+1.38f*(z-.013f),0);
+        return emitter.TransformPoint(1.74f*x,.013f+1.68f*(z-.013f),0);
     }
 
     void Fire(float t,float s)
     {
+        if(launched && t-born>TrailDelay && travel.sqrMagnitude>.1f)
+        {
+            // Start beyond the fingertip. Trace only the last 0.95 m of the
+            // actual world-space flight, so a turn cannot drag fire across the lens.
+            float age=t-born-TrailDelay;
+            float strength=SmoothStep(0,1,age/.045f)*Formed*Power;
+            float span=Min(.95f,age*11);
+            Vector3 point=emitter.position;
+            var side=Vector3.Cross(travel,Abs(travel.y)>.94f?Vector3.forward:Vector3.up).normalized;
+            var radial=Vector3.Cross(side,travel);
+            draw.Glow(point,.155f,Fade(Orange,.82f*strength));
+            for(int i=0;i<19;i++)
+            {
+                float k=Repeat(i*.618f+age*4.3f,1);
+                var drift=Orbit(side,radial,i*2.39996f)*(.034f+k*.084f);
+                var q=point-travel*(span*k)+drift+Vector3.up*(.069f*k*k);
+                var tail=travel*.16f-drift*.48f;
+                var color=new Color(3.4f,.29f+.83f*(1-k),.016f,(1-k)*strength);
+                draw.Spark(q,tail,.013f,color);
+                draw.Glow(q,.046f,Fade(Orange,.51f*color.a));
+            }
+        }
         if(heat==null)
         {
             heater=emitter.GetComponent<Renderer>();
             heat=new MaterialPropertyBlock();
-            if(owner) movement=owner.GetComponent<PlayerMovement>();
             if(heater)
             {
                 var slots=heater.sharedMaterials;
                 hotSlot=System.Array.FindIndex(slots,m=>m && m.name=="Kiln");
+                steelSlot=System.Array.FindIndex(slots,m=>m && m.name=="WhiteHeat");
             }
         }
-        float dt=Time.deltaTime;
-        bool attacking=launched;
-        float target=attacking?1:0;
-        ignition=Lerp(ignition,target,1-Exp(-dt*(attacking?19:6)));
-        airflow=Lerp(airflow,movement && movement.isSprinting?1:0,1-Exp(-dt*9));
-        float pulse=(.95f+.046f*Sin(17*t)+.023f*Sin(31*t))*Formed*Power;
+        // Leave the handle cool. The four slots and the solid grind have
+        // separate materials and meet the coating at the same temperature.
+        float pulse=(.95f+.055f*Sin(4.6f*t)+.022f*Sin(9.3f*t))*Power;
         if(hotSlot>=0)
         {
-            heat.SetColor("_BaseColor",new Color(3.8f,.52f,.016f,1)*(pulse+.74f*ignition));
+            heat.SetColor("_BaseColor",new Color(3.8f,.455f,.013f,1)*pulse);
             heater.SetPropertyBlock(heat,hotSlot);
         }
-        for(int slot=0;slot<4;slot++)
+        if(steelSlot>=0)
         {
-            var p=emitter.TransformPoint(0,.0365f+slot*.02622f,0)-view.forward*.014f*s;
-            draw.Glow(p,.021f*s,Fade(Orange,(.26f+.25f*ignition)*pulse));
+            heat.SetFloat(HeatLevel,pulse*(launched?1.35f:1));
+            heater.SetPropertyBlock(heat,steelSlot);
         }
-        var draft=launched?-travel*.052f:-view.forward*(.019f*airflow)+view.right*(.016f*airflow);
-        // The heated bevel runs along +X in the imported mesh. Every tongue
-        // begins on that edge, including when the blade is upside down.
-        for(int i=0;i<23;i++)
+        for(int i=0;i<15;i++)
         {
-            float u=(i+.45f)/23;
-            float seed=i*4.71f;
-            float wave=.5f+.29f*Sin(t*(10+Hash(i)*11)+seed)+.21f*Sin(31*t-seed);
-            var edge=CuttingEdge(u);
-            float length=(.008f+.019f*wave)*(.68f+.34f*Sin(u*PI))*(1+.48f*ignition+.18f*airflow);
-            Vector3 plume=(emitter.right*.64f+Vector3.up*.36f+emitter.up*(.32f*Sin(t*7+seed)-.24f))*length;
-            draw.Flame(edge,(plume+draft*(.32f+.45f*wave))*s,(.006f+.0045f*wave)*s,.79f*Formed*Power,seed);
-            draw.Glow(edge,.017f*s,Fade(Orange,.12f*pulse));
+            var edge=CuttingEdge((i+.5f)/15);
+            draw.Glow(edge,.028f*s,Fade(Orange,.115f*pulse*Formed));
         }
-        for(int i=0;i<4;i++)
+        if(launched || Formed<.999f) return;
+        if(nextSpark==0) nextSpark=t+.175f;
+        if(t>=nextSpark)
         {
-            float life=Repeat(t*(1.05f+.41f*Hash(i))+i*.41f,1);
-            if(life>.55f+.45f*ignition) continue;
-            Vector3 v=Vector3.up*.083f+emitter.up*Sin(t+i)*.025f+draft*2;
-            Vector3 q=CuttingEdge(Hash(i+21))+s*v*life;
-            draw.Spark(q,v*(.035f+.12f*ignition)*s,.0023f*s,Fade(Orange,.83f*(1-life)*Formed*Power));
+            sparkAt=t;
+            seedAtStrike=Hash(t);
+            nextSpark=t+.51f+.82f*Hash(t+15);
+        }
+        float elapsed=t-sparkAt;
+        if(elapsed>.37f) return;
+        float seed=seedAtStrike*75;
+        Vector3 source=CuttingEdge(.1f+.82f*seedAtStrike);
+        draw.Glow(source,.021f*s,Fade(new Color(2.8f,.81f,.043f),Exp(-elapsed*35)*Power*.48f));
+        int count=2+(int)(3*Hash(seed+2));
+        for(int i=0;i<count;i++)
+        {
+            float age=elapsed-.014f*i;
+            float life=age/(.16f+.155f*Hash(seed+i+7));
+            if(life<0 || life>=1) continue;
+            var v=emitter.right*(.25f+.4f*Hash(seed+i))+
+                emitter.up*(.57f*Hash(seed+i+23)-.14f)-view.forward*.048f;
+            var q=source+s*age*(v-view.up*(age*.89f));
+            var tint=new Color(4.1f,1.81f*(1-life)+.14f,.13f,pulse*(1-life*life));
+            draw.Spark(q,(v-view.up*(age*1.78f))*s*Min(age,.031f),.0031f*s,tint);
+            draw.Glow(q,.006f*s,Fade(Orange,.57f*tint.a));
         }
     }
 

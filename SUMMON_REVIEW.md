@@ -71,3 +71,52 @@ The initial channeling review used 30 takes across 24 named scenarios and 3,003 
 
 The 30 Hz production-mix capture and silent 60 Hz slow-motion capture are separate Play Mode runs. Lighting, audio variants and physics sample points can differ. The presentation has been inspected from sampled frames and adjacent frame sequences. These checks do not certify all viewing angles, controller mappings, performance targets, interactive mouse feel or the HUD composite.
 
+## Ignition burn review
+
+Run `TransferReview.Channels(30,"CinderReview","Debris,Seal,FireTap,Heat,Pitch,Cutoff,WallBlock,WallFire,Dual,Teleport,Link")` through the local Unity bridge in Edit Mode. Once all takes finish, repeat with `TransferReview.Channels(60,"CinderSlow","Debris")` and check both versions with `Tools/AnimationReview/check_channels.py`.
+
+Debris stages the wooden IgnitionInteractable prefab in the Relay 07 starting bay. Seal uses the actual thermal door. Both use the existing launch handler, flight and collision callbacks. Check burn.txt for the contact and removal frames. The prefab sets a two-second delay. Debris and Seal must each spend one charge, play the launch sound once, stop the ready loop and clear the target on time. The brief visual tail has no collider. Link aims the camera holder at the original shuttle, requests a launch and checks that the shuttle moves to centre without spending Ignition.
+
+Use Tools > Transfer > Audio Review > Ignition to audition the original cuts, the throw, and the contact layers separately. Regenerate the six new mixes with `python Tools/Audio/produce.py --publish FireCast FlareHit Timber Splinter Buckle Char` if the workspace lacks the ignored candidate WAVs. FireCast and residual embers play on the Weapons bus. Impact, crackle, wood break, metal buckle and missed-hit sounds are spatial voices on Environmental Effects. The current thermal seal uses a box collider and the wood uses a mesh collider. New target types should provide explicit material selection if they reuse either collider for another surface.
+
+Review captures use the game camera without the overlay HUD. The stance uses the existing baked finger poses plus camera-relative wrist motion. Check player input feel, moving viewpoints, wall contacts and level-specific placement in interactive play before signing off.
+
+## White-hot Ignition blade
+
+To rebuild only Ignition, run Tools/SignatureKnives.py via Blender MCP with the script global `ember_only=True` in a fresh isolated session created by Local.ps1 Blender. The script exports EmberKnife.fbx and saves the scratch scene to Logs/AnimationLab/WhiteHeat.blend. Refresh Unity and run Tools > Transfer > Bake Ignition blade. This keeps ArcKnife and the hand poses untouched.
+
+WhiteHeat uses the blade UVs to distinguish the edge, bevel, flat and spine. The guard and four ports still use Kiln. The 243.6 mm cutting length starts at 13 mm and ends at 256.6 mm in imported mesh space. If the taper changes, update CuttingEdge in AbilityFX, the coating height in ChannelSurface, the chip path in SummonFX and the ready-pose projection check in TransferReview together. Keep the original grip scale reference in LabTool.
+
+Use the Temper take for a sustained hold and Pitch in reduced light. HeatBlade2 also covers Debris, Heat, FireTap and Dual. The pilot flame stays under the pommel. Edge sparks come in groups of two to four with 0.51 to 1.33 seconds between groups.
+
+### Inward edge and palm turn
+
+EmberKnife has a single cutting lip on imported +X and a squared spine on −X. The upright blade appears with its edge toward screen centre and the palm facing the camera. After the 0.72 s magma reveal the wrist turns 90° between 0.755 and 1.035 s on the summon clock. The blade follows with up to 5.85° of angular lag. Both use camera space and the pommel follows the index tip. Release can interrupt any part of the turn. The visual carries on from the sampled angle as the existing projectile launches.
+
+Capture Forge, TurnCast and Pitch in Animation Review. TurnCast releases at 1.24 s of the take, during the rotation. Run check_channels.py on the version to verify the palm and edge directions, reveal order, held alignment and mid-turn release frame. The hotIn and hotForward columns are the camera-space X and Z components of the cutting-edge direction, separate from the long axis of the blade.
+
+### Psylink palm deployment
+
+The player is a prototype equipped for all three tools. The rogue worker could have selected this unit because it can use every test module. This is an art direction note for the opening. The dormant socket is visible on the player's left palm from the start. The first Psylink pickup supplies the missing disc. Existing save data and inventory rules control access.
+
+The Blender 3.6 source is `Tools/PsylinkSocket.py`. Rebuild only in a fresh scratch scene. The three meshes share the existing Carbide, Nickel and Porcelain materials through the importer on `Assets/Lab/Resources/PsySocket.fbx`. Keep the two hinges named Distal and Proximal. The glove uses its original wrist and ChannelHands finger keys. PsylinkGesture blends the pose and animates the carrier, covers, disc, light and five fingertip connections. OpenAt, PopAt and Ready are seconds on the visual clock. The disc clears the covers before expanding. All five lines stay attached while aiming and fade together on release. The disc has three rotating jaw arcs independent of the five fingertip connections.
+
+Run `python Tools/Audio/Psylink.py` to reproduce the six effects from the verified project recordings. PsyUnlock, PsyLift and PsySeal follow the hatch, ejection and closure. PsyAlign, PsyCast and PsySeat retain the previous magnetic lock, launch and platform impact. All six go to the weapons bus.
+
+In **Tools > Transfer > Animation Review**, record LinkLoad for the first grant without a target, Link for the complete action, LinkSnap for a cast during the reveal, LinkTap for a cast before the covers open and LinkAbort for loss of aim. LinkHold holds aim until a cast at five seconds. LinkStow looks away after a sustained hold. Both verify five live ribbon starts against the actual finger bones and check that they disappear together. Use Forge to inspect the sealed palm during Ignition. The editor grants the Relay trial inventory directly. Each socket take writes `socket.txt` with frame indices for open, pop and launch. A value of −1 means the stage was skipped. Check that quick casts register on the requested frame, interrupted previews consume nothing, the platform responds once and the palm reseals. Gameplay may interrupt the visual clock at any point.
+
+### Body charge indicators
+
+Use a clean Blender 3.6 scene to run `Tools/ChargeHardware.py`. The FBX contains two wrist devices and one reusable index plate. Preserve the mesh names and Cut UVs. ChargeGlass uses the first coordinate for the metal finish or cell index, and the second for the lens and thermal gradients. ChargeHardware mounts five rigid renderers with one shared material on the existing bones. The index plates light from the tip inward.
+
+Both forearm meshes have a stepped seat between the sleeve trim and wrist bearing. Run `ManipulatorBuilder.Build()` in Edit Mode after changing the receiver profile. The insert is 26 mm wide in a 27 mm recess centred 19 mm toward the elbow from the hand joint. Parent each insert to the forearm and align its bore to the elbow-to-wrist axis. Transfer uses a fixed 158° mounting angle. The review checks both axes and centres against the animated bones on every meter and socket frame.
+
+The upgrade tier determines installed capacity. Each bright ring is a free Psylink slot. A full set of linked platforms can still be replaced under the usual rules. Each white-hot plate represents a stored Ignition charge. The bracelet reserves a bulb at launch because the inventory decrements after the active Transfer resolves. Adjacent charged bulbs share a spark. Lockouts, spending and cooldowns remain under gameplay control. The existing HUD stays visible when an arm moves off screen.
+
+Use Cells to step the practice loadout through three tiers and simulate depletion, then Recharge to cast both knives and verify actual replenishment. Link exercises the purple gauge on platform contact. CellRun shows fully upgraded arms through the sprint. These takes compare the renderer property blocks and installed pieces against the practice inventory each frame. Use Slide and WallLeft or WallRight for additional motion checks. Batch camera takes omit the HUD overlay.
+
+### Slow motion
+
+Use `TransferReview.Channels(30,"TimeEcho","SlowFocus,SlowExpire")` in Edit Mode. Both sprint takes call the gameplay ability after one second. SlowFocus uses tier three with a second press at three seconds. SlowExpire uses tier two and runs out automatically. Verify both reach 0.2× speed, then return to 1×. The editor uses the capture interval for the ability clock so slow rendering cannot spend the charge early.
+
+PlayerMovement exposes Time Echo Strength and Sound Dissipation independently from 0 to 1. The URP pass stores two half-resolution exposures and samples the original scene for each. Inspect the hands, passing door frames and the clear centre of the image. Listen to the recorded stereo mix for the change in footstep detail, short reflections and return of high frequencies on release. The filter processes the listener mix, including other active abilities. The 30 FPS batch recording includes audio when the editor mixer supports capture.

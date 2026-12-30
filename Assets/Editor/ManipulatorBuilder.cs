@@ -82,6 +82,40 @@ public sealed class ManipulatorBuilder
         }
     }
 
+    // Turn the end of the sleeve into a continuous load-bearing collar.
+    // Distances in mm from the wrist pivot, negative toward the elbow.
+    void Receiver(int fore,Vector3 wrist,Vector3 axis)
+    {
+        var x=Vector3.Cross(axis,Vector3.up).normalized;
+        var z=Vector3.Cross(axis,x);
+        var section=new (float y,float radius,int surface)[]{
+            (-53,32,Seal),(-53,51,6),(-50,54,6),(-45,54,Seal),
+            (-43,52,Metal),(-41,52,Signal),(-36,52,Seal),
+            (-35,50,Metal),(-32.5f,46,Seal),(-32.5f,41.5f,Seal),
+            (-5.5f,41.5f,Seal),(-5.5f,45,Metal),(-3,45,Seal),
+            (0,41,Seal),(2,36,Seal),(2,30,Seal)
+        };
+        const int sides=48;
+        Vector3 Point(int row,int index)
+        {
+            float a=index*(2*Mathf.PI/sides);
+            var radial=x*Mathf.Cos(a)+z*Mathf.Sin(a);
+            return wrist+.001f*(axis*section[row].y+radial*section[row].radius);
+        }
+        for(int row=0;row<section.Length-1;row++)
+        for(int i=0;i<sides;i++)
+        {
+            int k=vertices.Count;
+            vertices.Add(Point(row,i));
+            vertices.Add(Point(row,i+1));
+            vertices.Add(Point(row+1,i+1));
+            vertices.Add(Point(row+1,i));
+            uv.AddRange(new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up});
+            for(int j=0;j<4;j++) weights.Add(new BoneWeight{boneIndex0=fore,weight0=1});
+            faces[section[row].surface].AddRange(new[]{k,k+1,k+2,k,k+2,k+3});
+        }
+    }
+
     void Generate(string side)
     {
         int Index(string name) => System.Array.FindIndex(bones,b=>b && b.name.EndsWith(":"+side+name));
@@ -93,13 +127,10 @@ public sealed class ManipulatorBuilder
         Vector3 Palm(float t) => Vector3.LerpUnclamped(wrist,palm,t);
         Plate(arm,Joint(arm),elbow,.104f,.109f,Seal,.85f);
         Plate(fore,Fore(-.09f),Fore(1.07f),.087f,.087f,Seal,.63f);
-        Sleeve(fore,Fore(.04f),Fore(.86f));
+        var axis=(wrist-elbow).normalized;
+        Sleeve(fore,Fore(.04f),wrist-axis*.051f);
         Plate(fore,Fore(.64f),Fore(.687f),.12f,.12f,5,.98f);
-        Plate(fore,Fore(.83f),Fore(.894f),.108f,.108f,6,.95f);
-        Plate(fore,Fore(.88f),Fore(.92f),.102f,.102f,Seal,.96f);
-        Plate(fore,Fore(.904f),Fore(.94f),.094f,.094f,Metal);
-        Plate(fore,Fore(.937f),Fore(.963f),.09f,.09f,Signal);
-        Plate(fore,Fore(.96f),Fore(1.017f),.084f,.084f,Seal);
+        Receiver(fore,wrist,axis);
         Plate(hand,Palm(-.04f),Palm(1.03f),.052f,.077f,Seal,1.13f);
         Plate(hand,Palm(.09f)+Vector3.up*.012f,Palm(.83f)+Vector3.up*.012f,.041f,.078f,Shell,1.06f);
         Plate(hand,Palm(.24f)+Vector3.up*.033f,Palm(.66f)+Vector3.up*.033f,.005f,.015f,Metal);

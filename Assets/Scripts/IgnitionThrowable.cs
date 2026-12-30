@@ -124,7 +124,7 @@ public class IgnitionThrowable : MonoBehaviour
         else leftAnimController.PlayThrowLeft();
         ignitionAmount--;
         if(grip) grip.gameObject.SetActive(false);
-        LabFoley.Emit(LabFoley.Cue.Heat);
+        if(!Motion) LabFoley.Emit(LabFoley.Cue.Heat);
         if (handKnife != null && ignitionAmount <= 0)
         {
             handKnife.SetActive(false);

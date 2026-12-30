@@ -13,13 +13,18 @@ public class IgnitionDetection : MonoBehaviour
         spent = true;
         var hit = collision.GetContact(0);
         bool burn = collision.gameObject.CompareTag("IgnitionInteractable");
-        float radius = burn ? Mathf.Clamp(other.bounds.extents.magnitude*.56f,.42f,2.8f) : .27f;
-        AbilityFX.Burst(AbilityFX.Effect.Scorch,hit.point+hit.normal*(burn?.31f:.08f),hit.normal,
-            radius,burn ? destroyDelay : .27f,burn ? other.transform : null);
-        LabFoley.Emit(LabFoley.Cue.Burn,burn?1f:.54f);
         if (burn)
         {
             Destroy(other.gameObject,destroyDelay);
+            IgnitionBurn.Ignite(other,hit,destroyDelay);
+        }
+        else
+        {
+            AbilityFX.Burst(AbilityFX.Effect.Scorch,hit.point+hit.normal*.08f,hit.normal,.27f,.27f);
+            var sound=new GameObject("Ignition | glancing hit");
+            sound.transform.position=hit.point;
+            TransferAudio.Current.BurnVoice(sound,"Char",.63f);
+            Destroy(sound,1);
         }
         if (!burn || destroySelfOnHit) Destroy(gameObject);
     }
