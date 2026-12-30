@@ -20,7 +20,7 @@ public sealed class WakeSequence : MonoBehaviour
     public Renderer sleeper, selection;
     public Light chamberLight, confirmation;
     public Material live, accepted;
-    public AudioClip machinery, score, transmission, press, rebound, visorOnline;
+    public AudioClip machinery, score, transmission, press, rebound, visorOnline, systemsOnline;
     AudioSource music, voice;
     bool pressed;
     float acceptedAt;
@@ -130,6 +130,7 @@ public sealed class WakeSequence : MonoBehaviour
             for(int i=0;i<mats.Length;i++) if(mats[i].name=="Glass") mats[i]=live;
             sleeper.sharedMaterials=mats;
             menu.speaker.PlayOneShot(visorOnline);
+            voice.PlayOneShot(systemsOnline);
         }
         float open=Cue(t,15.25f,1.68f);
         float rise=Cue(t,13.31f,.66f);
@@ -168,27 +169,29 @@ public sealed class WakeSequence : MonoBehaviour
         else if(t<15.25f)
         {
             Shot(new(.26f,1.92f,7.92f),new(.016f,2.016f,8.34f),new(0,1.995f,8.965f),Cue(t,11.55f,4.34f),31);
-            if(t<13.73f) Dialogue("","");
-            else Dialogue("W-03     /     PRIVATE CHANNEL","They haven't tested you yet.");
+            if(t<13.53f) Dialogue("","");
+            else Dialogue("POD 07     /     SYSTEM","P7. Systems online.");
         }
-        else if(t<18.7f)
+        else if(t<19.34f)
         {
             float pull=Cue(t,15,4.1f);
             Shot(new(-.07f,1.69f,7.57f),new(.49f,1.33f,5.52f),new(0,Lerp(1.74f,1.68f,pull),9),pull,44);
-            Dialogue("W-03     /     PRIVATE CHANNEL",t<16.21f?"They haven't tested you yet.":"Let's keep it that way.");
+            if(t>=15.55f)
+                Dialogue("W-03     /     PRIVATE CHANNEL",t<17.86f?"They haven't tested you yet.":"Let's keep it that way.");
+            else Dialogue("POD 07     /     SYSTEM","P7. Systems online.");
         }
         else if(t<23.35f)
         {
             var screen=menu.worker.feedLabel.transform.parent;
             var overlay=feedStatus.transform.parent.gameObject;
             if(!overlay.activeSelf) overlay.SetActive(true);
-            float loop=Cue(t,18.7f,2.6f);
+            float loop=Cue(t,19.34f,2.15f);
             progress.localScale=new(.43f*loop,.005f,.001f);
             progress.localPosition=new(-.215f*(1-loop),-.026f,-.003f);
-            if(t>=21.3f) feedStatus.text="LOOP ACTIVE     /     POD 07";
+            if(t>=21.49f) feedStatus.text="LOOP ACTIVE     /     POD 07";
             Shot(screen.TransformPoint(.138f,.042f,-.732f),screen.TransformPoint(-.016f,0,-.533f),
-                screen.TransformPoint(0,-.012f,-.033f),(t-18.7f)/5,38);
-            Dialogue("W-03     /     PRIVATE CHANNEL",t<21.3f?"I'm looping the security feed.":"They'll think you're still asleep.");
+                screen.TransformPoint(0,-.012f,-.033f),(t-19.34f)/4.01f,38);
+            Dialogue("W-03     /     PRIVATE CHANNEL",t<21.49f?"I'm looping the security feed.":"They'll think you're still asleep.");
         }
         else
         {

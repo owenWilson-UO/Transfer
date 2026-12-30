@@ -203,7 +203,8 @@ public static class OpeningChecks
                     "keyboard focus uses an underline");
                 ExecuteEvents.Execute(m.play.gameObject,axis,ExecuteEvents.deselectHandler);
                 Require(m.click && m.focus && m.travel && m.opening.machinery && m.opening.score &&
-                    m.opening.transmission && m.opening.press && m.opening.rebound && m.opening.visorOnline,
+                    m.opening.transmission && m.opening.press && m.opening.rebound &&
+                    m.opening.visorOnline && m.opening.systemsOnline,
                     "menu, transmission and visor audio");
                 var beds=Object.FindObjectsByType<AudioSource>().Where(a=>a.loop).ToArray();
                 Require(beds.Length==3 && beds.All(a=>a.clip && !a.playOnAwake && a.outputAudioMixerGroup) &&
@@ -267,6 +268,10 @@ public static class OpeningChecks
                     wake.latches.All(b=>Mathf.Abs(b.localPosition.x)>.89f) &&
                     Quaternion.Angle(wake.head.localRotation,Quaternion.identity)<3,
                     "prototype wakes and bolts retract");
+                if(shot==8) Require(wake.sender.text.Contains("SYSTEM") && wake.line.text=="P7. Systems online.",
+                    "system announces P7 startup");
+                if(shot==9) Require(wake.sender.text.Contains("W-03") && wake.line.text.Contains("tested"),
+                    "W-03 resumes after the system");
                 if(shot==10) Require(wake.doors.All(d=>Mathf.Abs(d.localPosition.x)>.96f),"Pod 07 opens");
                 if(shot==12) Require(wake.feedStatus.isActiveAndEnabled && wake.feedStatus.text.Contains("LOOP ACTIVE") &&
                     m.worker.feedLabel.text==IdleBehaviorController.FeedLabels[2],"pod camera loop");

@@ -32,22 +32,45 @@ def region(x, start, end, ramp=.004):
 # Level individual phrases and trim the mouth noise between transmissions.
 dry = read('KestrelVO').mean(axis=1)
 vo = np.zeros_like(dry)
-# Leave an uninterrupted beat for the eye light and its startup cue.
+# Leave the visor and facility announcement clear of the private channel.
 for a, b, start in [(.45,3.82,.45),(4.12,6.62,4.12),(8.35,9.98,8.35),(10.23,11.87,10.23),
-                    (12.22,14.61,13.73),(15.81,17.63,16.29),(18.78,20.93,18.78),
-                    (21.28,23.08,21.28),(23.36,25.97,23.36)]:
+                    (12.22,14.61,15.55),(15.81,17.63,17.86),(18.78,20.93,19.48),
+                    (21.28,23.08,21.55),(23.36,25.97,23.36)]:
     line = region(dry, a, b, .03)
+    if a == 15.81:
+        # Tighten the silence between “keep it” and “that way”.
+        line = np.concatenate((region(line, 0, .94), region(line, 1.12, len(line)/rate)))
     line *= .083 / np.mean(line*line)**.5
     pos = round(start*rate)
     vo[pos:pos+len(line)] = line
 
-# A narrow, quiet metallic sideband under the clear voice and two very short
-# grille reflections give W-03 a speaker without obscuring consonants.
+def robot_layer(speech):
+    # Give the speaker a steady 120 Hz undertone that follows his vowels.
+    # Each frame carries the speech energy of each band onto one harmonic.
+    # A pitch-period hop keeps the overlapping frames in phase.
+    hop = rate // 120
+    size = 4*hop
+    window = np.hanning(size)
+    padded = np.pad(speech, size)
+    layer = np.zeros_like(padded)
+    bins = np.arange(4, 128, 4)
+    phase = np.exp(1j * np.pi * np.arange(len(bins))**2 / len(bins))
+    for i in range(0, len(padded)-size, hop):
+        band = slice(i, i+size)
+        spectrum = np.fft.rfft(padded[band] * window)
+        energy = abs(spectrum[2:126].reshape(-1, 4))**2
+        spectrum[:] = 0
+        spectrum[bins] = np.sqrt(energy.sum(axis=1)) * phase
+        layer[band] += np.fft.irfft(spectrum) * window
+    return layer[size:-size]
+
+
+# Keep the dry performance up front so his cadence and consonants carry.
 time = np.arange(len(vo)) / rate
-vo *= 1 + .17*np.sin(2*np.pi*73*time)
-vo[309:] += .18*vo[:-309]
-vo[593:] -= .12*vo[:-593]
-save('W03Transmission', .74*np.tanh(vo/.68))
+processed = vo * (1 + .30*np.sin(2*np.pi*73*time)) + .62*robot_layer(vo)
+processed[309:] += .18*processed[:-309]
+processed[593:] -= .12*processed[:-593]
+save('W03Transmission', .74*np.tanh(processed/.82))
 
 # Give the piano room between lines. Dip for the switch and visor, then
 # bring the strings forward as Kestrel looks up and the shutters part.
@@ -56,16 +79,20 @@ gain = np.interp(time, [0,.24,1.6,3.8,5.9,6.8,7.9,8.3,9.7,12.2,13.1,13.65,14.6,1
                  [0,.65,.58,.84,.8,.85,.31,.36,.79,.78,.38,.42,.84,.88,.62,.8,.63,.64,.65,.53,0])
 save('WakeScore', score*gain[:,None])
 
-# Cut the leading silence so light and sound share the same start. Layer
-# the short glassy chirp over the electrical sweep as the focus settles.
-optics = read('VisorStart').mean(axis=1)
-visor = region(optics,.067,1.78)
-visor *= np.interp(np.arange(len(visor))/rate, [0,.15,.34,.95,1.64,1.71],
-                   [1.65,1.65,.6,.69,.48,0])
-chirp = region(optics,1.907,2.51,.012)
-offset = round(.11*rate)
-visor[offset:offset+len(chirp)] += 28*chirp
-save('VisorOnline', visor)
+# The relay snaps shut on the visor frame. Pull the motor down as the
+# facility announces the unit ID, keeping both voices on the dialogue bus.
+relay = region(read('BootRelay').mean(axis=1), 2.993, 4.86)
+relay *= np.interp(np.arange(len(relay))/rate, [0,.22,.45,1.1,1.86],
+                   [.59,.59,.26,.2,0])
+save('VisorOnline', relay)
+
+# Shorten the pause between "P seven" and "systems online".
+facility = read('FacilityVO').mean(axis=1)
+notice = np.concatenate((np.zeros(round(.23*rate)), region(facility,.117,.89),
+                         region(facility,1.135,2.31)))
+notice *= .075 / np.mean(notice*notice)**.5
+notice[683:] += .12*notice[:-683]
+save('SystemsOnline', .74*np.tanh(notice/.73))
 
 # The switch strokes are played by the actual contact in WakeSequence.
 foley = read('WakeMechanisms').mean(axis=1)
@@ -95,7 +122,7 @@ place(15.23,9.21,12.24,1.02,0,1.27)
 place(16.91,4.34,4.61,.42,-.3,.69)
 place(16.96,7.91,8.28,.49,.32,.72)
 # Camera static clears when playback takes over. A brief squelch signs off.
-place(18.69,12.42,12.94,1.38,-.12)
-place(21.27,12.72,12.94,1.05,.06,1.61)
+place(19.34,12.42,12.94,1.15,-.12)
+place(21.49,12.72,12.94,1.05,.06,1.61)
 place(25.79,12.44,12.68,.85,0,1.38)
 save('WakeMachinery', fx)
