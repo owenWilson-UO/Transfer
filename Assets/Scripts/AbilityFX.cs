@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 [DefaultExecutionOrder(150)]
 public sealed class AbilityFX : MonoBehaviour
 {
-    public enum Effect { Transfer, Ignition, Psylink, Arrival, Scorch, LinkPulse }
+    public enum Effect { Transfer, Ignition, Psylink, Arrival, Scorch, LinkPulse, Puncture }
     public Effect Kind { get; private set; }
     public float Formed=1,Power=1;
     internal Renderer Coating;
@@ -48,6 +48,7 @@ public sealed class AbilityFX : MonoBehaviour
         if (follow) o.transform.SetParent(follow, true);
         var fx = Attach(o,type,false);
         fx.normal = surface.sqrMagnitude < .001f ? Vector3.up : surface.normalized;
+        if(type==Effect.Puncture) o.transform.rotation=Quaternion.LookRotation(fx.normal);
         fx.lifetime = Max(.05f,duration);
         fx.size = radius;
         Destroy(o,fx.lifetime);
@@ -348,6 +349,11 @@ public sealed class AbilityFX : MonoBehaviour
     void Impact(float t,float u)
     {
         Vector3 p=emitter.position;
+        if(Kind==Effect.Puncture)
+        {
+            draw.Puncture(p,emitter.right*size,emitter.up*size,u);
+            return;
+        }
         Vector3 a=Vector3.Cross(normal,Abs(normal.y)>.9f?Vector3.right:Vector3.up).normalized;
         Vector3 b=Vector3.Cross(normal,a);
         float fade=1-u;

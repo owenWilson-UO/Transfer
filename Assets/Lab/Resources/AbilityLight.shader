@@ -42,6 +42,25 @@ Shader "Transfer/AbilityLight"
             {
                 float2 p = v.data.xy;
                 float gain = v.color.a;
+                // A surface-aligned heat scar. Keep the pitted silhouette fixed
+                // while the incandescent lip cools to the surrounding metal.
+                if (v.data.z > 5.5)
+                {
+                    float age = v.data.w;
+                    float2 q = p * 6.0;
+                    float pits = noise(q * 2.4);
+                    float r = length(p) + .105*(noise(q)-.5) + .06*(pits-.5);
+                    float aa = clamp(fwidth(r),.012,.13);
+                    float heat = 1-smoothstep(.18,.95,age);
+                    float outer = 1-smoothstep(.54,.96,r);
+                    float lip = 1-smoothstep(.045,.095+aa,abs(r-.39));
+                    float inner = smoothstep(.21-aa,.38+aa,r);
+                    float halo = exp2(-15*abs(r-.39));
+                    half3 metal = lerp(half3(.008,.004,.003),half3(.11,.056,.04)*pits,inner);
+                    half3 white = lerp(half3(1.8,.12,.008),half3(4.3,3.55,2.4),heat*heat);
+                    half3 light = heat*(white*lip+half3(2.6,.42,.015)*halo);
+                    return half4((metal+light)*outer*gain,outer*gain);
+                }
                 if (v.data.z > 4.5)
                 {
                     float2 uv=p*2.3+float2(v.data.w,-_Time.y*1.47);

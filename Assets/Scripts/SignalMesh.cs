@@ -84,6 +84,13 @@ internal sealed class SignalMesh
         Pair(p+up*radius, right*radius, color, 1,1,0,true);
     }
 
+    public void Puncture(Vector3 p,Vector3 across,Vector3 along,float age)
+    {
+        var tint=new Color(1,1,1,1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.72f,1,age)));
+        Pair(p-along,across,tint,-1,6,age,false);
+        Pair(p+along,across,tint,1,6,age,true);
+    }
+
     public void Ash(Vector3 p,float radius,float opacity,float seed)
     {
         var tint=new Color(.048f,.036f,.034f,opacity);

@@ -20,7 +20,17 @@ public class IgnitionDetection : MonoBehaviour
         }
         else
         {
-            AbilityFX.Burst(AbilityFX.Effect.Scorch,hit.point+hit.normal*.08f,hit.normal,.27f,.27f);
+            // Fast contacts can be reported inside the panel. Project back
+            // onto this collider only, never a nearby piece of scenery.
+            var normal=hit.normal;
+            var point=hit.point;
+            if(other.Raycast(new Ray(point+normal*.5f,-normal),out var surface,1f))
+            {
+                normal=surface.normal;
+                point=surface.point;
+            }
+            AbilityFX.Burst(AbilityFX.Effect.Puncture,point+normal*.009f,
+                normal,.121f,3.6f,other.transform);
             var sound=new GameObject("Ignition | glancing hit");
             sound.transform.position=hit.point;
             TransferAudio.Current.BurnVoice(sound,"Char",.63f);

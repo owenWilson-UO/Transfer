@@ -165,6 +165,15 @@ public static class PrototypeBodyChecks
         if(step==187) tool.SendMessage("OnThrowEnded",default(InputAction.CallbackContext));
         if(step==187 || step==201) CheckRelease(step==187,0);
         if(step>=8) RelayChecks.Capture(lens,$"BodyFrame{step:D3}");
+        if(step==216)
+        {
+            var mark=Object.FindObjectsByType<AbilityFX>().Single(x=>x.Kind==AbilityFX.Effect.Puncture);
+            var panel=mark.GetComponentInParent<Collider>();
+            if(!panel || mark.transform.forward.y<.97f || mark.GetComponentInChildren<Light>() ||
+               mark.transform.position.y<=panel.bounds.max.y || mark.transform.position.y>panel.bounds.max.y+.015f)
+                throw new Exception("Expected an unlit surface mark on the floor");
+            Debug.Log("PASS Ignition impact aligned to floor");
+        }
         if(step==231) Finish();
     }
 
@@ -179,7 +188,7 @@ public static class PrototypeBodyChecks
     {
         var knife=Projectile(true);
         var view=lens.transform;
-        if(Vector3.Dot(knife.forward,-view.right)<.99f)
+        if(Vector3.Dot(knife.forward,view.right)<.99f)
             throw new Exception($"Transfer rolled out of plane at frame {step}");
         if(elapsed>=7)
         {
@@ -225,6 +234,23 @@ public static class PrototypeBodyChecks
         if(step>=arc && step<=arc+(taps?3:partialDraw?4:6)) CheckRelease(true,step-arc);
         if(step>=ember && step<=ember+7) CheckRelease(false,step-ember);
         if(!taps && !partialDraw && step>=arc && step<=arc+20) CheckRoll(step-arc);
+        if(step==arc+15)
+        {
+            var wrist=player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>()
+                .Single(r=>r.sharedMesh.name=="ManipulatorRight").bones
+                .Single(b=>b && b.name.EndsWith(":RightHand"));
+            var digits=wrist.GetComponentsInChildren<Transform>();
+            Vector3 Tip(string name)
+            {
+                var end=digits.Single(b=>b.name.EndsWith(":RightHand"+name+"3"));
+                return lens.WorldToViewportPoint(end.position+end.up*.022f);
+            }
+            var index=Tip("Index");
+            var thumb=Tip("Thumb");
+            if(index.x<=thumb.x || index.y<=thumb.y || thumb.y<lens.WorldToViewportPoint(wrist.position).y+.065f)
+                throw new Exception("Expected upright Transfer finish with the index outside the thumb");
+            Debug.Log("PASS upright follow-through");
+        }
         if(step==ember+13)
         {
             var shot=Projectile(false);

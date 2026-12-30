@@ -18,7 +18,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         public KnifePerformance performance;
         public State state;
         public SummonFX fx;
-        public float held,wind,released=-10,windAtRelease,cancel;
+        public float held,wind,released=-10,heldAtRelease,windAtRelease,cancel;
         public float releaseRate=1;
         public Vector3 lastPoint,releasePoint;
         public Quaternion lastGrip,releaseRotation;
@@ -166,6 +166,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         arm.Snapshot();
         arm.released=Time.time;
         arm.windAtRelease=arm.wind;
+        arm.heldAtRelease=arm.held;
         // A floor or wall can be closer than one full swing. Budget the
         // flick against estimated flight time without delaying the hit.
         float speed=velocity.magnitude;
@@ -505,6 +506,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float recovery=Ease(.32f,end,age);
         float point=rightHand?Ease(DetachTime(true)-.006f,.155f,age):Ease(0,.065f,age);
         float tilt=0;
+        float catchTime=action?arm.heldAtRelease:held;
+        float roll=Ease(.36f,.461f,catchTime);
+        float bladePitch=90*(1-Ease(.406f,.514f,catchTime));
         float issue=0,clasp=0;
         if(Receiving(module) && rightHand==(module==AbilityFX.Effect.Transfer))
         {
@@ -567,8 +571,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 var pose=KnifePerformance.Right*arm.performance.Wrist(Min(arm.wind,.81f),10);
                 // Roll the wrist after the catch, while the blade is still
                 // visible, then take the handle behind the shoulder.
-                var rolled=arm.performance.ThrowWrist(90*(1-Ease(.406f,.514f,held)));
-                var rotation=Quaternion.Slerp(pose,rolled,Ease(.36f,.461f,held));
+                var rotation=Quaternion.Slerp(pose,KnifePerformance.ThrowWrist(bladePitch),roll);
                 grip=Quaternion.Slerp(arm.releaseRotation,rotation,Ease(0,.114f+.037f*arm.peel,held));
             }
             else
@@ -616,14 +619,17 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 follow+=new Vector3(.014f*flick,.014f*flick-.011f*recoil,.043f*flick-.012f*recoil);
             }
             p=Vector3.Lerp(follow,p,recovery);
-            var aim=Quaternion.LookRotation(new Vector3(-s,-.24f,-.31f),new Vector3(-s*.32f,.168f,1));
+            var aim=rightHand?
+                Quaternion.LookRotation(new Vector3(-.90f,-.40f,.32f),new Vector3(-.02f,.57f,.82f)):
+                Quaternion.LookRotation(new Vector3(1,-.24f,-.31f),new Vector3(.32f,.168f,1));
             var cast=Quaternion.Slerp(arm.releaseRotation,aim,snap);
             if(back>0)
             {
                 float release=DetachTime(true);
                 float u=InverseLerp(.024f,release,age);
                 float pitch=KnifePerformance.ReleasePitch*u*u*(1.7f-.7f*u);
-                var rolled=Quaternion.AngleAxis(pitch,Vector3.right)*arm.releaseRotation;
+                bladePitch+=pitch*back;
+                var rolled=Quaternion.AngleAxis(pitch*KnifePerformance.WristShare,Vector3.right)*arm.releaseRotation;
                 cast=Quaternion.Slerp(cast,rolled,back*(1-Ease(release,.202f,age)));
             }
             grip=Quaternion.Slerp(cast,grip,recovery);
@@ -658,7 +664,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             float spin=action?arm.windAtRelease:arm.wind;
             if(action && spin>.2f && spin<.74f)
                 spin=Min(.74f,spin+age*(.54f/.195f));
-            arm.performance.Place(knife,spin,weight,view);
+            arm.performance.Place(knife,spin,weight,view,roll,bladePitch);
         }
         else arm.performance.Suspend(knife,view,
             settings.hoverDistance+settings.hoverAmplitude*Sin(time*3.45f),tilt,

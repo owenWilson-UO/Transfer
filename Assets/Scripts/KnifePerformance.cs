@@ -10,6 +10,7 @@ internal sealed class KnifePerformance
     readonly Quaternion[] snapshot,displayed;
     bool sampled;
     readonly Transform index,thumb;
+    readonly int indexRoot,thumbRoot;
     public Vector3 Tip=>index.position+index.up*.022f;
     public Vector3 Thumb=>thumb.position+thumb.up*.022f;
     readonly GripKeys pose;
@@ -56,6 +57,8 @@ internal sealed class KnifePerformance
             string name=pose.bones[j];
             digits[j]=System.Array.Find(bones,b=>b.name==name);
             if(!right || !digits[j]) continue;
+            if(name==prefix+"Index1") indexRoot=j;
+            if(name==prefix+"Thumb1") thumbRoot=j;
             if(name.StartsWith(prefix+"Index")) slideMask[j]=.98f;
             else if(name.StartsWith(prefix+"Middle")) slideMask[j]=.9f;
         }
@@ -66,9 +69,15 @@ internal sealed class KnifePerformance
     // Solve from the actual pinch socket. Roll the flat into the vertical
     // flight plane, then pitch about camera right without unwinding the wrist.
     public static Quaternion ThrowPlane(float pitch)=>
-        Quaternion.AngleAxis(pitch,Vector3.right)*Quaternion.LookRotation(Vector3.left,Vector3.forward);
+        Quaternion.AngleAxis(pitch,Vector3.right)*Quaternion.LookRotation(Vector3.right,Vector3.forward);
 
-    public Quaternion ThrowWrist(float pitch)=>ThrowPlane(pitch)*Quaternion.Inverse(catchPoint.localRotation);
+    // Lift the pinch above the cuff with the thumb on the inside. The blade
+    // pivots between the finger pads as the wrist turns, not around the palm.
+    static readonly Quaternion PinchWrist=Quaternion.LookRotation(
+        new Vector3(-.96f,-.09f,.25f),new Vector3(.08f,.68f,.74f));
+    public static Quaternion ThrowWrist(float pitch)=>
+        Quaternion.AngleAxis((pitch-90)*WristShare,Vector3.right)*PinchWrist;
+    public const float WristShare=.42f;
 
     public const float ReleasePitch=67f;
 
@@ -109,6 +118,8 @@ internal sealed class KnifePerformance
             if(attack>=0)
             {
                 var full=channel.Sample(j,right?60:45);
+                if(right && j>=thumbRoot && j<thumbRoot+3)
+                    full=Quaternion.Slerp(full,pose.Sample(j,24),.17f);
                 key=Quaternion.Slerp(snapshot[j],full,point);
                 key=Quaternion.Slerp(key,rest,recovery);
             }
@@ -121,7 +132,25 @@ internal sealed class KnifePerformance
             else if(cancel>0) key=Quaternion.Slerp(rest,snapshot[j],cancel);
             displayed[j]=t.localRotation=Quaternion.Slerp(t.localRotation,key,weight);
         }
+        // Oppose the pads across the flat during the turn. Snapshot these
+        // corrected joints too, so opening the hand never resets the pinch.
+        if(right && held>.36f && attack<0)
+        {
+            float settle=Ease(.36f,.456f,held)*weight;
+            var side=wrist.rotation*Quaternion.Inverse(PinchWrist)*Vector3.right;
+            AimPad(indexRoot,Tip,catchPoint.position+side*.012f,settle);
+            AimPad(thumbRoot,Thumb,catchPoint.position-side*.012f,settle);
+        }
         sampled=true;
+    }
+
+    void AimPad(int j,Vector3 tip,Vector3 target,float weight)
+    {
+        if(j==0) return;
+        var joint=digits[j];
+        var turn=Quaternion.FromToRotation(tip-joint.position,target-joint.position);
+        joint.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,13*weight)*joint.rotation;
+        displayed[j]=joint.localRotation;
     }
 
     public void Accept(AbilityFX.Effect kind,float weight,float clasp)
@@ -150,7 +179,7 @@ internal sealed class KnifePerformance
         model.SetPositionAndRotation(basePoint+rotation*Vector3.up*(.1605f*Abs(model.lossyScale.y)),rotation);
     }
 
-    public void Place(Transform model,float phase,float weight,Transform view,float print=1)
+    public void Place(Transform model,float phase,float weight,Transform view,float roll,float pitch,float print=1)
     {
         if(!model) return;
         if(mesh!=model)
@@ -177,9 +206,11 @@ internal sealed class KnifePerformance
             float smooth=SmoothStep(0,1,u);
             float arc=4*u*(1-u);
             var start=point+rotation*Vector3.up*(.012f*scale);
-            var end=catchPoint.position-catchPoint.rotation*Vector3.up*(.19f*scale);
+            var pinch=Quaternion.Slerp(catchPoint.rotation,
+                wrist.rotation*Quaternion.Inverse(ThrowWrist(pitch))*ThrowPlane(pitch),roll);
+            var end=catchPoint.position-pinch*Vector3.up*(.19f*scale);
             var normal=view.forward;
-            var zero=Quaternion.AngleAxis(-180,normal)*catchPoint.rotation;
+            var zero=Quaternion.AngleAxis(-180,normal)*pinch;
             rotation=Quaternion.AngleAxis(180*Lerp(u,smooth,.38f),normal)*
                 Quaternion.Slerp(rotation,zero,smooth);
             Vector3 centre=Vector3.Lerp(start,end,u)+
