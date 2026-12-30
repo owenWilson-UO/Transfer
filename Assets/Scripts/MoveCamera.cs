@@ -14,6 +14,8 @@ public class MoveCamera : MonoBehaviour
     Vector2 bob;
     float slideDip;
     internal float SlidePose => Mathf.SmoothStep(0,1,slideDip);
+    // Keep a blocked recovery crouched until the capsule can stand.
+    internal bool FollowCrouch => slideDip<=0 || (runner && runner.isCrouching && !runner.isSliding);
     float roll;
     Vector3 restPosition;
     Quaternion restRotation;
@@ -46,14 +48,25 @@ public class MoveCamera : MonoBehaviour
     {
         // Lower the eye into the seated pose without tilting aim or changing the capsule.
         bool sliding=runner && runner.isSliding;
-        slideDip=Mathf.MoveTowards(slideDip,sliding?1:0,Time.deltaTime*(sliding?7:5));
-        float drop=Mathf.Max(runner?runner.EyeDrop:0,.975f*SlidePose);
+        // The capsule shrinks immediately for clearance. Ease the eye and
+        // legs together, with a longer push back up to running height.
+        slideDip=Mathf.MoveTowards(slideDip,sliding?1:0,Time.deltaTime/(sliding?.24f:.32f));
+        float drop=Mathf.Max(runner && FollowCrouch?runner.EyeDrop:0,.975f*SlidePose);
         // The pitched camera boom already lowers the lens. Leave room for
         // the thighs when the player looks down over their knees.
         if(lens && slideDip>0)
         {
             float look=Mathf.InverseLerp(.1f,.95f,-lens.transform.forward.y);
             drop-=.48f*SlidePose*Mathf.SmoothStep(0,1,look);
+            // On a late dive the eye can briefly lag above the capsule.
+            // Limit the extra height only when a low ceiling is overhead.
+            if(sliding && drop<runner.EyeDrop)
+            {
+                var origin=cameraPosition.position+lens.transform.position-transform.position-Vector3.up*runner.EyeDrop;
+                if(Physics.Raycast(origin,Vector3.up,out var hit,runner.EyeDrop-drop+.05f,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) && hit.rigidbody!=body)
+                    drop=runner.EyeDrop-hit.distance+.05f;
+            }
         }
         transform.position=cameraPosition.position-Vector3.up*drop;
     }
@@ -71,6 +84,7 @@ public class MoveCamera : MonoBehaviour
             float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
             float run = Mathf.InverseLerp(3.6f, 8.4f, speed);
             float amplitude = Mathf.Lerp(.010f, .022f, run) * Mathf.InverseLerp(.5f, 4, speed);
+            amplitude *= 1-SlidePose;
             if (!body.useGravity) amplitude *= .4f; // Wallruns already bank the view.
 
             // One dip per footfall, one lateral weight shift per pair of steps.
@@ -83,7 +97,7 @@ public class MoveCamera : MonoBehaviour
             dip -= .11f * drive * Mathf.Cos(2 * load);
             float shift = Mathf.Cos(phase - .58f);
             target = amplitude * new Vector2(Mathf.Lerp(.36f, .42f, drive) * shift, dip);
-            targetRoll = .57f * drive * Mathf.Cos(phase - .88f);
+            targetRoll = .57f * drive * Mathf.Cos(phase - .88f) * (1-SlidePose);
         }
         float response = steps && steps.Stepping ? 34 : 19;
         float blend = 1 - Mathf.Exp(-response * Time.deltaTime);

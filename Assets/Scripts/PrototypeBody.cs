@@ -158,7 +158,7 @@ public sealed class PrototypeBody : MonoBehaviour
         // The imported crouch raises the ankles in root space. Use the
         // physical capsule height for compression instead, with a seated
         // slide and a planted squat. Preserve the authored running stride.
-        float low=player.Compression;
+        float low=tracking && !tracking.FollowCrouch?0:player.Compression;
         float slide=tracking?tracking.SlidePose:player.isSliding?1:0;
         float down=Mathf.Max(slide,Mathf.SmoothStep(0,1,low));
         // Give the old leg clip time to exit its lifted-foot crouch.

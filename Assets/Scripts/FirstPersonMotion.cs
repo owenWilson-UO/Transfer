@@ -253,8 +253,8 @@ public sealed class FirstPersonMotion : MonoBehaviour
         if(sliding && !wasSliding) slideAge=0;
         wasSliding=sliding;
         slideAge+=dt;
-        guardPhase=MoveTowards(guardPhase,sliding?1:0,dt/(sliding?.31f:.22f));
-        slide=Approach(slide,sliding?1:0,sliding?18:10,dt);
+        guardPhase=MoveTowards(guardPhase,sliding?1:0,dt/(sliding?.32f:.33f));
+        slide=Ease(0,.8f,guardPhase);
         rise=Approach(rise,!grounded && !onWall?Clamp(velocity.y*.1f,-1,1):0,10,dt);
         if(!grounded && !onWall) fall=Max(fall,-velocity.y);
         else
@@ -372,7 +372,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float breath=(rightHand?.74f*Sin(t*1.72f+.9f)+.26f*Sin(3.8f*t):
             .76f*Sin(1.67f*t-.57f)+.24f*Cos(3.23f*t))*(1-gait);
         float swing=pump*(.72f+.28f*sprint);
-        float low=slide*(1+.25f*Exp(-slideAge*9)*Sin(slideAge*31));
+        float low=slide*(1+.08f*Exp(-slideAge*9)*Sin(slideAge*31));
         float near=Max(0,bank*s);
         float far=Max(0,-bank*s);
         float drive=sprint*(1-Abs(bank))*(1-slide);
@@ -480,7 +480,8 @@ public sealed class FirstPersonMotion : MonoBehaviour
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
                     hit.rigidbody!=body && hit.normal.y>.58f)
                 {
-                    skimFloor=sweep*Ease(.38f,.88f,guardPhase+.25f*(runner.isSliding?1:0));
+                    // Reverse the same reach on push-off, even if interrupted.
+                    skimFloor=Ease(.10f,.78f,guardPhase);
                     var axis=Vector3.ProjectOnPlane(-across-along*.67f,hit.normal);
                     arm.braceAxis=view.InverseTransformDirection(
                         (-hit.normal-across*.26f-along*.38f).normalized);
