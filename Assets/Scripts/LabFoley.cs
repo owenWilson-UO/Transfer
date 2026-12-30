@@ -5,11 +5,14 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public sealed class LabFoley : MonoBehaviour
 {
-    public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release }
+    public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle }
     const int Steps=5;
     static LabFoley listener;
     readonly AudioSource[] voices=new AudioSource[10];
-    readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Release+1,Steps,2];
+    readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Settle+1,Steps,2];
+    AudioSource glide,air;
+    AudioClip glideBay,glideHall;
+    float slideSpeed;
     readonly System.Random random=new System.Random();
     int voice,last=-1,side;
     float nextProbe,phase,airTime,fallSpeed;
@@ -37,22 +40,81 @@ public sealed class LabFoley : MonoBehaviour
         {
             string name=cue.ToString()+(IsStep(cue)?variant.ToString():"")+(space==1?"Hall":"Bay");
             var path=cue==Cue.Arc?"ControlAudio/Cast":
-                IsStep(cue) || cue==Cue.Shift?"ControlAudio/"+name:"Foley/"+name;
+                IsStep(cue) || cue==Cue.Shift || cue==Cue.Slide || cue==Cue.Settle
+                    ?"ControlAudio/"+name:"Foley/"+name;
             var clip=Resources.Load<AudioClip>(path);
             if(clip) bank[(int)cue,variant,space]=clip;
             else Debug.LogError("Missing player cue "+name);
         }
-        for(int i=0;i<voices.Length;i++)
-        {
-            var source=gameObject.AddComponent<AudioSource>();
-            source.playOnAwake=false;
-            source.loop=false;
-            source.spatialBlend=0;
-            source.bypassReverbZones=true;
-            voices[i]=source;
-        }
+        for(int i=0;i<voices.Length;i++) voices[i]=Voice(false);
+        glide=Voice(true);
+        air=Voice(true);
+        glideBay=Resources.Load<AudioClip>("ControlAudio/GlideBay");
+        glideHall=Resources.Load<AudioClip>("ControlAudio/GlideHall");
+        air.clip=Resources.Load<AudioClip>("ControlAudio/SlideAir");
+        if(!glideBay || !glideHall || !air.clip) Debug.LogError("Missing slide loop");
     }
 
+    AudioSource Voice(bool loop)
+    {
+        var source=gameObject.AddComponent<AudioSource>();
+        source.playOnAwake=false;
+        source.loop=loop;
+        source.spatialBlend=0;
+        source.bypassReverbZones=true;
+        if(loop)
+        {
+            source.outputAudioMixerGroup=audioRig.Group(TransferAudio.Bus.Movement);
+            source.volume=0;
+            source.priority=135;
+        }
+        return source;
+    }
+
+    // Stride supplies ground contact once per movement update. If movement
+    // pauses or the controller is disabled, the loops also release.
+    void LateUpdate()
+    {
+        float speed=slideSpeed;
+        slideSpeed=0;
+        if(speed<=0 && !glide.isPlaying) return;
+        float t=Mathf.InverseLerp(3,19,speed);
+        if(speed>0 && !glide.isPlaying)
+        {
+            if(Time.time>=nextProbe) Probe();
+            glide.clip=Hall?glideHall:glideBay;
+            if(!glide.clip || !air.clip) return;
+            StartLoop(glide,.78f+.34f*t);
+            StartLoop(air,.91f+.16f*t);
+        }
+        float dt=Time.captureFramerate>0?1f/Time.captureFramerate:Time.unscaledDeltaTime;
+        float weight=1-Mathf.Exp(-dt*32);
+        if(speed>0)
+        {
+            glide.pitch=Mathf.Lerp(glide.pitch,.78f+.34f*t,weight);
+            air.pitch=Mathf.Lerp(air.pitch,.91f+.16f*t,weight);
+        }
+        float contact=Mathf.InverseLerp(.35f,4,speed);
+        glide.volume=Mathf.MoveTowards(glide.volume,contact*(.32f+.29f*t),dt*11);
+        air.volume=Mathf.MoveTowards(air.volume,.56f*t*t,dt*10);
+        if(speed<=0 && glide.volume==0 && air.volume==0) StopSlide();
+    }
+
+    void StartLoop(AudioSource source,float pitch)
+    {
+        source.pitch=pitch;
+        source.timeSamples=random.Next(source.clip.samples);
+        source.Play();
+    }
+
+    void StopSlide()
+    {
+        glide.Stop();
+        air.Stop();
+        glide.volume=air.volume=slideSpeed=0;
+    }
+
+    void OnDisable() { if(glide && air) StopSlide(); }
     void OnDestroy() { if(listener==this) listener=null; }
 
     static bool IsStep(Cue cue) => cue==Cue.Walk || cue==Cue.Run;
@@ -97,7 +159,7 @@ public sealed class LabFoley : MonoBehaviour
         var src=voices[voice];
         voice=(voice+1)%voices.Length;
         var bus=cue==Cue.Shift?TransferAudio.Bus.Teleportation:
-            step || cue==Cue.Land || cue==Cue.Slide?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
+            step || cue==Cue.Land || cue==Cue.Slide || cue==Cue.Settle?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
         src.outputAudioMixerGroup=audioRig.Group(bus);
         src.priority=cue==Cue.Shift?24:step?155:80;
         if(cue==Cue.Shift){ audioRig.Displace(); gain*=.9f; }
@@ -133,6 +195,7 @@ public sealed class LabFoley : MonoBehaviour
             airTime=fallSpeed=0;
         }
         float speed=Mathf.Sqrt(v.x*v.x+v.z*v.z);
+        if(sliding && grounded && !body.isKinematic && speed>.35f) slideSpeed=speed;
         if(!(grounded || wall) || !hasInput || speed<.52f || sliding || crouched)
         {
             moving=false;

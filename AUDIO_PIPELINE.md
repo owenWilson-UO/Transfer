@@ -77,6 +77,14 @@ The Steps tab compares five walks and five runs in each of the bay and hall. All
 
 Run `python Tools/Audio/steps.py` after production to rebuild [the walk-to-sprint audition](AudioProduction/Review/RobotFootsteps.wav). It uses the stride rates for 4 and 11 units per second, fixed take order, and the same gain for both banks. It omits random pitch and player mixer settings. Relative to the original Foley bank the walk in the bay dropped 10.8 dB RMS and the sprint in the hall dropped 13.1 dB RMS.
 
+### Sliding
+
+Use the Slide tab in Tools > Transfer > Audio Review. SlideBay and SlideHall play the initial weight transfer. Their Original buttons play the previous full slide for reference. Glide is the continuous steel contact, SlideAir is the wind layer and Settle is the foot plate returning to the floor. Audition the loops at several rates. The gameplay mix runs them together at reduced gain.
+
+Rebuild with `python Tools/Audio/produce.py --publish SlideBay SlideHall GlideBay GlideHall SettleBay SettleHall SlideAir`, then run `python Tools/Audio/verify.py`. The three new dry Sound recordings are SkidPlate (steel on sealed flooring), Runner (fine edge friction) and Slipstream (air past a shell). The soft contacts reuse the footstep recordings. Mix recipes specify the cuts, room profiles, loop crossfades and level limits.
+
+In the induction course, sprint and slide beneath the amber gate. Check the quieter entry against the last sprint step. The two Movement loops start at independent offsets and follow horizontal velocity between 3 and 19 units per second. Listen for the air to fall away faster than the steel as speed drops. Repeat on open floor and jump early. Floor friction should fade within about 60 ms and the grounded recovery should be absent. Pausing or disabling movement must also release both loops.
+
 ### Routing and playback
 
 TransferAudio persists across scene changes. Only the interlock is allowed to carry through the scene cut. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.

@@ -183,6 +183,8 @@ public class PlayerMovement : MonoBehaviour
         slideTimer=Mathf.Max(0,slideTimer-Time.deltaTime);
         if(isSliding && slideTimer<=.5f)
         {
+            if(isGrounded && !jumpButton.action.triggered)
+                LabFoley.Emit(LabFoley.Cue.Settle,.66f);
             isSliding=false;
             standRequested=true;
         }

@@ -118,5 +118,23 @@
     "sha256": "a42495cae67dfd10670b062f83261ac2422fc699aa490430b8ffb86e6bcd83d7",
     "brief": "Specs/generation.json#HeelPlate",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "SkidPlate": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "a9d15b88aa8f8341f33a46bcbcc75ea34f8eb3e82610d70ff72a7617c9112068",
+    "brief": "Specs/generation.json#SkidPlate",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Slipstream": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "95fcb8083794dc317cd79ccb16525d7c78abdd133608e40a11f44757d66465be",
+    "brief": "Specs/generation.json#Slipstream",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Runner": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "dc5e6f57d6220d01e5ea52d7ee618c9e1ce774536d00a0920790fac034bf7ff4",
+    "brief": "Specs/generation.json#Runner",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

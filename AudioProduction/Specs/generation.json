@@ -138,5 +138,23 @@
     "caption": {
       "description": "Studio prop Foley library recording, dry and intimate. A foley artist sets a solid machined steel block firmly down flat onto a hard stone workbench, lifts it, and repeats with slightly different pressure every second. Short tactile small metallic clunks, rounded body, a faint bright ring immediately damped by the hand. Many separate impacts with clear quiet gaps. No scraping, no rattling, no long bell tones, no room echo, music or voices."
     }
+  },
+  "SkidPlate": {
+    "seconds": 6,
+    "caption": {
+      "description": "Isolated close dry stereo Foley. One sustained, silky metallic skimming sound of a smooth brushed steel skate runner sliding on a polished hard epoxy laboratory floor. Continuous steady glide for the entire take, fine grain of steel on hard flooring with a low smooth shhh and a whisper of metal resonance, gently textured, light pressure. Macro microphone carried right alongside the contact. Seamless loop, already moving at start and still sliding at end. No squeal, ringing, wheels, rattling, impacts, rhythm, music or room reflections."
+    }
+  },
+  "Slipstream": {
+    "seconds": 6,
+    "caption": {
+      "description": "Dry stereo field recording of the soft rush of air past a smooth aerodynamic shell at speed. The perspective rides with the shell. Steady fast motion, smooth, airy and slightly turbulent with subtle stereo movement, intimate and light. Clean continuous air displacement for the entire clip, even level for seamless looping. No engine, no whistling, no buffeting, no impacts, no voices, no music or ambience."
+    }
+  },
+  "Runner": {
+    "seconds": 6,
+    "caption": {
+      "description": "Professional dry studio foley, a single long smooth sliding steel skate on a sheet of ice, very close underfoot perspective. Continuous delicate silver slicing friction of the polished blade, very fine powdery brushing beneath a subtle bright metallic edge, already moving at a constant speed, sustained until the very end, loopable. No steps, stomps or pushes. No ringing or screeches. No music, other sounds or reverb."
+    }
   }
 }
