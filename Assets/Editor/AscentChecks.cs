@@ -107,6 +107,19 @@ public static class AscentChecks
                         Object.FindAnyObjectByType<IgnitionAbilityPickup>().transform.position;
                     Debug.Log("Pickup "+stage+" "+station);
                     var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                    foreach(var id in new[]{"Capacitors","LinkMeter","ThermalPlate","IgniterTip"})
+                    {
+                        var inserts=Object.FindObjectsByType<MeshRenderer>().Where(r=>r.name==id).ToArray();
+                        if(inserts.Length!=(id=="ThermalPlate"?3:1) || inserts.Any(r=>!r.enabled))
+                            throw new Exception("Missing factory hardware "+id);
+                        if(stage==0) foreach(var part in inserts)
+                        {
+                            var props=new MaterialPropertyBlock();
+                            part.GetPropertyBlock(props);
+                            if(props.GetVector("_Cells")!=Vector4.zero) throw new Exception("Charged before pickup "+id);
+                        }
+                    }
+                    Debug.Log("PASS installed hardware "+stage);
                     if(record)
                     {
                         var look=Object.FindAnyObjectByType<PlayerLook>();
@@ -114,7 +127,7 @@ public static class AscentChecks
                             .SetValue(look,dock.transform.eulerAngles.y);
                         Time.captureFramerate=30;
                         shot=0;
-                        Place(dock.transform.position-dock.transform.forward*5.75f+Vector3.up*1.02f);
+                        Place(dock.transform.position-dock.transform.forward*11.15f+Vector3.up*1.02f);
                         wait=Time.unscaledTime+.65f;
                         step=15;return;
                     }
@@ -128,14 +141,19 @@ public static class AscentChecks
                 // A staged approach through the active player camera. Hold
                 // short of the trigger, then move into it at the end.
                 var dock=Object.FindAnyObjectByType<EquipmentDock>();
-                Shot($"Approach{stage}_{shot:D3}");
+                Shot($"Issue{stage}_{shot:D3}");
                 ++shot;
-                float depth=Mathf.SmoothStep(5.75f,2.91f,shot/39f);
-                if(shot>=55) depth=Mathf.SmoothStep(2.91f,1.91f,(shot-55)/15f);
-                body.position=dock.transform.position-dock.transform.forward*depth+Vector3.up*1.02f;
+                float depth=Mathf.SmoothStep(11.15f,2.91f,shot/118f);
+                var look=Object.FindAnyObjectByType<PlayerLook>();
+                float glance=Mathf.SmoothStep(0,1,Mathf.InverseLerp(41,70,shot))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(79,110,shot)));
+                typeof(PlayerLook).GetField("yRotation",BindingFlags.Instance|BindingFlags.NonPublic)
+                    .SetValue(look,dock.transform.eulerAngles.y+glance*(stage==1?53:58));
+                if(shot>=128) depth=Mathf.SmoothStep(2.91f,2.02f,(shot-128)/17f);
+                float ramp=stage==0?Mathf.Clamp01((depth-5.85f)/6.5f)*1.63f:0;
+                body.position=dock.transform.position-dock.transform.forward*depth+Vector3.up*(1.02f-ramp);
                 body.linearVelocity=Vector3.zero;
-                if(shot==45 && dock.indicator.text!="READY") throw new Exception("Presentation failed");
-                if(shot==92)
+                if(shot==123 && dock.indicator.text!="READY") throw new Exception("Presentation failed");
+                if(shot==202)
                 {
                     Time.captureFramerate=0;
                     step=7;
@@ -161,9 +179,19 @@ public static class AscentChecks
                         if(hit.transform.IsChildOf(dock.transform))
                             throw new Exception("Blocked lane at "+p+" by "+hit.name);
                 }
+                // Include existing environment collisions ahead of the new
+                // partition, particularly the support columns in Magnetics.
+                if(stage==2)
+                {
+                    var p=dock.transform.position-dock.transform.forward*11.15f;
+                    if(Physics.CapsuleCast(p+Vector3.up*.56f,p+Vector3.up*1.46f,.44f,dock.transform.forward,
+                        out var obstruction,5.8f,~0,QueryTriggerInteraction.Ignore))
+                        throw new Exception("Blocked Magnetics entrance "+obstruction.collider.name);
+                }
+                for(int i=0;i<41;i++)
+                    Clear(dock.transform.position-dock.transform.forward*(1.75f+i*.17f));
                 for(int i=0;i<12;i++)
                 {
-                    Clear(dock.transform.position-dock.transform.forward*(1.75f+i*.17f));
                     if(stage==0) Clear(new(-.82f,-32.16f,84-i*.3f));
                     if(stage==1) Clear(new(-25.4f+i*.3f,.08f,16.05f));
                     if(stage==2) Clear(new(27,-18,104+i*.36f));
@@ -187,7 +215,44 @@ public static class AscentChecks
                 lens.transform.rotation=dock.transform.rotation;
                 Shot("Receive"+stage);
                 lens.transform.rotation=rotation;
+                if(stage==1 && !record)
+                {
+                    var first=Object.FindAnyObjectByType<IgnitionThrowable>();
+                    if(data.maxIgnitionAmount!=1 || !GameObject.Find("Module reception"))
+                        throw new Exception("Ignition was not issued during the animation");
+                    var input=typeof(IgnitionThrowable).GetMethod("HandleInput",BindingFlags.Instance|BindingFlags.NonPublic);
+                    input.Invoke(first,new object[]{true,false});
+                    step=16;wait=Time.unscaledTime+.3f;return;
+                }
                 step=stage==1?11:8;wait=Time.unscaledTime+1f;return;
+            }
+            if(step>=16 && step<=19)
+            {
+                var fire=Object.FindAnyObjectByType<IgnitionThrowable>();
+                if(fire.Charging!=(step<19) || GameObject.Find("Module reception"))
+                    throw new Exception("Cast failed to take priority over issue");
+                var plates=Object.FindObjectsByType<MeshRenderer>().Where(r=>r.name=="ThermalPlate")
+                    .OrderByDescending(r=>r.transform.parent.name).ToArray();
+                int count=step==19?0:step-15;
+                var block=new MaterialPropertyBlock();
+                for(int i=0;i<4;i++)
+                {
+                    var part=i==3?Object.FindObjectsByType<MeshRenderer>().Single(r=>r.name=="IgniterTip"):plates[i];
+                    part.GetPropertyBlock(block);
+                    if(!part.enabled || block.GetVector("_Cells").x!=(count>(i%3)?1:0))
+                        throw new Exception("Thermal cell mismatch "+count+" at "+i);
+                }
+                Debug.Log("PASS tip-first charge "+count);
+                if(step==19)
+                {
+                    fire.CancelPreparation();
+                    data.maxIgnitionAmount=fire.ignitionAmount=1;
+                    step=11;wait=Time.unscaledTime+.6f;return;
+                }
+                Shot("Cell"+count);
+                data.maxIgnitionAmount=3;
+                fire.ignitionAmount=count==3?0:count+1;
+                step++;wait=Time.unscaledTime+.215f;return;
             }
             if(step==11)
             {

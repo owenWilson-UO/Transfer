@@ -107,7 +107,7 @@ In **Tools > Transfer > Animation Review**, record LinkLoad for the first grant 
 
 ### Body charge indicators
 
-Use a clean Blender 3.6 scene to run `Tools/ChargeHardware.py`. The FBX contains two wrist devices and one reusable index plate. Preserve the mesh names and Cut UVs. ChargeGlass uses the first coordinate for the metal finish or cell index, and the second for the lens and thermal gradients. ChargeHardware mounts five rigid renderers with one shared material on the existing bones. The index plates light from the tip inward.
+Use a clean Blender 3.6 scene to run `Tools/ChargeHardware.py`. The FBX contains two wrist devices, a reusable heat-resistant index sleeve and a distal focusing aperture. Preserve the mesh names and Cut UVs. ChargeGlass uses the first coordinate for the metal finish or cell index, and the second for the lens and thermal gradients. ChargeHardware mounts six rigid renderers with one shared material on the existing bones. All six parts stay mounted from the first frame, with unpowered glass until the matching unlock. The index plates light from the tip inward. The aperture shares the first cell and never represents an extra charge.
 
 Both forearm meshes have a stepped seat between the sleeve trim and wrist bearing. Run `ManipulatorBuilder.Build()` in Edit Mode after changing the receiver profile. The insert is 26 mm wide in a 27 mm recess centred 19 mm toward the elbow from the hand joint. Parent each insert to the forearm and align its bore to the elbow-to-wrist axis. Transfer uses a fixed 158° mounting angle. The review checks both axes and centres against the animated bones on every meter and socket frame.
 

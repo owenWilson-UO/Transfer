@@ -49,6 +49,13 @@ public static partial class RelayBuilder
         }
         if(stage=="Level2")
         {
+            // The former atrium column stood in the centre of the new approach.
+            var column=GameObject.Find("Environment/castle2/Pillar_A (4)");
+            if(column)
+            {
+                column.transform.position=new(21.52f,column.transform.position.y,97);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(column.transform);
+            }
             var pickup=Object.FindAnyObjectByType<PsylinkAbilityPickup>();
             RetireDisplay(pickup);
             pickup.transform.position=new(23.68f,-16.64f,105.55f);
@@ -102,6 +109,7 @@ public static partial class RelayBuilder
         if(kind==AbilityFX.Effect.Transfer) Accelerator(dock);
         else if(kind==AbilityFX.Effect.Ignition) PottingHouse(dock);
         else LinkLab(dock);
+        ResearchRoom(dock,kind);
         room.SetPositionAndRotation(origin,Quaternion.Euler(0,yaw,0));
         room=floorRoot;
     }
@@ -134,7 +142,6 @@ public static partial class RelayBuilder
         Case("Field chamber",0,1.64f,.51f,3.1f,3.3f,.3f,shell,true).tag="NoWallRun";
         Case("Flux return",0,1.5f,.3f,2.77f,2.69f,.17f,rail);
         Case("Ceiling",0,3.15f,-1.36f,3.35f,.23f,4.08f,shell,true);
-        Case("Service wall",-1.59f,1.5f,-1.36f,.18f,3.06f,4.08f,shell,true);
         for(int k=0;k<4;k++)
         {
             float z=-.12f-k*.93f;
@@ -237,7 +244,6 @@ public static partial class RelayBuilder
         var lavender=new Color(.78f,.58f,1);
         Case("Test cell",0,1.79f,.62f,4.5f,3.6f,.18f,shell,true);
         Case("Canopy",0,3.44f,-1.42f,4.5f,.29f,4.24f,rail,true);
-        Case("Service wall",-2.15f,1.65f,-1.42f,.19f,3.3f,4.24f,shell,true);
         Case("Dark glass",0,1.7f,.437f,3.69f,2.99f,.204f,rubber);
         for(int j=-3;j<=3;j++)
             Part("Test grid",j*.403f,1.512f,.33f,.014f,2.37f,.015f,rail);

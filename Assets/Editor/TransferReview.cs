@@ -578,8 +578,7 @@ public static class TransferReview
         CheckSeat(right,blueMeter.transform);
         void Check(Renderer part,int cap,int count)
         {
-            if(part.enabled!=(cap>0)) throw new Exception($"Visibility mismatch {part.name} at {index}");
-            if(cap<=0) return;
+            if(!part.enabled) throw new Exception($"Missing prototype hardware {part.name} at {index}");
             part.GetPropertyBlock(meterProps);
             var cells=meterProps.GetVector("_Cells");
             if(cells.w!=cap || cells.x!=(count>0?1:0) || cells.y!=(count>1?1:0) || cells.z!=(count>2?1:0))

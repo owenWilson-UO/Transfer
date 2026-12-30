@@ -100,7 +100,6 @@ public sealed class FirstPersonMotion : MonoBehaviour
     IgnitionThrowable ignition;
     PsylinkThrowable link;
     ChargeHardware hardware;
-    float braceletLift;
     PlayerMovement runner;
     LabFoley steps;
     WallRun wall;
@@ -110,12 +109,15 @@ public sealed class FirstPersonMotion : MonoBehaviour
     Quaternion previousView;
     Vector2 lag;
     float receive=-10;
-    bool receiveRight;
-    internal Transform Receive(bool onRight)
+    AbilityFX.Effect module;
+    internal bool Receiving(AbilityFX.Effect kind)=>kind==module && Time.time-receive<1.28f;
+    internal Vector3 IssueContact=>module==AbilityFX.Effect.Transfer?hardware.Port:
+        module==AbilityFX.Effect.Ignition?hardware.Tip.TransformPoint(Vector3.up*.013f):
+        link?.Gesture!=null?link.Gesture.Inlet:left.wrist.position;
+    internal void Receive(AbilityFX.Effect kind)
     {
         receive=Time.time;
-        receiveRight=onRight;
-        return onRight?right.wrist:left.wrist;
+        module=kind;
     }
 
     float inspect=-10;
@@ -402,9 +404,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         // wall contact and held weapon targets.
         if(rightHand)
         {
-            bool installed=transfer.upgradeManagerUI.Tier(UpgradeManagerUI.Ability.Transfer)>0;
-            braceletLift=Approach(braceletLift,installed?1:0,13,dt);
-            p+=new Vector3(-.008f,.025f,.013f)*((1-gait)*braceletLift);
+            p+=new Vector3(-.008f,.025f,.013f)*(1-gait);
         }
         // The free arm braces independently. A cast takes priority and
         // recovers into the current slide, even if it started in midair.
@@ -449,13 +449,43 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float recovery=Ease(.32f,end,age);
         float point=Ease(.064f,.149f,age);
         float tilt=0;
-        if(Time.time-receive<.94f && rightHand==receiveRight && !charging && !action && !arm.active)
+        float issue=0,clasp=0;
+        if(Receiving(module) && rightHand==(module==AbilityFX.Effect.Transfer))
         {
-            float ageIn=Time.time-receive;
-            float receiveWeight=Ease(0,.23f,ageIn)*(1-Ease(.47f,.94f,ageIn))*(1-slide)*(1-Abs(bank));
-            p=Vector3.Lerp(p,new Vector3(.18f*s,-.142f+.025f*Sin(8*ageIn),.336f),receiveWeight);
-            grip=Quaternion.Slerp(grip,Quaternion.Euler(-13,-s*10,s*46)*palm,receiveWeight);
-            fist*=1-receiveWeight;
+            // An action takes over from the sampled pose. Do not resume an
+            // interrupted install on the way back from a quick launch.
+            if(charging || action || arm.active || arm.cancel>0) receive=-10;
+            float a=Time.time-receive;
+            issue=Ease(0,.285f,a)*(1-Ease(.74f,1.21f,a))*(1-slide)*(1-Abs(bank));
+            float reach=Sin(PI*Ease(.04f,.48f,a));
+            float seat=Sin(PI*Ease(.39f,.63f,a));
+            float check=Ease(.43f,.74f,a);
+            Vector3 goal;
+            Quaternion angle;
+            if(rightHand)
+            {
+                // Reach, catch the field at the first capacitor, roll to inspect.
+                goal=new(.164f-.037f*check,-.124f+.037f*reach-.022f*seat,
+                    .352f+.085f*reach-.047f*check);
+                angle=Quaternion.Euler(-16-7*seat,-11-10*check,33+34*check)*palm;
+                clasp=Ease(.305f,.477f,a)*(1-Ease(.61f,.926f,a));
+            }
+            else if(module==AbilityFX.Effect.Ignition)
+            {
+                goal=new(-.216f+.028f*reach,-.189f-.021f*seat+.02f*check,.372f+.052f*reach);
+                angle=Quaternion.AngleAxis(146-75*check-9*seat,Vector3.up);
+            }
+            else
+            {
+                // Hand off to the palm hatch and the existing five-link reveal.
+                goal=new(-.229f,-.166f,.34f);
+                angle=Quaternion.LookRotation(new(.52f,.67f,-.59f),new(.25f,.54f,.85f));
+                issue*=1-Ease(.25f,.51f,a);
+            }
+            p=Vector3.Lerp(p,goal,issue);
+            grip=Quaternion.Slerp(grip,angle,issue);
+            extension=issue*(.19f+.35f*reach);
+            fist*=1-issue;
         }
         if(charging)
         {
@@ -555,6 +585,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         arm.lastGrip=Quaternion.Inverse(view.rotation)*arm.wrist.rotation;
         arm.performance.Articulate(time,drive,fist,brace,slideFingers,glide,weight,held,arm.wind,action?age:-1,
             rightHand?point:Ease(0,.065f,age),recovery,support);
+        if(issue>0) arm.performance.Accept(module,issue*weight,clasp);
         field?.Draw(weight);
         if(rightHand)
         {

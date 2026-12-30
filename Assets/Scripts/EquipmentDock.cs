@@ -11,6 +11,14 @@ public sealed class EquipmentDock : MonoBehaviour
     public Transform[] actuators;
     public TMP_Text indicator;
     public Light taskLight;
+    public Transform sample;
+    public Vector3 travel;
+    Vector3 datum;
+
+    void Awake()
+    {
+        if(sample) datum=sample.localPosition;
+    }
     public Transform Instrument { get; private set; }
     Transform runner,view;
     Effect kind;
@@ -33,7 +41,16 @@ public sealed class EquipmentDock : MonoBehaviour
         Pose(0,0);
     }
 
-    public void Empty()
+    public Transform Issue()
+    {
+        var model=Instrument;
+        if(model) model.SetParent(null,true);
+        Instrument=null;
+        Empty();
+        return model;
+    }
+
+    void Empty()
     {
         taken=true;
         if(Instrument) Destroy(Instrument.gameObject);
@@ -45,6 +62,12 @@ public sealed class EquipmentDock : MonoBehaviour
 
     void Update()
     {
+        if(sample)
+        {
+            float phase=Time.time*(travel.y>0?1.87f:4.19f);
+            sample.localPosition=datum+travel*Sin(phase);
+            if(travel.y>0) sample.localRotation=Quaternion.Euler(0,phase*13,4*Cos(phase));
+        }
         // An already learned pickup deactivates itself during Start.
         if(!taken && !Instrument)
         {

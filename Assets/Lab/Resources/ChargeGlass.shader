@@ -41,6 +41,7 @@ Shader "Transfer/Charge Glass"
                 half rim=pow(1-saturate(dot(v,n)),3);
                 half glint=pow(saturate(dot(n,normalize(sun.direction+v))),22);
                 half3 metal=id< -1.5?half3(.085,.116,.16):id<-.5?half3(.31,.386,.46):half3(.019,.03,.052);
+                if(id<-2.5) metal=id<-3.5?half3(.78,.72,.59):half3(.86,.31,.076);
                 half3 ambient=max(half3(.11,.13,.17),SampleSH(n));
                 half3 shell=metal*(ambient+.32*sun.color*saturate(dot(n,sun.direction)))+
                     (glint*.27+rim*.11)*(id<-.5?1:.3);
@@ -50,7 +51,13 @@ Shader "Transfer/Charge Glass"
                 float u=saturate(p.cut.y);
                 // Cold, sealed sockets have no pilot color until installed.
                 half3 glass=shell*.55+glint*.22+rim*.047;
-                if(cell>_Cells.w) return half4(glass,1);
+                if(cell>_Cells.w)
+                {
+                    // Recessed thermoceramic window, cool even in a bright room.
+                    if(id>6.5) glass=half3(.079,.044,.033)+rim*.108+glint*.12;
+                    else glass+=half3(.014,.023,.031)*sin(3.14159*u);
+                    return half4(glass,1);
+                }
                 half3 light;
                 if(id>6.5)
                 {

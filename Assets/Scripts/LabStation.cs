@@ -161,15 +161,26 @@ public sealed class LabStation : MonoBehaviour
     public static void Pulse(Vector3 point,Effect type)
     {
         var actor=FindAnyObjectByType<TransferThrowable>();
+        bool inRoom=false;
         if(actor && actor.gameObject.scene.name!="Relay07")
         {
+            Transform model=null;
             foreach(var dock in FindObjectsByType<EquipmentDock>())
-                if(dock.pickup && (dock.pickup.transform.position-point).sqrMagnitude<.01f) dock.Empty();
-            if(actor.Motion) StationField.Receive(actor.cam,actor.Motion.Receive(type==Effect.Transfer),type);
+                if(dock.pickup && (dock.pickup.transform.position-point).sqrMagnitude<.01f)
+                {
+                    model=dock.Issue();
+                    inRoom=true;
+                    break;
+                }
+            if(actor.Motion) StationField.Receive(actor.cam,actor.Motion,type,model);
+            else if(model) Destroy(model.gameObject);
             FindAnyObjectByType<WristDisplay>()?.Acquired(type);
         }
-        var signal=type==Effect.Transfer?Effect.Arrival:type==Effect.Psylink?Effect.LinkPulse:Effect.Scorch;
-        Burst(signal,point,Vector3.up,.61f,.32f);
+        if(!inRoom)
+        {
+            var signal=type==Effect.Transfer?Effect.Arrival:type==Effect.Psylink?Effect.LinkPulse:Effect.Scorch;
+            Burst(signal,point,Vector3.up,.61f,.32f);
+        }
         var beep=new GameObject("Pickup latch").AddComponent<AudioSource>();
         beep.clip=Resources.Load<AudioClip>("Cues/Latch");
         beep.pitch=type==Effect.Transfer?1.13f:type==Effect.Ignition?.81f:1;

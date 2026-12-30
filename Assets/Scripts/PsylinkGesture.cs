@@ -107,6 +107,7 @@ internal sealed class PsylinkGesture
 
     // The first pickup demonstrates the new load even away from a target.
     // No synthetic target or gameplay projectile is created for the demo.
+    public Vector3 Inlet=>socket.position+socket.forward*.012f;
     public void Load()=>demoUntil=Time.time+1.28f;
 
     public void Aim(bool ready,Vector3 point,bool loaded)

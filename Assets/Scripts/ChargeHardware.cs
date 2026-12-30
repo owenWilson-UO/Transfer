@@ -10,7 +10,9 @@ internal sealed class ChargeHardware
     readonly IgnitionThrowable fire;
     readonly PsylinkThrowable link;
     readonly Transform view, holder;
-    readonly Renderer band, gauge;
+    readonly Renderer band, gauge, nozzle;
+    public Transform Tip=>nozzle.transform;
+    public Vector3 Port=>band.transform.TransformPoint(bulbs[0]);
     readonly Renderer[] plates=new Renderer[3];
     readonly Material glass;
     readonly MaterialPropertyBlock props=new();
@@ -50,6 +52,12 @@ internal sealed class ChargeHardware
             obj.localPosition=Vector3.up*(length*.5f/Abs(joint.lossyScale.y));
             obj.localScale=Vector3.Scale(obj.localScale,new Vector3(1,(length-.005f)/.02f,1));
             plates[i]=plate;
+            if(i==2)
+            {
+                nozzle=Mount(parts.Find("IgniterTip"),joint);
+                nozzle.transform.localPosition=obj.localPosition;
+                nozzle.transform.localScale=obj.localScale;
+            }
             joint=next;
         }
         for(int i=0;i<3;i++)
@@ -81,14 +89,12 @@ internal sealed class ChargeHardware
         var r=obj.GetComponent<MeshRenderer>();
         r.sharedMaterial=glass;
         r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.enabled=false;
+        r.enabled=true;
         return r;
     }
 
     void Set(Renderer part,int capacity,int available)
     {
-        part.enabled=capacity>0;
-        if(!part.enabled) return;
         props.SetVector(Cells,new Vector4(available>0?1:0,available>1?1:0,available>2?1:0,capacity));
         part.SetPropertyBlock(props);
     }
@@ -110,7 +116,8 @@ internal sealed class ChargeHardware
             previousStock=stock;
             Set(band,blue,ready);
             Set(gauge,purple,free);
-            // Fill from fingertip toward knuckle. Leave uninstalled segments bare.
+            // Insulated cells stay seated even when empty. Fill from the tip.
+            Set(nozzle,orange>0?1:0,heat>0?1:0);
             for(int i=0;i<3;i++) Set(plates[2-i],orange>i?1:0,heat>i?1:0);
         }
         if(heat==0 && ready==0 && free==0) { Hide(); return; }
@@ -119,7 +126,11 @@ internal sealed class ChargeHardware
         for(int i=0;i<3;i++)
         {
             if(i<heat)
-                light.Glow(plates[2-i].transform.position,.024f,new Color(1.9f,.26f,.01f,.49f));
+            {
+                var p=plates[2-i].transform.position;
+                // Place the halo just above the ceramic cage, not inside it.
+                light.Glow(p+(view.position-p).normalized*.016f,.022f,new Color(1.95f,.31f,.018f,.42f));
+            }
             if(i>=ready) continue;
             var point=band.transform.TransformPoint(bulbs[i]);
             light.Glow(point,.021f,new Color(.006f,.44f,2.4f,.68f));
@@ -185,6 +196,7 @@ internal sealed class ChargeHardware
         light.Dispose();
         if(holder) Object.Destroy(holder.gameObject);
         if(glass) Object.Destroy(glass);
+        if(nozzle) Object.Destroy(nozzle.gameObject);
         if(band) Object.Destroy(band.gameObject);
         if(gauge) Object.Destroy(gauge.gameObject);
         foreach(var part in plates) if(part) Object.Destroy(part.gameObject);

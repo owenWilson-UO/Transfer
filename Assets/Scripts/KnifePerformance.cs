@@ -117,6 +117,18 @@ internal sealed class KnifePerformance
         sampled=true;
     }
 
+    public void Accept(AbilityFX.Effect kind,float weight,float clasp)
+    {
+        for(int i=1;i<digits.Length;i++)
+        {
+            if(!digits[i]) continue;
+            var pose=channel.Sample(i,kind==AbilityFX.Effect.Ignition?45:28);
+            if(right) pose=Quaternion.Slerp(pose,channel.Sample(i,25),clasp*(i<=3?.48f:.89f));
+            var joint=digits[i];
+            displayed[i]=joint.localRotation=Quaternion.Slerp(joint.localRotation,pose,weight);
+        }
+    }
+
     public void Suspend(Transform model,Transform view,float height,float forward,float turn)
     {
         if(!model) return;

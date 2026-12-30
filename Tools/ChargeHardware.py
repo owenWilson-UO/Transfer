@@ -6,7 +6,7 @@ from math import sin, cos, pi, radians
 import bpy, bmesh
 
 root = Path(__file__).resolve().parents[1]
-names = ('Capacitors','LinkMeter','ThermalPlate')
+names = ('Capacitors','LinkMeter','ThermalPlate','IgniterTip')
 for name in names:
     old = bpy.data.objects.get(name)
     if old:
@@ -107,7 +107,25 @@ def finger(r,y,a):
 sweep(finger,[(9.7,-10,0,0),(11.73,-10,-2,0),(12.48,-8.95,7,0),
     (12.6,-7.6,7,.12),(12.6,7.6,7,.88),(12.48,8.95,-2,1),
     (11.73,10,0,0),(9.7,10,0,0)],8,pi/8,2*pi+pi/8)
+# Graphite joint breaks, twin copper sealing rings and four ceramic rails.
+# IDs -3 and -4 are passive parts. They never count as another charge.
+for side in (-1,1):
+    y=side*8.15
+    sweep(finger,[(12.1,y-1.38,0,0),(12.88,y-1.38,-3,0),
+        (13.3,y-.82,-3,0),(13.3,y+.82,-2,0),(12.75,y+1.38,0,0),
+        (12.1,y+1.38,0,0)],12)
+for k in range(4):
+    a=k*pi*.5+pi/4
+    sweep(finger,[(11.8,-7.35,0,0),(13.36,-7.35,-4,0),(13.36,7.35,-2,0),
+        (11.8,7.35,0,0)],2,a-.114,a+.114)
 finish(names[2])
+
+# Concentric focusing aperture on the distal phalanx, recessed under the rim.
+sweep(band,[(7.5,8,0,0),(13.7,8,-2,0),(13.7,11.2,-4,0),
+    (11.6,13.7,-3,0),(8.6,13.7,-2,0),(7.5,12.2,0,0)],12)
+sweep(band,[(.02,10,0,0),(8.1,10,7,0),(8.1,12.25,7,.06),
+    (5.8,12.85,7,.25),(.02,12.85,0,.5)],16)
+finish(names[3])
 
 bpy.ops.object.select_all(action='DESELECT')
 for obj in hardware:
