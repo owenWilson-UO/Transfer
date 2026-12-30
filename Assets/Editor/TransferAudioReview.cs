@@ -10,7 +10,7 @@ public sealed class TransferAudioReview : EditorWindow
 {
     const string Root="AudioProduction/";
     const string Context="Transfer.Review.StartScene";
-    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide"};
+    static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump"};
     static readonly string[][] lists={
         new[]{"Facility","Ventilation","Valve","Rail"},
         new[]{"InsideGlass","PedalStudy"},
@@ -21,7 +21,9 @@ public sealed class TransferAudioReview : EditorWindow
         new[]{"SparkTip","Kindle","Crucible","Fracture","Ignition","FireCast","Cinders","Char","FlareHit","Timber","Splinter","Buckle"},
         (from gait in new[]{"Walk","Run"} from room in new[]{"Bay","Hall"}
          from i in Enumerable.Range(0,5) select gait+i+room).ToArray(),
-        new[]{"SlideBay","GlideBay","SettleBay","SlideAir","SlideHall","GlideHall","SettleHall"}};
+        new[]{"SlideBay","GlideBay","SettleBay","SlideAir","SlideHall","GlideHall","SettleHall"},
+        (from action in new[]{"Takeoff","Land"} from room in new[]{"Bay","Hall"}
+         from i in Enumerable.Range(0,3) select action+i+room).ToArray()};
     static readonly Type Util=typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
     const BindingFlags Flags=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
     static readonly MethodInfo Play=Util.GetMethod("PlayPreviewClip",Flags,null,new[]{typeof(AudioClip),typeof(int),typeof(bool)},null);
@@ -40,6 +42,7 @@ public sealed class TransferAudioReview : EditorWindow
     string Decision=>Root+"Review/"+Cue+".decision.txt";
     static string Original(string key)
     {
+        if(key.StartsWith("Land"))return "Assets/Lab/Resources/Foley/"+(key.EndsWith("Hall")?"LandHall":"LandBay")+".wav";
         if(key.StartsWith("Walk") || key.StartsWith("Run") || key=="SlideBay" || key=="SlideHall")
             return "Assets/Lab/Resources/Foley/"+key+".wav";
         if(key=="InsideGlass" || key=="PedalStudy")return "Assets/Audio/Transfer_Theme.mp3";

@@ -5,16 +5,17 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public sealed class LabFoley : MonoBehaviour
 {
-    public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle }
-    const int Steps=5;
+    public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle,Takeoff }
+    const int Steps=5,JumpTakes=3;
     static LabFoley listener;
     readonly AudioSource[] voices=new AudioSource[10];
-    readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Settle+1,Steps,2];
+    readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Takeoff+1,Steps,2];
     AudioSource glide,air;
     AudioClip glideBay,glideHall;
     float slideSpeed;
     readonly System.Random random=new System.Random();
-    int voice,last=-1,side;
+    int voice,lastStep=-1,lastPush=-1,lastLanding=-1,side;
+    float pushedAt=-1,steppedAt=-1;
     float nextProbe,phase,airTime,fallSpeed;
     bool moving;
     Rigidbody body;
@@ -35,12 +36,12 @@ public sealed class LabFoley : MonoBehaviour
         audioRig=TransferAudio.Current;
         if(TryGetComponent<TransferThrowable>(out var blade)) audioRig.Equip(blade);
         foreach(Cue cue in System.Enum.GetValues(typeof(Cue)))
-        for(int variant=0;variant<(IsStep(cue)?Steps:1);variant++)
+        for(int variant=0;variant<Variations(cue);variant++)
         for(int space=0;space<2;space++)
         {
-            string name=cue.ToString()+(IsStep(cue)?variant.ToString():"")+(space==1?"Hall":"Bay");
+            string name=cue.ToString()+(Variations(cue)>1?variant.ToString():"")+(space==1?"Hall":"Bay");
             var path=cue==Cue.Arc?"ControlAudio/Cast":
-                IsStep(cue) || cue==Cue.Shift || cue==Cue.Slide || cue==Cue.Settle
+                IsMovement(cue) || cue==Cue.Shift
                     ?"ControlAudio/"+name:"Foley/"+name;
             var clip=Resources.Load<AudioClip>(path);
             if(clip) bank[(int)cue,variant,space]=clip;
@@ -118,6 +119,16 @@ public sealed class LabFoley : MonoBehaviour
     void OnDestroy() { if(listener==this) listener=null; }
 
     static bool IsStep(Cue cue) => cue==Cue.Walk || cue==Cue.Run;
+    static bool IsMovement(Cue cue) => IsStep(cue) || cue==Cue.Takeoff || cue==Cue.Land || cue==Cue.Slide || cue==Cue.Settle;
+    static int Variations(Cue cue) => IsStep(cue)?Steps:cue==Cue.Takeoff || cue==Cue.Land?JumpTakes:1;
+
+    int Pick(int count,ref int previous)
+    {
+        int index=random.Next(previous<0?count:count-1);
+        if(previous>=0 && index>=previous) index++;
+        previous=index;
+        return index;
+    }
     public static void Emit(Cue cue,float gain=1)
     {
         if(listener) listener.Play(cue,gain);
@@ -149,23 +160,30 @@ public sealed class LabFoley : MonoBehaviour
         int index=0;
         if(step)
         {
-            index=random.Next(0,last<0?Steps:Steps-1);
-            if(last>=0 && index>=last) index++;
-            last=index;
+            index=Pick(Steps,ref lastStep);
+            steppedAt=Time.time;
             side=1-side;
         }
+        else if(cue==Cue.Takeoff)
+        {
+            index=Pick(JumpTakes,ref lastPush);
+            pushedAt=Time.time;
+            if(Time.time-steppedAt<.09f) gain*=.68f;
+        }
+        else if(cue==Cue.Land) index=Pick(JumpTakes,ref lastLanding);
         var clip=bank[(int)cue,index,Hall?1:0];
         if(!clip) return;
         var src=voices[voice];
         voice=(voice+1)%voices.Length;
         var bus=cue==Cue.Shift?TransferAudio.Bus.Teleportation:
-            step || cue==Cue.Land || cue==Cue.Slide || cue==Cue.Settle?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
+            IsMovement(cue)?TransferAudio.Bus.Movement:TransferAudio.Bus.Weapons;
         src.outputAudioMixerGroup=audioRig.Group(bus);
         src.priority=cue==Cue.Shift?24:step?155:80;
         if(cue==Cue.Shift){ audioRig.Displace(); gain*=.9f; }
         if(cue==Cue.Arc) gain*=.87f;
         src.clip=clip;
-        src.pitch=step?.967f+(float)random.NextDouble()*.066f:1;
+        src.pitch=step?.967f+(float)random.NextDouble()*.066f:
+            cue==Cue.Land?Mathf.Lerp(1.04f,.94f,Mathf.InverseLerp(.44f,.94f,gain)):1;
         src.panStereo=step?(side==0?-.12f:.12f):cue==Cue.Arc?.14f:0;
         src.volume=Mathf.Clamp01(gain);
         src.Play();
@@ -186,9 +204,9 @@ public sealed class LabFoley : MonoBehaviour
         }
         else
         {
-            if(grounded && !sliding && airTime>.17f && fallSpeed>3.1f)
+            if(grounded && !sliding && Time.time-pushedAt>.09f && airTime>.17f && fallSpeed>3.1f)
             {
-                Play(Cue.Land,Mathf.Clamp(fallSpeed*.073f,.42f,.91f));
+                Play(Cue.Land,Mathf.Lerp(.44f,.94f,Mathf.InverseLerp(3.1f,11,fallSpeed)));
                 phase=0;
                 moving=true;
             }
@@ -196,7 +214,9 @@ public sealed class LabFoley : MonoBehaviour
         }
         float speed=Mathf.Sqrt(v.x*v.x+v.z*v.z);
         if(sliding && grounded && !body.isKinematic && speed>.35f) slideSpeed=speed;
-        if(!(grounded || wall) || !hasInput || speed<.52f || sliding || crouched)
+        // The impulse precedes the first airborne physics tick. The toe
+        // release already accounts for the last planted foot.
+        if(Time.time-pushedAt<.09f || !(grounded || wall) || !hasInput || speed<.52f || sliding || crouched)
         {
             moving=false;
             return;

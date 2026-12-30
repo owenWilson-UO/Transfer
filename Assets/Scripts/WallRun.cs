@@ -122,6 +122,7 @@ public class WallRun : MonoBehaviour
         var along=Vector3.ProjectOnPlane(rb.linearVelocity,wallNormal);
         along.y=0;
         rb.linearVelocity=along+(Vector3.up+wallNormal)*(wallRunJumpForce*2f);
+        LabFoley.Emit(LabFoley.Cue.Takeoff,.76f);
         Detach(.24f);
     }
 

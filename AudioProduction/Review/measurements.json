@@ -895,5 +895,161 @@
       0.0
     ],
     "seamJump": 0.0014923159033060074
+  },
+  "Takeoff0Bay": {
+    "seconds": 0.2538,
+    "dBTP": -15.5,
+    "LUFS": null,
+    "rmsDB": -31.92,
+    "crestDB": 16.42,
+    "bandPercent": [
+      13.0,
+      68.37,
+      18.62
+    ],
+    "seamJump": 0.0
+  },
+  "Takeoff0Hall": {
+    "seconds": 0.3248,
+    "dBTP": -15.5,
+    "LUFS": null,
+    "rmsDB": -33.19,
+    "crestDB": 17.69,
+    "bandPercent": [
+      7.53,
+      74.72,
+      17.75
+    ],
+    "seamJump": 0.0
+  },
+  "Land0Bay": {
+    "seconds": 0.2938,
+    "dBTP": -14.1,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 13.73,
+    "bandPercent": [
+      70.74,
+      29.0,
+      0.27
+    ],
+    "seamJump": 0.0
+  },
+  "Land0Hall": {
+    "seconds": 0.3648,
+    "dBTP": -12.8,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 14.98,
+    "bandPercent": [
+      69.1,
+      30.63,
+      0.27
+    ],
+    "seamJump": 0.0
+  },
+  "Takeoff1Bay": {
+    "seconds": 0.2496,
+    "dBTP": -15.5,
+    "LUFS": null,
+    "rmsDB": -32.77,
+    "crestDB": 17.27,
+    "bandPercent": [
+      14.9,
+      76.97,
+      8.13
+    ],
+    "seamJump": 0.0
+  },
+  "Takeoff1Hall": {
+    "seconds": 0.3206,
+    "dBTP": -15.5,
+    "LUFS": null,
+    "rmsDB": -33.51,
+    "crestDB": 18.01,
+    "bandPercent": [
+      15.14,
+      76.56,
+      8.31
+    ],
+    "seamJump": 0.0
+  },
+  "Land1Bay": {
+    "seconds": 0.3106,
+    "dBTP": -12.3,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 15.5,
+    "bandPercent": [
+      71.07,
+      28.79,
+      0.15
+    ],
+    "seamJump": 0.0
+  },
+  "Land1Hall": {
+    "seconds": 0.3816,
+    "dBTP": -12.0,
+    "LUFS": null,
+    "rmsDB": -28.38,
+    "crestDB": 16.38,
+    "bandPercent": [
+      72.11,
+      27.73,
+      0.15
+    ],
+    "seamJump": 0.0
+  },
+  "Takeoff2Bay": {
+    "seconds": 0.2339,
+    "dBTP": -16.4,
+    "LUFS": null,
+    "rmsDB": -31.0,
+    "crestDB": 14.62,
+    "bandPercent": [
+      39.79,
+      55.93,
+      4.28
+    ],
+    "seamJump": 0.0
+  },
+  "Takeoff2Hall": {
+    "seconds": 0.3049,
+    "dBTP": -15.5,
+    "LUFS": null,
+    "rmsDB": -31.19,
+    "crestDB": 15.69,
+    "bandPercent": [
+      30.26,
+      64.6,
+      5.15
+    ],
+    "seamJump": 0.0
+  },
+  "Land2Bay": {
+    "seconds": 0.3026,
+    "dBTP": -13.0,
+    "LUFS": null,
+    "rmsDB": -27.8,
+    "crestDB": 14.81,
+    "bandPercent": [
+      73.54,
+      23.67,
+      2.79
+    ],
+    "seamJump": 0.0
+  },
+  "Land2Hall": {
+    "seconds": 0.3736,
+    "dBTP": -12.0,
+    "LUFS": null,
+    "rmsDB": -27.88,
+    "crestDB": 15.88,
+    "bandPercent": [
+      68.2,
+      27.98,
+      3.81
+    ],
+    "seamJump": 0.0
   }
 }

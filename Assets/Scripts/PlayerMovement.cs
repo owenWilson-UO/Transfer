@@ -246,6 +246,7 @@ public class PlayerMovement : MonoBehaviour
     {
         rb.linearVelocity = new Vector3 (rb.linearVelocity.x, 0, rb.linearVelocity.z);
         rb.AddForce(transform.up * jumpForce, ForceMode.Impulse);
+        LabFoley.Emit(LabFoley.Cue.Takeoff,.81f);
     }
 
     public void SlowMotion()

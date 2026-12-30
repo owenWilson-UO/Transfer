@@ -77,6 +77,14 @@ The Steps tab compares five walks and five runs in each of the bay and hall. All
 
 Run `python Tools/Audio/steps.py` after production to rebuild [the walk-to-sprint audition](AudioProduction/Review/RobotFootsteps.wav). It uses the stride rates for 4 and 11 units per second, fixed take order, and the same gain for both banks. It omits random pitch and player mixer settings. Relative to the original Foley bank the walk in the bay dropped 10.8 dB RMS and the sprint in the hall dropped 13.1 dB RMS.
 
+### Takeoff and landing
+
+Treat the robot's feet as articulated hardware with padded soles. SoftStride and QuietSoles carry the load against the floor. TreadBrush follows the toe as it releases. A filtered AlloySole click suggests the joint opening. On landing, two contacts spaced 54–64 ms apart absorb the weight, followed by a muted HeelPlate catch. The existing footstep source ledger covers all five recordings.
+
+Use the Jump tab in Tools > Transfer > Audio Review for three variations per action in each room. The Land entries can also play the archived landing. Rebuild with `python Tools/Audio/produce.py --publish Takeoff0Bay Takeoff0Hall Land0Bay Land0Hall Takeoff1Bay Takeoff1Hall Land1Bay Land1Hall Takeoff2Bay Takeoff2Hall Land2Bay Land2Hall` and run `python Tools/Audio/verify.py`.
+
+Test a standing jump, a running jump, a wall push and a drop. Only a successful push should make the toe sound. Check that the last sprint step and the takeoff do not double up. A fall longer than 170 ms with downward speed above 3.1 units per second qualifies for a landing outside a slide. The gain increases and pitch lowers with speed up to 11 units per second. All these cues share the Movement mixer group.
+
 ### Sliding
 
 Use the Slide tab in Tools > Transfer > Audio Review. SlideBay and SlideHall play the initial weight transfer. Their Original buttons play the previous full slide for reference. Glide is the continuous steel contact, SlideAir is the wind layer and Settle is the foot plate returning to the floor. Audition the loops at several rates. The gameplay mix runs them together at reduced gain.
