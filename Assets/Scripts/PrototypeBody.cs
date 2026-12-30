@@ -17,7 +17,8 @@ public sealed class PrototypeBody : MonoBehaviour
     readonly Transform[] legs=new Transform[8];
     readonly Transform[] elbows=new Transform[2];
     Transform hips,head,view,frame;
-    float slide,plant;
+    float plant;
+    MoveCamera tracking;
     PlayerMovement player;
     SkinnedMeshRenderer visible,caster;
 
@@ -40,6 +41,7 @@ public sealed class PrototypeBody : MonoBehaviour
         var model=runner.gameObject.AddComponent<PrototypeBody>();
         model.player=runner;
         model.view=camera;
+        model.tracking=camera.GetComponentInParent<MoveCamera>();
         model.frame=body.transform.parent;
         animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
         model.Bind(animator,l,r,suit,shadow);
@@ -157,22 +159,29 @@ public sealed class PrototypeBody : MonoBehaviour
         // physical capsule height for compression instead, with a seated
         // slide and a planted squat. Preserve the authored running stride.
         float low=player.Compression;
-        if(player.isSliding) slide=1;
-        else slide=Mathf.MoveTowards(slide,0,Time.deltaTime*7);
-        float down=Mathf.SmoothStep(0,1,low);
+        float slide=tracking?tracking.SlidePose:player.isSliding?1:0;
+        float down=Mathf.Max(slide,Mathf.SmoothStep(0,1,low));
         // Give the old leg clip time to exit its lifted-foot crouch.
         plant=Mathf.Max(down,Mathf.MoveTowards(plant,0,Time.deltaTime*3.5f));
         var ground=player.transform.position-up;
-        var hip=Vector3.Lerp(hips.position,ground+up*Mathf.Lerp(.34f,.216f,slide)
-            -forward*Mathf.Lerp(.206f,.136f,slide),down);
+        // Recline behind the hips and carry the knees forward, keeping the
+        // seated pelvis in front of the eye while the boots lead the slide.
+        var hip=Vector3.Lerp(hips.position,ground+up*Mathf.Lerp(.34f,.217f,slide)
+            +forward*Mathf.Lerp(-.206f,.218f,slide)+right*(slide*.054f),down);
         var spine=Vector3.Slerp((head.position-hips.position).normalized,
-            (up+forward*Mathf.Lerp(.19f,-.51f,slide)).normalized,down);
+            (up+forward*Mathf.Lerp(.19f,-1.17f,slide)).normalized,down);
         // A low frame rate can leave the tracking camera behind the
         // rigidbody on a sprint. Maintain clearance without moving the eye.
         float look=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,.95f,-view.forward.y));
         float clearance=Vector3.Dot(view.position-hip,forward);
         float front=Mathf.Max(0,Vector3.Dot(spine,forward))*.47f;
-        hip-=forward*(Mathf.Max(0,.24f+front-clearance)*look);
+        // During recovery the standing animation can put the chest through
+        // the near plane before the camera catches up. Keep the collar back.
+        float seated=slide*down;
+        float margin=Mathf.Lerp(.21f,.24f,look)+front;
+        float recovery=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.32f,plant));
+        float retreat=Mathf.Max(0,margin-clearance)*Mathf.Max(look,recovery);
+        hip-=forward*retreat*(1-seated);
         var lean=Quaternion.FromToRotation(up,spine)*frame.rotation;
         joints[0].SetPositionAndRotation(hip,lean);
         Vector3 rib=hip+spine*.26f;
@@ -191,10 +200,11 @@ public sealed class PrototypeBody : MonoBehaviour
             var ankle=foot+sole*new Vector3(0,.023f,.026f);
             if(plant>0)
             {
-                float reach=Mathf.Lerp(i==0?.088f:-.052f,i==0?.616f:.451f,slide);
-                var planted=ground+right*(sign*.171f)+up*.133f+forward*reach;
+                float reach=Mathf.Lerp(i==0?.088f:-.052f,i==0?.995f:.887f,slide);
+                var planted=ground+right*(sign*.171f+.115f*slide)+up*.133f+forward*reach;
                 // Roll the boots from flat to heel contact for the slide.
                 planted-=up*(.032f*slide);
+                planted-=forward*retreat*(1-seated)*slide;
                 var axis=planted-thigh;
                 var pole=Vector3.ProjectOnPlane(up+forward*.75f+right*(sign*.43f),axis).normalized;
                 var bend=Vector3.Lerp(thigh,planted,.518f)+pole*Mathf.Sqrt(Mathf.Max(.001f,.147f-axis.sqrMagnitude*.25f));

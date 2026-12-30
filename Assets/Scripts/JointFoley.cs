@@ -12,7 +12,7 @@ internal sealed class JointFoley
         public Vector3 previous,velocity;
         public Quaternion rotation;
         public bool initialized,loaded;
-        public float ready;
+        public float effort;
 
         public float Sample(float dt,bool hand)
         {
@@ -31,20 +31,21 @@ internal sealed class JointFoley
             {
                 initialized=true;
                 loaded=false;
+                effort=0;
                 velocity=Vector3.zero;
                 return 0;
             }
             var speed=delta/dt;
-            bool reverse=Vector3.Dot(velocity,speed)<0;
-            velocity=Vector3.Lerp(velocity,speed,1-Mathf.Exp(-dt*34));
-            // Include wrist rotation when the hand flips in place.
-            float effort=velocity.magnitude+(hand?.0011f*turn/dt:0);
+            velocity=Vector3.Lerp(velocity,speed,1-Mathf.Exp(-dt*25));
+            // Smooth the magnitude across reversals. Mid-stride changes of
+            // direction shouldn't repeatedly start the motor from rest.
+            float target=speed.magnitude+(hand?.0011f*turn/dt:0);
+            float rate=target>effort?24:12;
+            effort=Mathf.Lerp(effort,target,1-Mathf.Exp(-dt*rate));
             float threshold=hand?.34f:1.15f;
-            if(reverse || effort<threshold*.57f) loaded=false;
-            if(loaded || effort<threshold || Time.time<ready) return 0;
-            loaded=true;
-            ready=Time.time+(hand?.21f:.26f);
-            return effort;
+            if(effort<threshold*.65f) loaded=false;
+            else if(effort>=threshold) loaded=true;
+            return loaded?effort:0;
         }
     }
 
@@ -77,7 +78,7 @@ internal sealed class JointFoley
             voice.minDistance=1.95f;
             voice.maxDistance=9;
             voice.dopplerLevel=0;
-            voice.reverbZoneMix=hand?.26f:.45f;
+            voice.reverbZoneMix=hand?.12f:.2f;
             voice.priority=170;
             voice.outputAudioMixerGroup=movement;
             drives[i]=new Drive{joint=joint,basis=hand?view:joint.parent,voice=voice};
@@ -93,8 +94,8 @@ internal sealed class JointFoley
 
     public void Follow(float dt)
     {
-        // Opposing limbs usually accelerate together. Only voice the stronger
-        // onset of the pair, with a slight bias toward the advancing limb.
+        // Sample both limbs even during the hold. The other side can fade in
+        // over the release of a stroke without cutting off its neighbour.
         for(int family=0;family<2;family++)
         {
             bool hand=family==0;
@@ -106,10 +107,9 @@ internal sealed class JointFoley
                 if(d==null) continue;
                 float effort=d.Sample(dt,hand);
                 if(d.velocity.z>0) effort*=1.12f;
-                if(effort>best){best=effort;pick=d;}
+                if(effort>best && !d.voice.isPlaying){best=effort;pick=d;}
             }
-            if(pick==null || Time.time<ready[family] || pick.voice.isPlaying) continue;
-            ready[family]=Time.time+(hand?.18f:.22f);
+            if(pick==null || Time.time<ready[family]) continue;
             int last=previous[family];
             int take=random.Next(last<0?Takes:Takes-1);
             if(last>=0 && take>=last) take++;
@@ -117,14 +117,17 @@ internal sealed class JointFoley
             var source=pick.voice;
             source.clip=clips[family,take];
             float load=hand?Mathf.InverseLerp(.32f,1.8f,best):Mathf.InverseLerp(1,4,best);
-            source.pitch=.92f+.19f*load+(pick.velocity.z>0?.04f:-.04f);
-            source.volume=hand?.16f+.19f*load:.16f+.18f*load;
-            if(source.clip) source.Play();
+            source.pitch=.96f+.08f*load+(pick.velocity.z>0?.015f:-.015f);
+            source.volume=hand?.025f+.026f*load:.022f+.023f*load;
+            if(!source.clip) continue;
+            ready[family]=Time.time+.58f*source.clip.length/source.pitch;
+            source.Play();
         }
     }
 
     public void Stop()
     {
+        ready[0]=ready[1]=0;
         foreach(var d in drives)
             if(d!=null && d.voice){d.initialized=false;d.voice.Stop();}
     }

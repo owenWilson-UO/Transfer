@@ -442,13 +442,13 @@ public sealed class FirstPersonMotion : MonoBehaviour
         // The free arm braces independently. A cast takes priority and
         // recovers into the current slide, even if it started in midair.
 
-        float slideFingers=0;
+        float slideFingers=0,skimFloor=0;
         if(guardPhase>0)
         {
             float sweep=rightHand?Ease(0,1,guardPhase):Ease(0,.62f,guardPhase);
             float settle=Exp(-Max(0,slideAge-.30f)*6);
             Vector3 guard=rightHand?
-                new Vector3(.107f-.014f*settle,-.126f+.01f*settle,.313f):
+                new Vector3(.449f-.015f*settle,-.125f+.018f*settle,.386f):
                 new Vector3(-.369f,-.435f,.275f);
             guard+=new Vector3(-.002f*lag.y,.003f*breath+.001f*lag.x,.003f*drift);
             // Looking straight down during a slide puts the knees between
@@ -462,6 +462,25 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 slideFingers=Ease(.06f,.86f,guardPhase);
                 brace*=1-sweep;
                 drive=Lerp(drive,.39f,sweep);
+            }
+            else if(runner.isGrounded)
+            {
+                // Work in the floor plane so looking around cannot swing the
+                // palm through the deck. Lift on ledges and on slide jumps.
+                var across=Vector3.ProjectOnPlane(view.right,Vector3.up).normalized;
+                var along=Vector3.Cross(across,Vector3.up);
+                // Tuck the brace alongside the hip for a steep downward view.
+                var origin=view.position-across*.594f+along*Lerp(.667f+.021f*settle,.29f,tuck);
+                if(Physics.Raycast(origin,Vector3.down,out var hit,1.25f,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
+                    hit.rigidbody!=body && hit.normal.y>.58f)
+                {
+                    skimFloor=sweep*Ease(.38f,.88f,guardPhase+.25f*(runner.isSliding?1:0));
+                    var axis=Vector3.ProjectOnPlane(along+across*.39f,hit.normal);
+                    var flat=Quaternion.LookRotation(-hit.normal,axis)*Quaternion.AngleAxis(12,Vector3.right);
+                    p=Vector3.Lerp(p,view.InverseTransformPoint(hit.point+hit.normal*.057f),skimFloor);
+                    grip=Quaternion.Slerp(grip,Quaternion.Inverse(view.rotation)*flat,skimFloor);
+                }
             }
         }
         // Keep the last contact pose through push-off. Each arm blends
@@ -619,17 +638,18 @@ public sealed class FirstPersonMotion : MonoBehaviour
             grip=Quaternion.Slerp(grip,arm.releaseRotation,support);
         }
         var field=!rightHand && link && link.isActiveAndEnabled ? link.Gesture : null;
-        float braceWeight=Max(glide,support);
+        float contactWeight=Max(glide,skimFloor);
+        float braceWeight=Max(contactWeight,support);
         field?.Pose(ref p,ref grip,ref extension,ref braceWeight,charging || action || arm.cancel>0);
         arm.hasPose=true;
         arm.lastPoint=p;
-        float planted=charging || action || arm.cancel>0?glide*(1-support):glide;
+        float planted=contactWeight*(1-support);
         p.x*=Lerp(Min(1,lens.aspect/1.55f),1,planted);
         // Maintain elbow support through the first frame of a summon.
         // Finger blending still uses the independent weapon clock.
         arm.Reach(view,p,grip,extension,weight,braceWeight,drive);
         arm.lastGrip=Quaternion.Inverse(view.rotation)*arm.wrist.rotation;
-        arm.performance.Articulate(time,drive,fist,brace,slideFingers,glide,weight,held,arm.wind,action?age:-1,
+        arm.performance.Articulate(time,drive,fist,brace,slideFingers,contactWeight,weight,held,arm.wind,action?age:-1,
             point,recovery,support);
         if(issue>0) arm.performance.Accept(module,issue*weight,clasp);
         field?.Draw(weight);

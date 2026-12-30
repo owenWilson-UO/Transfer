@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
+[DefaultExecutionOrder(50)] // Read the current capsule height before the arm and body solves.
 public class MoveCamera : MonoBehaviour
 {
     [SerializeField] Transform cameraPosition;
@@ -11,6 +12,8 @@ public class MoveCamera : MonoBehaviour
     LabFoley steps;
     PlayerMovement runner;
     Vector2 bob;
+    float slideDip;
+    internal float SlidePose => Mathf.SmoothStep(0,1,slideDip);
     float roll;
     Vector3 restPosition;
     Quaternion restRotation;
@@ -35,12 +38,24 @@ public class MoveCamera : MonoBehaviour
         RenderPipelineManager.endCameraRendering -= EndView;
         RestoreView();
         bob = Vector2.zero;
+        slideDip = 0;
         roll = 0;
     }
 
     void Update()
     {
-        transform.position = cameraPosition.position - Vector3.up*(runner?runner.EyeDrop:0);
+        // Lower the eye into the seated pose without tilting aim or changing the capsule.
+        bool sliding=runner && runner.isSliding;
+        slideDip=Mathf.MoveTowards(slideDip,sliding?1:0,Time.deltaTime*(sliding?7:5));
+        float drop=Mathf.Max(runner?runner.EyeDrop:0,1.065f*SlidePose);
+        // The pitched camera boom already lowers the lens. Leave room for
+        // the thighs when the player looks down over their knees.
+        if(lens && slideDip>0)
+        {
+            float look=Mathf.InverseLerp(.1f,.95f,-lens.transform.forward.y);
+            drop-=.48f*SlidePose*Mathf.SmoothStep(0,1,look);
+        }
+        transform.position=cameraPosition.position-Vector3.up*drop;
     }
 
     void LateUpdate()

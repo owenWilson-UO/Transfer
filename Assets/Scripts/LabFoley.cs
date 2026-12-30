@@ -8,6 +8,8 @@ public sealed class LabFoley : MonoBehaviour
 {
     public enum Cue { Walk,Run,Slide,Land,Arc,Shift,Pull,Clamp,Heat,Burn,Slow,Release,Settle,Takeoff }
     const int Steps=5,JumpTakes=3;
+    // Leave room for weapon and traversal cues without changing player preferences.
+    const float MovementTrim=.5f;
     const int FloorTakes=3;
     const int FloorCount=(int)FootstepSurface.Kind.Rubber+1;
     readonly AudioClip[,] responses=new AudioClip[FloorCount,FloorTakes];
@@ -167,8 +169,8 @@ public sealed class LabFoley : MonoBehaviour
             air.pitch=Mathf.Lerp(air.pitch,.91f+.16f*t,weight);
         }
         float contact=Mathf.InverseLerp(.35f,4,speed);
-        glide.volume=Mathf.MoveTowards(glide.volume,contact*(.32f+.29f*t),dt*11);
-        air.volume=Mathf.MoveTowards(air.volume,.56f*t*t,dt*10);
+        glide.volume=Mathf.MoveTowards(glide.volume,MovementTrim*contact*(.32f+.29f*t),MovementTrim*dt*11);
+        air.volume=Mathf.MoveTowards(air.volume,MovementTrim*.56f*t*t,MovementTrim*dt*10);
         if(speed<=0 && glide.volume==0 && air.volume==0) StopSlide();
     }
 
@@ -314,7 +316,7 @@ public sealed class LabFoley : MonoBehaviour
                 response=responses[floor,Pick(FloorTakes,ref lastResponse[floor])];
             if(response) gain*=TreadGain(LastSurface);
         }
-        src.volume=Mathf.Clamp01(gain);
+        src.volume=Mathf.Clamp01(gain)*(movement?MovementTrim:1);
         src.Play();
         // Share the tread's pan, pitch and bus. The steel joint ring stays
         // in the original room-specific clip at every surface transition.
