@@ -20,7 +20,7 @@ public sealed class WakeSequence : MonoBehaviour
     public Renderer sleeper, selection;
     public Light chamberLight, confirmation;
     public Material live, accepted;
-    public AudioClip machinery, score, transmission, press, rebound, visorOnline, systemsOnline;
+    public AudioClip machinery, score, transmission, press, rebound, visorOnline;
     AudioSource music, voice;
     bool pressed;
     float acceptedAt;
@@ -130,7 +130,6 @@ public sealed class WakeSequence : MonoBehaviour
             for(int i=0;i<mats.Length;i++) if(mats[i].name=="Glass") mats[i]=live;
             sleeper.sharedMaterials=mats;
             menu.speaker.PlayOneShot(visorOnline);
-            voice.PlayOneShot(systemsOnline);
         }
         float open=Cue(t,15.25f,1.68f);
         float rise=Cue(t,13.31f,.66f);
@@ -169,8 +168,7 @@ public sealed class WakeSequence : MonoBehaviour
         else if(t<15.25f)
         {
             Shot(new(.26f,1.92f,7.92f),new(.016f,2.016f,8.34f),new(0,1.995f,8.965f),Cue(t,11.55f,4.34f),31);
-            if(t<13.53f) Dialogue("","");
-            else Dialogue("POD 07     /     SYSTEM","P7. Systems online.");
+            Dialogue("","");
         }
         else if(t<19.34f)
         {
@@ -178,7 +176,6 @@ public sealed class WakeSequence : MonoBehaviour
             Shot(new(-.07f,1.69f,7.57f),new(.49f,1.33f,5.52f),new(0,Lerp(1.74f,1.68f,pull),9),pull,44);
             if(t>=15.55f)
                 Dialogue("W-03     /     PRIVATE CHANNEL",t<17.86f?"They haven't tested you yet.":"Let's keep it that way.");
-            else Dialogue("POD 07     /     SYSTEM","P7. Systems online.");
         }
         else if(t<23.35f)
         {

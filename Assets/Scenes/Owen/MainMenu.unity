@@ -95298,7 +95298,6 @@ MonoBehaviour:
   press: {fileID: 8300000, guid: 1f9b19578c4c41eca2b84026c9fa03a8, type: 3}
   rebound: {fileID: 8300000, guid: 2f9a265b51f0441195e6f399a26413e5, type: 3}
   visorOnline: {fileID: 8300000, guid: 852188c472c94ba09cf23d31841a6f5b, type: 3}
-  systemsOnline: {fileID: 8300000, guid: 5d91cd398bbb4d969567a7b12990ff99, type: 3}
 --- !u!4 &1378978491
 Transform:
   m_ObjectHideFlags: 0

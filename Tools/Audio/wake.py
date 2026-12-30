@@ -32,7 +32,7 @@ def region(x, start, end, ramp=.004):
 # Level individual phrases and trim the mouth noise between transmissions.
 dry = read('KestrelVO').mean(axis=1)
 vo = np.zeros_like(dry)
-# Leave the visor and facility announcement clear of the private channel.
+# Leave room for the motor to spin up before W-03 resumes.
 for a, b, start in [(.45,3.82,.45),(4.12,6.62,4.12),(8.35,9.98,8.35),(10.23,11.87,10.23),
                     (12.22,14.61,15.55),(15.81,17.63,17.86),(18.78,20.93,19.48),
                     (21.28,23.08,21.55),(23.36,25.97,23.36)]:
@@ -79,20 +79,33 @@ gain = np.interp(time, [0,.24,1.6,3.8,5.9,6.8,7.9,8.3,9.7,12.2,13.1,13.65,14.6,1
                  [0,.65,.58,.84,.8,.85,.31,.36,.79,.78,.38,.42,.84,.88,.62,.8,.63,.64,.65,.53,0])
 save('WakeScore', score*gain[:,None])
 
-# The relay snaps shut on the visor frame. Pull the motor down as the
-# facility announces the unit ID, keeping both voices on the dialogue bus.
-relay = region(read('BootRelay').mean(axis=1), 2.993, 4.86)
-relay *= np.interp(np.arange(len(relay))/rate, [0,.22,.45,1.1,1.86],
-                   [.59,.59,.26,.2,0])
-save('VisorOnline', relay)
+def startup():
+    # The relay closes on the first lit frame. Align the steel resonance
+    # with its second contact, pitched up to carry on smaller speakers.
+    t = np.arange(round(2.12*rate)) / rate
+    relay = region(read('BootRelay').mean(axis=1), 2.993, 5.113)
+    piston = read('Piston').mean(axis=1)
+    strike = np.interp((t-.096)*rate*1.36+.044*rate, np.arange(len(piston)), piston, left=0)
+    contact = relay + .63*strike
 
-# Shorten the pause between "P seven" and "systems online".
-facility = read('FacilityVO').mean(axis=1)
-notice = np.concatenate((np.zeros(round(.23*rate)), region(facility,.117,.89),
-                         region(facility,1.135,2.31)))
-notice *= .075 / np.mean(notice*notice)**.5
-notice[683:] += .12*notice[:-683]
-save('SystemsOnline', .74*np.tanh(notice/.73))
+    # Accelerate the fan recording to a steady whine as the head lifts.
+    # Keep its centre solid in mono.
+    motor = read('Vent')[:4*rate]
+    speed = np.interp(t, [0,.18,.45,.78,1.08,2.12], [.32,.49,1.29,1.73,1.81,1.79])
+    position = np.cumsum(speed)
+    spin = np.column_stack([np.interp(position, np.arange(len(ch)), ch) for ch in motor.T])
+    spin = .42*spin + .58*spin.mean(axis=1, keepdims=True)
+    gain = np.interp(t, [0,.08,.32,.79,1.1,1.48,1.87,2.12], [0,0,3.4,5.6,4.3,3.2,1.5,0])
+
+    # The neck ratchet engages under load and seats as the visor steadies.
+    servo = region(read('WakeMechanisms').mean(axis=1), 6.64, 8.15)
+    i = round(.32*rate)
+    contact[i:i+len(servo)] += .69*servo
+    mix = contact[:,None] + spin*gain[:,None]
+    return .86*np.tanh(mix*1.38)
+
+
+save('VisorOnline', startup())
 
 # The switch strokes are played by the actual contact in WakeSequence.
 foley = read('WakeMechanisms').mean(axis=1)

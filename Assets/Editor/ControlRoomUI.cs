@@ -161,7 +161,6 @@ public static partial class ControlRoom
         menu.opening.press=Sound("ReleaseDown");
         menu.opening.rebound=Sound("ReleaseUp");
         menu.opening.visorOnline=Sound("VisorOnline");
-        menu.opening.systemsOnline=Sound("SystemsOnline");
         menu.opening.live=blue;
         Set();
         menu.worker.PreviewSeat();
