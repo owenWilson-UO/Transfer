@@ -80,25 +80,29 @@ gain = np.interp(time, [0,.24,1.6,3.8,5.9,6.8,7.9,8.3,9.7,12.2,13.1,13.65,14.6,1
 save('WakeScore', score*gain[:,None])
 
 def startup():
-    # WakeSequence lights the eyes at 13.30 and finishes the lift at 13.97.
-    t = np.arange(round((13.97-13.30)*rate)) / rate
-    relay = region(read('BootRelay').mean(axis=1), 2.993, 3.313)
-    contact = np.zeros_like(t)
-    contact[:len(relay)] = relay * np.interp(t[:len(relay)], [0,.095,.18,.32], [1.45,1.45,.45,0])
+    # Eye contact at 13.30, full charge at the top of the lift (13.97).
+    core = region(read('PowerCore').mean(axis=1), .012, 1.092)
+    t = np.arange(len(core)) / rate
+    body = core * np.interp(t, [0,.14,.27,.68,.85,1.02], [1.22,1.22,.53,.65,.45,0])
 
-    # Pitch and level follow the neck accelerating and braking.
-    motor = read('Vent')[:2*rate]
-    speed = np.interp(t, [0,.12,.32,.45,.61,.67], [.75,1.32,2.38,2.42,1.52,1.18])
-    position = np.cumsum(speed)
-    spin = np.column_stack([np.interp(position, np.arange(len(ch)), ch) for ch in motor.T])
-    spin = .42*spin + .58*spin.mean(axis=1, keepdims=True)
-    gain = np.interp(t, [0,.06,.18,.32,.46,.58,.645], [0,1.6,5.7,7.2,6.3,3.2,0])
+    # Shift a copy of the low electrical hum up into the speaker range.
+    # The rising harmonics level out with the head and decay in place.
+    spectrum = np.fft.fft(core)
+    hz = np.fft.fftfreq(len(core), 1/rate)
+    hum = np.fft.ifft(spectrum * np.interp(hz, [35,55,96,125], [0,1,1,0]))
+    phase = np.unwrap(np.angle(hum))
+    rise = np.clip((t-.07)/.61, 0, 1)
+    shift = 56 + 228*rise*rise*(3-2*rise)
+    angle = phase + np.cumsum(shift)*(2*np.pi/rate)
+    charge = .70*np.sin(angle) + .30*np.sin(2*angle+.4) + .13*np.sin(3*angle+.85)
+    charge += .56*np.sin(.51*angle) + .23*np.sin(2.07*angle + .18*np.sin(phase))
+    charge *= np.interp(t, [0,.09,.2,.53,.67,.77,.92,1.075], [0,0,.064,.121,.136,.095,.04,0])
 
-    # A single catch at the end of travel.
-    catch = region(read('WakeMechanisms').mean(axis=1), 7.93, 8.03)
-    contact[-len(catch):] += 1.55*catch
-    mix = contact[:,None] + spin*gain[:,None]
-    return .86*np.tanh(mix*1.38)
+    # Retain just the airy sweep from the visor recording.
+    air = read('VisorStart')[round(.058*rate):round(.058*rate)+len(t)]
+    air -= np.roll(air, 5, axis=0)
+    air *= np.interp(t, [0,.06,.24,.67,.84,1.06], [0,1.65,4.7,5.9,3.6,0])[:,None]
+    return .86*np.tanh(((body+charge)[:,None]+air)*1.52)
 
 
 save('VisorOnline', startup())
