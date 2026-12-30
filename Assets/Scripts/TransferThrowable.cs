@@ -138,7 +138,7 @@ public class TransferThrowable : MonoBehaviour
         wake?.Tick();
         if (!gripModel) return;
         if(!Available || upgradeManagerUI.isOpen || upgradeManagerUI.isPaused) CancelPreparation();
-        bool show=isPreparingThrow && Available;
+        bool show=(isPreparingThrow || (Motion && Motion.Inspecting)) && Available;
         if(gripModel.activeSelf!=show) gripModel.SetActive(show);
     }
 

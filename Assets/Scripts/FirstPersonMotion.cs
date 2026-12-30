@@ -128,7 +128,21 @@ public sealed class FirstPersonMotion : MonoBehaviour
     }
 
     float inspect=-10;
-    public void CheckGlove()=>inspect=Time.time;
+    bool fromInspect;
+    public bool Inspecting=>Time.time-inspect<KnifePerformance.InspectDuration;
+
+    void Update()
+    {
+        if(UnityEngine.InputSystem.Keyboard.current?.fKey.wasPressedThisFrame!=true ||
+            Time.timeScale<=0 || Inspecting || !transfer || !transfer.Available ||
+            !transfer.GripModel || !transfer.GripModel.parent.gameObject.activeInHierarchy ||
+            transfer.isPreparingThrow || transfer.upgradeManagerUI.isOpen ||
+            transfer.upgradeManagerUI.isPaused || right.active || runner.isSliding ||
+            Time.time-right.released<.32f+settings.recoveryDuration) return;
+        if(module==AbilityFX.Effect.Transfer) receive=-10;
+        inspect=Time.time;
+        fromInspect=false;
+    }
     bool runningTakeoff;
     float carry;
     float lastCycle, stride, sprint, slide, bank, crouch, rise, landing, fall, slideAge;
@@ -166,6 +180,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
     public void Release(bool isRight,Vector3 spawn,Vector3 velocity)
     {
         var arm=isRight?right:left;
+        if(isRight && Inspecting) { fromInspect=true; inspect=-10; }
         arm.Snapshot();
         arm.released=Time.time;
         arm.windAtRelease=arm.wind;
@@ -212,6 +227,8 @@ public sealed class FirstPersonMotion : MonoBehaviour
     void OnDisable()=>CancelHands();
     public void CancelHands()
     {
+        inspect=-10;
+        fromInspect=false;
         if(transfer) transfer.CancelPreparation();
         if(ignition) ignition.CancelPreparation();
         if(link) link.Gesture?.Clear();
@@ -339,6 +356,15 @@ public sealed class FirstPersonMotion : MonoBehaviour
         float duration=rightHand?.54f:.72f;
         float end=.32f+settings.recoveryDuration;
         charging&=ready;
+        if(rightHand)
+        {
+            if(!ready || runner.isSliding) inspect=-10;
+            if(charging && !arm.active)
+            {
+                fromInspect=Inspecting;
+                inspect=-10;
+            }
+        }
         if(!ready && (rightHand?transfer.TransferLockout:ignition.IgnitionLockout))
         {
             age=10; arm.released=-10;
@@ -438,14 +464,6 @@ public sealed class FirstPersonMotion : MonoBehaviour
             (rightHand?-.167f:-.217f)+.045f*rise,.348f+.036f*rise),floatWeight);
         grip=Quaternion.Slerp(grip,Quaternion.Euler(-13-6*rise,-s*9,s*18)*palm,floatWeight);
         float support=0,extension=0;
-        if(rightHand)
-        {
-            if(charging || action || gait>.3f) inspect=-10;
-            float check=Ease(0,.32f,time-inspect)*(1-Ease(.61f,1.04f,time-inspect));
-            p+=new Vector3(-.12f,.137f,.035f)*check;
-            grip=Quaternion.Euler(-21*check,-8*check,29*check)*grip;
-            brace=Max(brace,check);
-        }
         // At the steepest downward angles bring empty hands forward
         // of the knees instead of burying the fingers in the thigh plates.
         float squat=runner.Compression*Ease(.76f,.99f,-view.forward.y)*(1-guardPhase);
@@ -673,6 +691,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
             p=Vector3.Lerp(p,arm.releasePoint,support);
             grip=Quaternion.Slerp(grip,arm.releaseRotation,support);
         }
+        float inspection=rightHand && Inspecting?time-inspect:-1;
+        if(inspection>=0)
+            KnifePerformance.InspectReach(inspection,ref p,ref grip,ref support);
         var field=!rightHand && link && link.isActiveAndEnabled ? link.Gesture : null;
         float contactWeight=Max(glide,skimFloor);
         float braceWeight=Max(contactWeight,support);
@@ -695,11 +716,14 @@ public sealed class FirstPersonMotion : MonoBehaviour
             if(action && spin>.2f && spin<.74f)
                 spin=Min(.74f,spin+age*(.54f/.195f));
             arm.performance.Place(knife,spin,weight,view,roll,bladePitch);
+            if(inspection>=0) arm.performance.Inspect(knife,view,inspection);
+            else if(fromInspect && (charging || action))
+                arm.performance.JoinFlip(knife,view,action?arm.heldAtRelease+age:held);
         }
         else arm.performance.Suspend(knife,view,
             settings.hoverDistance+settings.hoverAmplitude*Sin(time*3.45f),tilt,
             action?arm.windAtRelease:arm.wind);
-        arm.fx?.Tick(arm.performance,held,action?age:-1,charging);
+        arm.fx?.Tick(arm.performance,held,action?age:-1,charging,inspection,rightHand && fromInspect);
     }
 
     static Vector3 Curve(Vector3 a,Vector3 b,Vector3 c,Vector3 d,float t)

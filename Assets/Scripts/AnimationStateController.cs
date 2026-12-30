@@ -196,13 +196,10 @@ public class AnimationStateController : MonoBehaviour
             );
         }
 
-        if (inspectButton != null && inspectButton.action.triggered && tt.transferAmount > 0 && !tt.isPreparingThrow)
+        if (!tt.Motion && inspectButton != null && inspectButton.action.triggered &&
+            tt.transferAmount > 0 && !tt.isPreparingThrow && !tt.HasActiveTransfer)
         {
-            if (!tt.HasActiveTransfer)
-            {
-                if(tt.Motion) tt.Motion.CheckGlove();
-                else Trigger("Inspect");
-            }
+            Trigger("Inspect");
         }
     }
     

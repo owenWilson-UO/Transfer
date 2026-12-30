@@ -17,7 +17,7 @@ internal sealed class SummonFX
     readonly GameObject emitter;
     static readonly int Stage=Shader.PropertyToID("_Stage"),Erosion=Shader.PropertyToID("_Erosion");
     internal float Discharge { get; private set; }
-    float previous;
+    float previous,inspectBuild;
     bool active;
 
     public SummonFX(Transform knife,Transform camera,bool electric,SummonSettings config)
@@ -82,8 +82,15 @@ internal sealed class SummonFX
     }
     static float Ease(float a,float b,float x)=>SmoothStep(0,1,InverseLerp(a,b,x));
     static float Random01(float seed)=>Repeat(Sin(seed*24.723f+9.1f)*17252.93f,1);
-    public void Tick(KnifePerformance hand,float t,float age,bool held)
+    public void Tick(KnifePerformance hand,float t,float age,bool held,float inspection=-1,bool carried=false)
     {
+        bool inspecting=inspection>=0;
+        if(inspecting)
+        {
+            held=true;
+            t=Mathf.Min(inspection,KnifePerformance.InspectDuration-inspection)*.72f;
+            inspectBuild=t;
+        }
         if(!held && (age<0 || age>.32f))
         {
             if(active) Clear();
@@ -95,8 +102,9 @@ internal sealed class SummonFX
         float start=arc?.047f:.272f;
         // Keep a contiguous coating even at the slowest materialization setting.
         float formedAt=Min(duration-(arc?.026f:.116f),start+(arc?.064f:.195f)/tune.materializationSpeed);
-        float build=Ease(start,formedAt,t);
-        float peel=Ease(Max(arc?.106f:.49f,formedAt),duration,t);
+        float materialTime=carried && held?t+inspectBuild:t;
+        float build=Ease(start,formedAt,materialTime);
+        float peel=Ease(Max(arc?.106f:.49f,formedAt),duration,materialTime);
         if(held)
         {
             coat.enabled=build>0 && peel<1;
@@ -106,14 +114,14 @@ internal sealed class SummonFX
             props.SetVector(Stage,new Vector4(build,peel,arc?1:0,arc?tune.electricalIntensity:tune.magmaIntensity));
             props.SetVector(Erosion,new Vector4(tune.dissolveDirection,tune.dissolveNoise,Time.time,tune.emissiveStrength));
             coat.SetPropertyBlock(props);
-            for(int i=0;i<7;i++)
+            for(int i=carried?3:0;!inspecting && i<7;i++)
             {
                 float at=arc?ArcCues[i]:FireCues[i];
                 if(previous<=at && t>at) audio.Channel(arc,i);
             }
         }
         else if(previous<=.115f && age>.115f) audio.Channel(arc,8);
-        previous=held?t:age;
+        previous=inspecting?0:held?t:age;
         float energy=held?(arc?1-.78f*Ease(.13f,.25f,t):Ease(.078f,.134f,t)*(1-.74f*peel)):
             1-Ease(.115f,.295f,age);
         var tip=hand.Tip;

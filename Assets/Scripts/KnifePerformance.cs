@@ -2,7 +2,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 // Camera-relative staging only. No rigidbody or secondary knife is created.
-internal sealed class KnifePerformance
+internal sealed partial class KnifePerformance
 {
     public static readonly Quaternion Right=Quaternion.LookRotation(
         new Vector3(-.76f,0,-.65f),new Vector3(-.65f,.19f,.76f));
@@ -47,6 +47,7 @@ internal sealed class KnifePerformance
         Transform End(string d)=>wrist.Find(prefix+d+"1/"+prefix+d+"2/"+prefix+d+"3");
         index=End("Index");
         thumb=End("Thumb");
+        if(right) { middle=End("Middle"); ring=End("Ring"); }
         snapshot=new Quaternion[pose.bones.Length];
         displayed=new Quaternion[snapshot.Length];
         var bones=wrist.GetComponentsInChildren<Transform>(true);
