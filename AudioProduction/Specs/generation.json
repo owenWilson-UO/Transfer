@@ -199,5 +199,19 @@
     "caption": {
       "description": "Isolated sound effect recorded with a contact microphone directly on a miniature precision electric gearmotor from a laboratory robot arm. Six smooth articulated motor rotations, alternating forward and reverse, each lasts about three quarters of a second. Soft steady electric whir with very fine closely spaced gear teeth rolling smoothly, gentle changes in gear speed, clean coast into silence. Intimate detailed mechanical texture, like motorized camera lens focus under a padded jacket. Completely dry, no whooshing, no air, no room or background, no impacts, no music, no voices."
     }
+  },
+  "Transduction": {
+    "seconds": 104,
+    "seed": 749207,
+    "caption": {
+      "description": "Original instrumental electronic score for a first person traversal game in a vast abandoned research facility with pristine glass, white steel and illuminated indoor gardens. 96 bpm in D minor, 4/4. Spare, suspended, quietly exhilarating. Immediate signature three note motif on a dark felted metallic key with soft delayed answering notes. Deep rounded analog synth ostinato pulses like a runner's heartbeat below warm slowly breathing suspended chords. Wispy bowed glass harmonics. Gradually add a delicate syncopated filtered sequencer and minimal soft percussive texture, a brief luminous harmonic lift, then return smoothly to the opening D pedal and repeating pulse. Leave lots of open space for footsteps and game sounds. No vocals, no heavy beat, no climactic drop. Seamless underscore with a continuous beginning and end for looping."
+    }
+  },
+  "CoolantBank": {
+    "seconds": 24,
+    "seed": 749208,
+    "caption": {
+      "description": "Clean stereo field recording of the interior of an automated cooling plant heard from a white steel observation walkway. Two large electric coolant circulation pumps running steadily under load behind thick glass. Gentle rhythmic movement of real liquid inside jacketed metal pipes. Low softly oscillating motor resonance, very faint irregular fine water trickle and a subtle valve tension creak. Diffuse restrained ambience with a stable level and small organic fluctuations throughout. Continuous loop handles at the beginning and end. No music, no people, no hiss, no alarms or sudden impacts."
+    }
   }
 }

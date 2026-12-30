@@ -12,8 +12,8 @@ public sealed class TransferAudioReview : EditorWindow
     const string Context="Transfer.Review.StartScene";
     static readonly string[] tabs={"Room","Music","Console","Transition","Knives","Shift","Ignition","Steps","Slide","Jump","Floors","Servos"};
     static readonly string[][] lists={
-        new[]{"Facility","Ventilation","Valve","Rail"},
-        new[]{"InsideGlass","PedalStudy"},
+        new[]{"Facility","Ventilation","Valve","Rail","Circulation","PressureBleed","CellIndex","ShuttleBrake"},
+        new[]{"InsideGlass","OpenCircuit","PedalStudy"},
         new[]{"HoverA","HoverB","HoverC","SelectA","SelectB","SelectC","Back","ReturnB"},
         new[]{"Traverse","Start","StartB"},
         new[]{"Ignition","EmberB","Electrical","Flip","FlipB","Catch","Cast","CastB"},

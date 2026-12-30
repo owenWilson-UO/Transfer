@@ -9,8 +9,9 @@ public sealed class TransferAudioImport : AssetPostprocessor
         if(!assetPath.StartsWith(Folder)) return;
         var importer=(AudioImporter)assetImporter;
         var settings=importer.defaultSampleSettings;
-        bool music=assetPath.EndsWith("/InsideGlass.wav");
-        bool bed=music || assetPath.EndsWith("/Ventilation.wav") || assetPath.EndsWith("/Facility.wav");
+        bool music=assetPath.EndsWith("/InsideGlass.wav") || assetPath.EndsWith("/OpenCircuit.wav");
+        bool bed=music || assetPath.EndsWith("/Ventilation.wav") || assetPath.EndsWith("/Facility.wav")
+            || assetPath.EndsWith("/Circulation.wav");
         settings.loadType=music?AudioClipLoadType.Streaming:
             bed?AudioClipLoadType.CompressedInMemory:AudioClipLoadType.DecompressOnLoad;
         settings.compressionFormat=bed?AudioCompressionFormat.Vorbis:AudioCompressionFormat.PCM;

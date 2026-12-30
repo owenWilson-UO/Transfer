@@ -24,7 +24,7 @@ for key,r in recipes.items():
     if r['publish']:
         assert (lab/'Selected'/filename).read_bytes()==p.read_bytes()==(out/filename).read_bytes(),key
         meta=(out/(filename+'.meta')).read_text()
-        lt=2 if key=='InsideGlass' else 1 if key in ('Facility','Ventilation') else 0
+        lt=2 if key in ('InsideGlass','OpenCircuit') else 1 if key in ('Facility','Ventilation','Circulation') else 0
         assert f'loadType: {lt}' in meta and 'forceToMono: 0' in meta,key
 assert set(p.stem for p in out.glob('*.wav'))=={k for k,v in recipes.items() if v['publish']}
 print(len(specs),'sources,',len(recipes),'candidates,',sum(r['publish'] for r in recipes.values()),'published. Verification passed.')

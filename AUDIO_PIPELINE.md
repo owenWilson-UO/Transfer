@@ -96,6 +96,21 @@ For a new floor, add **Footstep Surface** to its collider object or an ancestor 
 
 Under **Tools > Transfer > Audio Review > Floors**, select a take and compare the same hall footfall with and without its response. Play mix auditions the isolated floor layer. To rebuild all takes, run `python Tools/Audio/produce.py --publish` and `python Tools/Audio/verify.py`. The source ledger and generation briefs cover HollowDeck, GridTread and SafetyPane. The rubber treatment reuses the tread recordings.
 
+### Gameplay ambience and Open Circuit
+
+Listen in **Tools > Transfer > Audio Review** under Room and Music. In Play Mode, stand still in the tutorial, pass the pump cabinets by the slide, then run along the suspended cells. The distant room tone should stay audible between footsteps. Air and coolant swell gradually near vents and pumps. Listen for a soft pressure release and a smaller metallic latch from the equipment as you pass. In Relay, trigger the service shuttle and listen for the rail movement followed by a brake at the stopping position.
+
+LabSoundscape starts with LabFoley. It reuses the room probe and scans the scene once for named equipment. Keep the equipment names in its constructor in sync with the scene builders when changing props. Facility, Ventilation and Circulation run independently on Ambience at randomized offsets. PressureBleed and CellIndex share one positional voice with a minimum 2.5 seconds between events. Rail and ShuttleBrake have their own moving voice. Both route to Environmental Effects and fall silent at 17 metres.
+
+Open Circuit is a single streamed 100-second loop on Music. The tutorial begins at the opening, Levels 1–3 enter at 10, 30 and 60 seconds, and Relay starts at 40 seconds. Sustained horizontal speed opens the low-pass filter and gently raises the music. Stopping eases it back down. Pause softens the music and ambience. Check that returning to the menu leaves only the menu mix.
+
+The original Sound takes Transduction and CoolantBank supply the score and pump bed. The equipment cues reuse the project's Pressure, Coil, Piston, Induction and Blade recordings. See the generation briefs, source ledger and mix recipes under AudioProduction. Rebuild and check with
+
+```powershell
+python Tools/Audio/produce.py --publish OpenCircuit Circulation PressureBleed CellIndex ShuttleBrake
+python Tools/Audio/verify.py
+```
+
 ### Limb motors and room response
 
 Use **Tools > Transfer > Audio Review > Servos** with **Loop audition** to inspect the four wrist and four knee loops dry. Judge the timing in Play Mode. Each loop combines continuous travel and fine gear movement from separate parts of PrecisionDrive with a softened mechanical texture from WristDrive. Keep the brake and hard stops out of the cuts. Reserve Slipstream for sliding. All layers are original Sound generations. Generation prompts, source hashes and per-take EQ, timing and layer levels live in the same ledgers as the floor responses.

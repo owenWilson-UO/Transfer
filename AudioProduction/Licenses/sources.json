@@ -178,5 +178,17 @@
     "sha256": "1cc03c4f69e0fa7e2a3953a290f419f3b377209b2e51bc6c795f3a4e44b14608",
     "brief": "Specs/generation.json#PrecisionDrive",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "Transduction": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "c7e11db7abb848cda41764c83c60d57b2fb9673a70acc9fe431e4657b065d397",
+    "brief": "Specs/generation.json#Transduction",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "CoolantBank": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "a766b43efb327f83870cdf75e88d8dbf700e84c9aec866f2ddbe86f9554374e3",
+    "brief": "Specs/generation.json#CoolantBank",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

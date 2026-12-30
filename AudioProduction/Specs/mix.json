@@ -1108,5 +1108,146 @@
       ["PrecisionDrive", 6.216, 6.573, 1.0224, 0, -13, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
       ["WristDrive", 5.104, 5.2919, 0.556, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
+  },
+  "OpenCircuit": {
+    "profile": "score",
+    "peak": -8,
+    "rms": -22.5,
+    "publish": true,
+    "crossfade": 0.36,
+    "layers": [
+      [
+        "Transduction",
+        0,
+        100.36,
+        1,
+        0,
+        -3,
+        "bass=f=125:g=-6.5,equalizer=f=430:t=q:w=1:g=1.8,equalizer=f=2100:t=q:w=1:g=-1.4"
+      ]
+    ]
+  },
+  "Circulation": {
+    "profile": "room",
+    "peak": -13,
+    "rms": -27,
+    "publish": true,
+    "crossfade": 2.1,
+    "layers": [
+      [
+        "CoolantBank",
+        0.36,
+        23.56,
+        1,
+        0,
+        -3,
+        "highpass=f=72,lowpass=f=3920"
+      ]
+    ]
+  },
+  "PressureBleed": {
+    "profile": "room",
+    "peak": -11,
+    "rms": -27,
+    "publish": true,
+    "layers": [
+      [
+        "Pressure",
+        2.565,
+        3.883,
+        0.78,
+        0,
+        -5,
+        "lowpass=f=2340,afade=t=out:st=0.68:d=0.95"
+      ],
+      [
+        "Coil",
+        3.45,
+        3.75,
+        0.63,
+        0.014,
+        -11,
+        "lowpass=f=1750"
+      ],
+      [
+        "Piston",
+        0.118,
+        1.285,
+        1.08,
+        0.035,
+        -14,
+        "lowpass=f=460"
+      ]
+    ]
+  },
+  "CellIndex": {
+    "profile": "room",
+    "peak": -12,
+    "rms": -27,
+    "publish": true,
+    "layers": [
+      [
+        "Coil",
+        0.612,
+        0.952,
+        0.66,
+        0,
+        -6,
+        "lowpass=f=2550"
+      ],
+      [
+        "Induction",
+        1.475,
+        2.34,
+        0.68,
+        0.035,
+        -10,
+        "lowpass=f=2750,afade=t=in:d=0.09,afade=t=out:st=0.32:d=0.89"
+      ],
+      [
+        "Blade",
+        3.2,
+        3.55,
+        0.68,
+        0.23,
+        -14,
+        "lowpass=f=2150"
+      ]
+    ]
+  },
+  "ShuttleBrake": {
+    "profile": "room",
+    "peak": -10,
+    "rms": -24,
+    "publish": true,
+    "layers": [
+      [
+        "Piston",
+        0.018,
+        1.33,
+        1.43,
+        0,
+        -5,
+        "highpass=f=93,lowpass=f=1250"
+      ],
+      [
+        "Blade",
+        0.38,
+        0.83,
+        0.63,
+        0.03,
+        -7,
+        "lowpass=f=2330"
+      ],
+      [
+        "Coil",
+        7.31,
+        7.67,
+        0.77,
+        0.11,
+        -10,
+        "lowpass=f=1800"
+      ]
+    ]
   }
 }

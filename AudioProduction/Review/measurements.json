@@ -1350,5 +1350,70 @@
       3.89
     ],
     "seamJump": 0.0006833411753177643
+  },
+  "OpenCircuit": {
+    "seconds": 100.0,
+    "dBTP": -9.0,
+    "LUFS": -22.4,
+    "rmsDB": -22.5,
+    "crestDB": 13.54,
+    "bandPercent": [
+      86.77,
+      13.22,
+      0.01
+    ],
+    "seamJump": 0.00047720223665237427
+  },
+  "Circulation": {
+    "seconds": 21.1,
+    "dBTP": -13.7,
+    "LUFS": -25.4,
+    "rmsDB": -27.0,
+    "crestDB": 13.34,
+    "bandPercent": [
+      50.94,
+      49.03,
+      0.02
+    ],
+    "seamJump": 0.0024861469864845276
+  },
+  "PressureBleed": {
+    "seconds": 1.6898,
+    "dBTP": -11.0,
+    "LUFS": -24.5,
+    "rmsDB": -28.03,
+    "crestDB": 17.03,
+    "bandPercent": [
+      22.78,
+      74.99,
+      2.23
+    ],
+    "seamJump": 0.0
+  },
+  "CellIndex": {
+    "seconds": 1.3071,
+    "dBTP": -11.9,
+    "LUFS": -29.6,
+    "rmsDB": -36.61,
+    "crestDB": 24.61,
+    "bandPercent": [
+      0.2,
+      93.43,
+      6.36
+    ],
+    "seamJump": 0.0
+  },
+  "ShuttleBrake": {
+    "seconds": 0.9175,
+    "dBTP": -10.0,
+    "LUFS": -24.0,
+    "rmsDB": -25.94,
+    "crestDB": 15.94,
+    "bandPercent": [
+      56.88,
+      42.83,
+      0.29
+    ],
+    "seamJump": 0.0
   }
 }

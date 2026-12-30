@@ -22,6 +22,7 @@ public sealed class LabFoley : MonoBehaviour
     Transform field,view;
     WallRun wallRun;
     JointFoley joints;
+    LabSoundscape lab;
     AudioReverbZone room;
     float size,enclosure,targetSize,targetEnclosure,firstReturn;
     readonly AudioClip[,,] bank=new AudioClip[(int)Cue.Takeoff+1,Steps,2];
@@ -120,6 +121,7 @@ public sealed class LabFoley : MonoBehaviour
     void Start()
     {
         if(view) joints=new JointFoley(transform.root,view,audioRig.Group(TransferAudio.Bus.Movement),random);
+        if(view) lab=new LabSoundscape(field,view,audioRig);
         Probe();
         UpdateRoom(1);
     }
@@ -151,6 +153,7 @@ public sealed class LabFoley : MonoBehaviour
             joints?.Follow(Time.deltaTime);
         }
         else joints?.Stop();
+        lab?.Mix(size,enclosure,body.linearVelocity);
         float speed=slideSpeed;
         slideSpeed=0;
         if(speed<=0 && !glide.isPlaying) return;
@@ -190,13 +193,18 @@ public sealed class LabFoley : MonoBehaviour
         glide.volume=air.volume=slideSpeed=0;
     }
 
-    void OnEnable() { if(room) room.enabled=true; }
+    void OnEnable()
+    {
+        if(room) room.enabled=true;
+        lab?.Resume();
+    }
     void OnDisable()
     {
         if(glide && air) StopSlide();
         if(room) room.enabled=false;
         foreach(var foot in contacts) if(foot) foot.Stop();
         joints?.Stop();
+        lab?.Stop();
     }
     void OnDestroy()
     {
