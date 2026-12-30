@@ -80,28 +80,25 @@ gain = np.interp(time, [0,.24,1.6,3.8,5.9,6.8,7.9,8.3,9.7,12.2,13.1,13.65,14.6,1
 save('WakeScore', score*gain[:,None])
 
 def startup():
-    # Eye contact at 13.30, full charge at the top of the lift (13.97).
+    # The visor lights at 13.30. Keep the first contact and a little of
+    # the original electrical buzz beneath the rising tone.
     core = region(read('PowerCore').mean(axis=1), .012, 1.092)
     t = np.arange(len(core)) / rate
-    body = core * np.interp(t, [0,.14,.27,.68,.85,1.02], [1.22,1.22,.53,.65,.45,0])
+    body = core * np.interp(t, [0,.14,.27,.68,.85,1.02], [1.22,1.22,.29,.18,.09,0])
 
-    # Shift a copy of the low electrical hum up into the speaker range.
-    # The rising harmonics level out with the head and decay in place.
-    spectrum = np.fft.fft(core)
-    hz = np.fft.fftfreq(len(core), 1/rate)
-    hum = np.fft.ifft(spectrum * np.interp(hz, [35,55,96,125], [0,1,1,0]))
-    phase = np.unwrap(np.angle(hum))
-    rise = np.clip((t-.07)/.61, 0, 1)
-    shift = 56 + 228*rise*rise*(3-2*rise)
-    angle = phase + np.cumsum(shift)*(2*np.pi/rate)
-    charge = .70*np.sin(angle) + .30*np.sin(2*angle+.4) + .13*np.sin(3*angle+.85)
-    charge += .56*np.sin(.51*angle) + .23*np.sin(2.07*angle + .18*np.sin(phase))
-    charge *= np.interp(t, [0,.09,.2,.53,.67,.77,.92,1.075], [0,0,.064,.121,.136,.095,.04,0])
+    # Glide up four semitones, settling as the head reaches the top at 13.97.
+    # Keep the overtones locked to the same glide for smaller speakers.
+    rise = np.clip((t-.12)/.55, 0, 1)
+    pitch = 82.4 * 2**((4/12)*rise*rise*(3-2*rise))
+    angle = np.cumsum(pitch)*(2*np.pi/rate)
+    charge = np.sin(angle) + .64*np.sin(2*angle+.4) + .39*np.sin(3*angle+.85)
+    charge += .23*np.sin(4*angle+1.7) + .12*np.sin(6*angle+.2)
+    charge *= np.interp(t, [0,.09,.2,.53,.67,.77,.92,1.075], [0,0,.101,.139,.15,.116,.054,0])
 
-    # Retain just the airy sweep from the visor recording.
+    # Keep the visor transient, then let its bright sweep sit behind the hum.
     air = read('VisorStart')[round(.058*rate):round(.058*rate)+len(t)]
     air -= np.roll(air, 5, axis=0)
-    air *= np.interp(t, [0,.06,.24,.67,.84,1.06], [0,1.65,4.7,5.9,3.6,0])[:,None]
+    air *= np.interp(t, [0,.06,.24,.67,.84,1.06], [0,1.4,.52,.62,.34,0])[:,None]
     return .86*np.tanh(((body+charge)[:,None]+air)*1.52)
 
 
