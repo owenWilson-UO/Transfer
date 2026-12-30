@@ -80,27 +80,23 @@ gain = np.interp(time, [0,.24,1.6,3.8,5.9,6.8,7.9,8.3,9.7,12.2,13.1,13.65,14.6,1
 save('WakeScore', score*gain[:,None])
 
 def startup():
-    # The relay closes on the first lit frame. Align the steel resonance
-    # with its second contact, pitched up to carry on smaller speakers.
-    t = np.arange(round(2.12*rate)) / rate
-    relay = region(read('BootRelay').mean(axis=1), 2.993, 5.113)
-    piston = read('Piston').mean(axis=1)
-    strike = np.interp((t-.096)*rate*1.36+.044*rate, np.arange(len(piston)), piston, left=0)
-    contact = relay + .63*strike
+    # WakeSequence lights the eyes at 13.30 and finishes the lift at 13.97.
+    t = np.arange(round((13.97-13.30)*rate)) / rate
+    relay = region(read('BootRelay').mean(axis=1), 2.993, 3.313)
+    contact = np.zeros_like(t)
+    contact[:len(relay)] = relay * np.interp(t[:len(relay)], [0,.095,.18,.32], [1.45,1.45,.45,0])
 
-    # Accelerate the fan recording to a steady whine as the head lifts.
-    # Keep its centre solid in mono.
-    motor = read('Vent')[:4*rate]
-    speed = np.interp(t, [0,.18,.45,.78,1.08,2.12], [.32,.49,1.29,1.73,1.81,1.79])
+    # Pitch and level follow the neck accelerating and braking.
+    motor = read('Vent')[:2*rate]
+    speed = np.interp(t, [0,.12,.32,.45,.61,.67], [.75,1.32,2.38,2.42,1.52,1.18])
     position = np.cumsum(speed)
     spin = np.column_stack([np.interp(position, np.arange(len(ch)), ch) for ch in motor.T])
     spin = .42*spin + .58*spin.mean(axis=1, keepdims=True)
-    gain = np.interp(t, [0,.08,.32,.79,1.1,1.48,1.87,2.12], [0,0,3.4,5.6,4.3,3.2,1.5,0])
+    gain = np.interp(t, [0,.06,.18,.32,.46,.58,.645], [0,1.6,5.7,7.2,6.3,3.2,0])
 
-    # The neck ratchet engages under load and seats as the visor steadies.
-    servo = region(read('WakeMechanisms').mean(axis=1), 6.64, 8.15)
-    i = round(.32*rate)
-    contact[i:i+len(servo)] += .69*servo
+    # A single catch at the end of travel.
+    catch = region(read('WakeMechanisms').mean(axis=1), 7.93, 8.03)
+    contact[-len(catch):] += 1.55*catch
     mix = contact[:,None] + spin*gain[:,None]
     return .86*np.tanh(mix*1.38)
 
