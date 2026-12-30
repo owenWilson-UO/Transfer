@@ -103,5 +103,40 @@
     "caption": {
       "description": "Sound effect, a hand held propane blowtorch burning continuously at low flow. Close stereo field recording, detailed steady airy gas jet sound and fine warm trembling flame texture with little uneven tongues of fire moving in the draft. A soft hot breath. Steady from first to last sample. No motor, rumble, switching, voices, or music."
     }
+  },
+  "QuietSoles": {
+    "seconds": 12,
+    "seed": 83174,
+    "caption": {
+      "description": "Dry isolated real footsteps Foley, pristine studio recording. A single person walks in soft rubber soled trainers across smooth sealed concrete. Ten unhurried, clearly separated gentle footfalls, a second of stillness between steps. Quiet padded rubber contact with a short soft brush of the tread. Varied natural heel and toe weight. Light athletic gait. Microphones one metre above floor. No hard heel clicks, metal, squeaks, gravel, bass boost, room reverb, other sounds, voices or music."
+    }
+  },
+  "SoftStride": {
+    "seconds": 10,
+    "seed": 83180,
+    "caption": {
+      "description": "Close dry film Foley session. One light agile runner in flexible padded athletic shoes jogging across a solid clean matte indoor sports floor. A series of many soft fast steps, naturally varying, slight shoe fabric flex, compact muted sole impacts with a little air, restrained and understated. Dry acoustic booth, feet only, clean background. No stomping, no exaggerated low end, no squeaking or hard clacking. No music or speech."
+    }
+  },
+  "TreadBrush": {
+    "seconds": 10,
+    "seed": 281557,
+    "caption": {
+      "description": "Professional dry foley recording for a stealth game. A person gently shuffling sneaker soles on smooth stone indoors. Light fabric and soft brushed rubber sounds in a sequence of delicate short soft sliding scuff sounds, separated with gaps. Close perspective. The foot glides a few centimetres over the floor then lifts, very little weight, airy friction with a faint clothing rustle. No voices, music, hard impacts, shoe squeaks or heavy footsteps."
+    }
+  },
+  "AlloySole": {
+    "seconds": 9,
+    "seed": 83682,
+    "caption": {
+      "description": "Isolated dry game Foley, realistic metal footsteps on a hard polished concrete floor. A compact human-sized biped robot taking measured natural walking steps. Bare articulated brushed steel feet, a small rounded metal heel lands followed closely by a quieter forefoot plate setting down. Clear little steel contact and very short muted metallic resonance, shoe-like weight and rhythm. Many clean distinct steps spaced evenly, studio silence between contacts. Understated close perspective. No servo whine, cartoon noises, huge stomps, background, voices or music."
+    }
+  },
+  "HeelPlate": {
+    "seconds": 9,
+    "seed": 83109,
+    "caption": {
+      "description": "Studio prop Foley library recording, dry and intimate. A foley artist sets a solid machined steel block firmly down flat onto a hard stone workbench, lifts it, and repeats with slightly different pressure every second. Short tactile small metallic clunks, rounded body, a faint bright ring immediately damped by the hand. Many separate impacts with clear quiet gaps. No scraping, no rattling, no long bell tones, no room echo, music or voices."
+    }
   }
 }

@@ -88,5 +88,35 @@
     "sha256": "809db887fc51bdc8066634bb3115e5d9d8ead4743609f8f45f98ec50a0fa7627",
     "brief": "Specs/generation.json#Burner",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "QuietSoles": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "40639e9160c7a870d0f4ace0d5a14c9a6c851a5f10600c6d59754cef51c8a5e3",
+    "brief": "Specs/generation.json#QuietSoles",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "SoftStride": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "492afe4ddb8c3b5cbf9bf421a7298b987914d58e004c1668cff780d21df2bbba",
+    "brief": "Specs/generation.json#SoftStride",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "TreadBrush": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "5c299081cd271c7d7218e6920ebd123134d06daa33dc6d8d315fe18eaa30c285",
+    "brief": "Specs/generation.json#TreadBrush",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "AlloySole": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "c105a89e73f96f928c0edfdbecfd71747bda9dd6d76e5f77d41fbc90fad1d399",
+    "brief": "Specs/generation.json#AlloySole",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "HeelPlate": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "a42495cae67dfd10670b062f83261ac2422fc699aa490430b8ffb86e6bcd83d7",
+    "brief": "Specs/generation.json#HeelPlate",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

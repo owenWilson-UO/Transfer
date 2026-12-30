@@ -539,5 +539,205 @@
       ["Embers", 2.02, 2.73, 1.21, 0, -5],
       ["Burner", 0, 0.72, 1.47, 0, -6, "afade=t=out:st=0.13:d=0.34"]
     ]
+  },
+  "Walk0Bay": {
+    "profile": "treadBay", "peak": -18, "publish": true,
+    "layers": [
+      ["SoftStride", 2.486, 2.674, 0.96, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 0.308, 0.49, 0.85, 0.07, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.44, 0.57, 1.02, 0.016, -18, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 0.133, 0.369, 1.02, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 0.369, 0.52, 1.037, 0.065, -11, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk0Hall": {
+    "profile": "treadHall", "peak": -18, "publish": true,
+    "layers": [
+      ["SoftStride", 2.486, 2.674, 0.96, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 0.308, 0.49, 0.85, 0.07, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.44, 0.57, 1.02, 0.016, -18, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 0.133, 0.369, 1.02, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 0.369, 0.52, 1.037, 0.065, -11, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk1Bay": {
+    "profile": "treadBay", "peak": -18.55, "publish": true,
+    "layers": [
+      ["SoftStride", 3.071, 3.259, 1.02, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 2.393, 2.575, 0.83, 0.058, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.895, 1.09, 1.02, 0.021, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 3.898, 4.134, 1.08, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 2.384, 2.535, 0.961, 0.053, -10, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk1Hall": {
+    "profile": "treadHall", "peak": -18.55, "publish": true,
+    "layers": [
+      ["SoftStride", 3.071, 3.259, 1.02, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 2.393, 2.575, 0.83, 0.058, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.895, 1.09, 1.02, 0.021, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 3.898, 4.134, 1.08, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 2.384, 2.535, 0.961, 0.053, -10, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk2Bay": {
+    "profile": "treadBay", "peak": -17.65, "publish": true,
+    "layers": [
+      ["SoftStride", 4.216, 4.404, 0.98, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 4.518, 4.7, 0.91, 0.063, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 1.645, 1.81, 1.02, 0.013, -19, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 5.258, 5.494, 1.11, 0.001, -7, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 4.554, 4.705, 0.821, 0.058, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk2Hall": {
+    "profile": "treadHall", "peak": -17.65, "publish": true,
+    "layers": [
+      ["SoftStride", 4.216, 4.404, 0.98, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 4.518, 4.7, 0.91, 0.063, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 1.645, 1.81, 1.02, 0.013, -19, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 5.258, 5.494, 1.11, 0.001, -7, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 4.554, 4.705, 0.821, 0.058, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk3Bay": {
+    "profile": "treadBay", "peak": -18.7, "publish": true,
+    "layers": [
+      ["SoftStride", 4.781, 4.969, 1.04, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 6.618, 6.8, 0.86, 0.073, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 4.23, 4.405, 1.02, 0.024, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 6.403, 6.639, 1.21, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 6.594, 6.745, 1.145, 0.068, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk3Hall": {
+    "profile": "treadHall", "peak": -18.7, "publish": true,
+    "layers": [
+      ["SoftStride", 4.781, 4.969, 1.04, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 6.618, 6.8, 0.86, 0.073, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 4.23, 4.405, 1.02, 0.024, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 6.403, 6.639, 1.21, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 6.594, 6.745, 1.145, 0.068, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk4Bay": {
+    "profile": "treadBay", "peak": -17.82, "publish": true,
+    "layers": [
+      ["SoftStride", 3.661, 3.849, 0.94, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 9.573, 9.755, 0.94, 0.067, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 7.72, 7.874, 1.02, 0.018, -20, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 7.643, 7.879, 1.17, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 8.279, 8.43, 0.864, 0.062, -13, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Walk4Hall": {
+    "profile": "treadHall", "peak": -17.82, "publish": true,
+    "layers": [
+      ["SoftStride", 3.661, 3.849, 0.94, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 9.573, 9.755, 0.94, 0.067, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 7.72, 7.874, 1.02, 0.018, -20, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 7.643, 7.879, 1.17, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 8.279, 8.43, 0.864, 0.062, -13, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run0Bay": {
+    "profile": "treadBay", "peak": -15, "publish": true,
+    "layers": [
+      ["SoftStride", 4.506, 4.694, 0.96, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 1.358, 1.54, 0.85, 0.038, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 5.49, 5.65, 1.25, 0.016, -18, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 0.133, 0.369, 1.29, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 0.369, 0.52, 1.068, 0.033, -11, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run0Hall": {
+    "profile": "treadHall", "peak": -15, "publish": true,
+    "layers": [
+      ["SoftStride", 4.506, 4.694, 0.96, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 1.358, 1.54, 0.85, 0.038, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 5.49, 5.65, 1.25, 0.016, -18, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 0.133, 0.369, 1.29, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 0.369, 0.52, 1.068, 0.033, -11, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run1Bay": {
+    "profile": "treadBay", "peak": -15.55, "publish": true,
+    "layers": [
+      ["SoftStride", 5.081, 5.269, 1.02, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 3.433, 3.615, 0.83, 0.046, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.88, 1.05, 1.25, 0.021, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 3.898, 4.134, 1.25, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 2.384, 2.535, 0.99, 0.041, -10, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run1Hall": {
+    "profile": "treadHall", "peak": -15.55, "publish": true,
+    "layers": [
+      ["SoftStride", 5.081, 5.269, 1.02, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 3.433, 3.615, 0.83, 0.046, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 0.88, 1.05, 1.25, 0.021, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 3.898, 4.134, 1.25, 0.001, -6, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 2.384, 2.535, 0.99, 0.041, -10, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run2Bay": {
+    "profile": "treadBay", "peak": -14.65, "publish": true,
+    "layers": [
+      ["SoftStride", 6.161, 6.349, 0.98, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 5.603, 5.785, 0.91, 0.05, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 2.31, 2.46, 1.25, 0.013, -19, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 5.258, 5.494, 1.43, 0.001, -7, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 4.554, 4.705, 0.845, 0.045, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run2Hall": {
+    "profile": "treadHall", "peak": -14.65, "publish": true,
+    "layers": [
+      ["SoftStride", 6.161, 6.349, 0.98, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 5.603, 5.785, 0.91, 0.05, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 2.31, 2.46, 1.25, 0.013, -19, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 5.258, 5.494, 1.43, 0.001, -7, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 4.554, 4.705, 0.845, 0.045, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run3Bay": {
+    "profile": "treadBay", "peak": -15.7, "publish": true,
+    "layers": [
+      ["SoftStride", 8.766, 8.954, 1.04, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 8.558, 8.74, 0.86, 0.043, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 4.87, 5.045, 1.25, 0.024, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 6.403, 6.639, 1.57, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 6.594, 6.745, 1.179, 0.038, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run3Hall": {
+    "profile": "treadHall", "peak": -15.7, "publish": true,
+    "layers": [
+      ["SoftStride", 8.766, 8.954, 1.04, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 8.558, 8.74, 0.86, 0.043, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 4.87, 5.045, 1.25, 0.024, -21, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 6.403, 6.639, 1.57, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 6.594, 6.745, 1.179, 0.038, -12, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run4Bay": {
+    "profile": "treadBay", "peak": -14.82, "publish": true,
+    "layers": [
+      ["SoftStride", 9.261, 9.449, 0.94, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 11.523, 11.705, 0.94, 0.04, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 9.21, 9.43, 1.25, 0.018, -20, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 7.643, 7.879, 1.51, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 8.279, 8.43, 0.89, 0.035, -13, "highpass=f=260,lowpass=f=2700"]
+    ]
+  },
+  "Run4Hall": {
+    "profile": "treadHall", "peak": -14.82, "publish": true,
+    "layers": [
+      ["SoftStride", 9.261, 9.449, 0.94, 0, -5, "lowpass=f=890"],
+      ["QuietSoles", 11.523, 11.705, 0.94, 0.04, -17, "highpass=f=190,lowpass=f=1370"],
+      ["TreadBrush", 9.21, 9.43, 1.25, 0.018, -20, "highpass=f=720,lowpass=f=5100"],
+      ["AlloySole", 7.643, 7.879, 1.51, 0.001, -8, "highpass=f=160,lowpass=f=4500,equalizer=f=2850:t=q:w=1.15:g=-3"],
+      ["HeelPlate", 8.279, 8.43, 0.89, 0.035, -13, "highpass=f=260,lowpass=f=2700"]
+    ]
   }
 }

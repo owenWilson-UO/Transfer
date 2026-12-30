@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // A small pool keeps the previous footfall's reflected energy alive during the
-// next step. Both acoustic variations are rendered offline in ChamberFoley.py.
+// next step. The tread mixes live in ControlAudio alongside the knife cues.
 [RequireComponent(typeof(Rigidbody))]
 public sealed class LabFoley : MonoBehaviour
 {
@@ -36,7 +36,8 @@ public sealed class LabFoley : MonoBehaviour
         for(int space=0;space<2;space++)
         {
             string name=cue.ToString()+(IsStep(cue)?variant.ToString():"")+(space==1?"Hall":"Bay");
-            var path=cue==Cue.Arc?"ControlAudio/Cast":cue==Cue.Shift?"ControlAudio/"+name:"Foley/"+name;
+            var path=cue==Cue.Arc?"ControlAudio/Cast":
+                IsStep(cue) || cue==Cue.Shift?"ControlAudio/"+name:"Foley/"+name;
             var clip=Resources.Load<AudioClip>(path);
             if(clip) bank[(int)cue,variant,space]=clip;
             else Debug.LogError("Missing player cue "+name);

@@ -4,5 +4,7 @@
   "room": "highpass=f=40,lowpass=f=7600,acompressor=threshold=0.24:ratio=1.7:attack=24:release=210",
   "score": "highpass=f=32,equalizer=f=320:t=q:w=1:g=-1.6,acompressor=threshold=0.24:ratio=1.6:attack=45:release=315",
   "thermal": "highpass=f=85,lowpass=f=7000,acompressor=threshold=0.075:ratio=3:attack=1:release=55",
-  "shift": "highpass=f=33,lowpass=f=13200,acompressor=threshold=0.17:ratio=2.2:attack=8:release=115"
+  "shift": "highpass=f=33,lowpass=f=13200,acompressor=threshold=0.17:ratio=2.2:attack=8:release=115",
+  "treadBay": "highpass=f=78,equalizer=f=330:t=q:w=1:g=-2,lowpass=f=6200,acompressor=threshold=0.24:ratio=1.6:attack=4:release=60,aecho=0.90:0.84:14|27|41:0.105|0.063|0.033",
+  "treadHall": "highpass=f=78,equalizer=f=330:t=q:w=1:g=-2,lowpass=f=6200,acompressor=threshold=0.24:ratio=1.6:attack=4:release=60,aecho=0.90:0.84:28|47|74|112:0.14|0.09|0.061|0.031"
 }

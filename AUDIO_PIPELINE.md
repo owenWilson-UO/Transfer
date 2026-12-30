@@ -71,6 +71,14 @@ python Tools/Audio/verify.py
 
 ## Runtime and test boundary
 
+### Footstep revision
+
+The Steps tab compares five walks and five runs in each of the bay and hall. AlloySole supplies a short steel heel contact. HeelPlate settles against the floor 53–68 ms later for walking and 33–45 ms later for running. SoftStride and QuietSoles give the articulated foot weight, with a small amount of friction from TreadBrush. The room profiles add quiet early returns. The original Foley clips stay available for comparison. Wall runs still use the sprint bank.
+
+Run `python Tools/Audio/steps.py` after production to rebuild [the walk-to-sprint audition](AudioProduction/Review/RobotFootsteps.wav). It uses the stride rates for 4 and 11 units per second, fixed take order, and the same gain for both banks. It omits random pitch and player mixer settings. Relative to the original Foley bank the walk in the bay dropped 10.8 dB RMS and the sprint in the hall dropped 13.1 dB RMS.
+
+### Routing and playback
+
 TransferAudio persists across scene changes. Only the interlock is allowed to carry through the scene cut. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.
 
 The active left-hand grip gates the burner. FirstPersonMotion triggers the right release at 20 percent and catch at 74 percent of the actual windup. Quick taps bypass gestures they never reach. LabFoley keeps the ten-voice pool and movement phase. Its successful launch and relocation events now use Cast and the correct Shift render. A fresh room probe selects the bay or hall. The Shift snapshot briefly pulls movement, ambience and environmental effects down 5 dB, then recovers in 260 ms. Mouse, physics and charge logic are unchanged.
