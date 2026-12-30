@@ -53,6 +53,7 @@ public sealed class TransferAudio : MonoBehaviour
     public int Launches {get;private set;}
     internal AudioSource WristConfirmation {get;private set;}
     AudioSource shutdown;
+    VisorFailure visor;
 
     void Awake()
     {
@@ -69,6 +70,7 @@ public sealed class TransferAudio : MonoBehaviour
         shutdown=Voice(Bus.EnvironmentalEffects);
         shutdown.priority=72;
         shutdown.clip=Get("SuitFailure");
+        visor=gameObject.AddComponent<VisorFailure>();
         keyboard=Voice(Bus.EnvironmentalEffects);
         keyboard.panStereo=.24f;
         for(int i=0;i<controls.Length;i++) controls[i]=Voice(Bus.Interface);
@@ -196,6 +198,7 @@ public sealed class TransferAudio : MonoBehaviour
     public void SuitFailure()
     {
         // Several overlapping triggers can report the same fall.
+        if(blade && blade.cam) visor.CutPower(blade.cam.GetComponent<Camera>());
         if(shutdown.isPlaying) return;
         shutdown.volume=.36f;
         shutdown.Play();
