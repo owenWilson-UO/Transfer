@@ -15,6 +15,9 @@ internal sealed class PsylinkGesture
     PsylinkDetection flight;
     Vector3 target;
     float lift, blend, launched=-10, caught=-10, age, close;
+    float intakeAt=-10;
+    internal const float SeatAt=.795f;
+    internal const float SeatedSize=.152f;
     float phase, demoUntil, aperture, castAperture, nextUnlock, nextEject;
     bool aiming, visible, quickCast, connected;
     const float OpenAt=.245f, PopAt=.465f, Ready=1.075f;
@@ -78,6 +81,7 @@ internal sealed class PsylinkGesture
     public void Clear()
     {
         aiming=false;
+        intakeAt=-10;
         lift=blend=phase=demoUntil=nextUnlock=nextEject=0;
         Doors(0);
         launched=caught=-10;
@@ -107,8 +111,20 @@ internal sealed class PsylinkGesture
 
     // The first pickup demonstrates the new load even away from a target.
     // No synthetic target or gameplay projectile is created for the demo.
-    public Vector3 Inlet=>socket.position+socket.forward*.012f;
-    public void Load()=>demoUntil=Time.time+1.28f;
+    public Vector3 Inlet=>socket.position+socket.forward*.008f;
+    internal Vector3 Normal=>socket.forward;
+    internal Quaternion SeatedRotation=>socket.rotation*Quaternion.Euler(0,180,124-Time.time*48);
+    internal bool Installing=>Time.time-intakeAt<1.28f;
+    bool Docking=>Time.time-intakeAt<SeatAt;
+
+    internal void BeginIntake()
+    {
+        intakeAt=Time.time;
+        phase=0;
+        connected=false;
+    }
+
+    public void Load()=>demoUntil=Docking?intakeAt+SeatAt+1.02f:Time.time+1.28f;
 
     public void Aim(bool ready,Vector3 point,bool loaded)
     {
@@ -121,6 +137,7 @@ internal sealed class PsylinkGesture
     {
         aiming=false;
         demoUntil=0;
+        intakeAt=-10;
         castAperture=aperture;
         launched=Time.time;
         caught=-10;
@@ -168,10 +185,10 @@ internal sealed class PsylinkGesture
 
     // Reversing the same clock puts an unused disc back under the hatches.
     // Trigger audio on crossing, never by testing for a particular frame.
-    void Advance(bool present)
+    void Advance(bool present,float limit=Ready)
     {
         float before=phase;
-        phase=MoveTowards(phase,present?Ready:0,Time.deltaTime*(present?1:2.8f));
+        phase=MoveTowards(phase,present?limit:0,Time.deltaTime*(present?1:2.8f));
         if(before==phase) return;
         // Stagger the initial pickup only. A completed grip releases as a unit.
         if(phase>=.792f) connected=true;
@@ -211,7 +228,10 @@ internal sealed class PsylinkGesture
         }
         else if(!occupied)
         {
-            Advance(presenting);
+            // Open on approach, hold both doors clear until the station
+            // model seats. Continue the existing eject from the same pose.
+            if(Docking) Advance(true,.41f);
+            else Advance(presenting);
             lift=Clamp01(phase/.246f);
         }
         blend=Ease(0,1,lift);
@@ -220,6 +240,7 @@ internal sealed class PsylinkGesture
             // Ignition snapshots the previous wrist on the transition frame.
             // Its own handoff controls the wrist while the knuckles relax.
             if(phase>0 || age<.61f) StopReveal();
+            intakeAt=-10;
             phase=demoUntil=lift=blend=0;
             Doors(0);
             aiming=false;
@@ -256,6 +277,11 @@ internal sealed class PsylinkGesture
         var palm=Quaternion.LookRotation(new Vector3(.52f,.67f,-.59f),new Vector3(.25f,.54f,.85f));
         palm*=Quaternion.Euler(3.2f*kick,0,3.5f*(1-settle));
         receive=Quaternion.Slerp(receive,palm,present);
+        if(Installing)
+        {
+            float angle=1-Ease(SeatAt-.04f,SeatAt+.22f,Time.time-intakeAt);
+            receive=Quaternion.Slerp(receive,Quaternion.LookRotation(new(.61f,.54f,-.64f),new(.18f,.84f,.58f)),angle);
+        }
         var press=Quaternion.LookRotation(new Vector3(.51f,.05f,.86f),new Vector3(.14f,.91f,.46f));
         var grip=Quaternion.Slerp(receive,press,reach*(1-.53f*close));
         p=Vector3.Lerp(p,hand,blend);
@@ -347,12 +373,12 @@ internal sealed class PsylinkGesture
     void PresentDisc(float size,float t)
     {
         var normal=socket.forward;
-        var origin=socket.position+normal*.008f;
+        var origin=Inlet;
         var end=view.TransformPoint(Rest+Vector3.up*(.005f*Sin(t*3)));
         float pop=Ease(.522f,.736f,phase);
         float arc=4*pop*(1-pop);
         float piston=Ease(PopAt,.546f,phase);
-        disc.gameObject.SetActive(phase>OpenAt+.027f);
+        disc.gameObject.SetActive(!Docking && phase>OpenAt+.027f);
         // Clear both 26 mm doors along their normal before unfolding the jaws.
         var seatPoint=origin+normal*(.048f*piston);
         disc.position=Vector3.Lerp(seatPoint,end,pop)+arc*(normal*.027f+view.up*.032f);
@@ -361,10 +387,10 @@ internal sealed class PsylinkGesture
         var face=Quaternion.Euler(14,-17,0);
         disc.localRotation=Quaternion.Slerp(Quaternion.Inverse(view.rotation)*socket.rotation*Quaternion.Euler(0,180,0),face,pop)
             *Quaternion.AngleAxis(124*(1-size)-t*48,Vector3.forward);
-        disc.localScale=Vector3.one*Lerp(.152f,.55f,size)*Ease(OpenAt+.027f,.329f,phase);
+        disc.localScale=Vector3.one*Lerp(SeatedSize,.55f,size)*Ease(OpenAt+.027f,.329f,phase);
         if(aperture>0)
         {
-            field.Glow(origin+normal*.005f,.039f,Tint(aperture*.28f));
+            field.Glow(origin+normal*.005f,.039f,Tint(aperture*(Docking?.12f:.28f)));
             for(int j=0;j<3;j++)
                 field.Arc(origin,socket.right,socket.up,.0215f,.0025f,t*4+j*2*PI/3,1.64f,Tint(aperture),10);
         }

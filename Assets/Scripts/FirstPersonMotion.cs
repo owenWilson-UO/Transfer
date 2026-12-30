@@ -110,7 +110,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
     Vector2 lag;
     float receive=-10;
     AbilityFX.Effect module;
-    internal bool Receiving(AbilityFX.Effect kind)=>kind==module && Time.time-receive<1.28f;
+    internal bool Receiving(AbilityFX.Effect kind)=>kind==module && Time.time-receive<1.28f &&
+        (kind!=AbilityFX.Effect.Psylink || link?.Gesture?.Installing==true);
+    internal PsylinkGesture Receiver=>link.Gesture;
     internal Vector3 IssueContact=>module==AbilityFX.Effect.Transfer?hardware.Port:
         module==AbilityFX.Effect.Ignition?hardware.Tip.TransformPoint(Vector3.up*.013f):
         link?.Gesture!=null?link.Gesture.Inlet:left.wrist.position;
@@ -118,6 +120,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
     {
         receive=Time.time;
         module=kind;
+        if(kind==AbilityFX.Effect.Psylink) link?.Gesture?.BeginIntake();
     }
 
     float inspect=-10;
@@ -473,7 +476,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             else if(module==AbilityFX.Effect.Ignition)
             {
                 goal=new(-.216f+.028f*reach,-.189f-.021f*seat+.02f*check,.372f+.052f*reach);
-                angle=Quaternion.AngleAxis(146-75*check-9*seat,Vector3.up);
+                angle=Quaternion.AngleAxis(146f,Vector3.up);
             }
             else
             {

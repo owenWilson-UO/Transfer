@@ -14,6 +14,7 @@ public static class AscentChecks
 {
     const string Key="Transfer.checkJourney";
     static int stage,step,frame,shot;
+    static bool receivedThroughOpenDoors;
     static readonly bool record=Environment.GetCommandLineArgs().Contains("-roomPreview");
     static float wait;
     static bool failed;
@@ -82,8 +83,14 @@ public static class AscentChecks
                         c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=lens;c.planeDistance=lens.nearClipPlane+.02f;
                     }
                 foreach(var m in Object.FindObjectsByType<ManageTimer>())Debug.Log($"GATE {m.name} {m.transform.position}");
-                if(stage==0){Crossings();Place(probes[0]);step=1;return;}
+                if(stage==0){step=20;wait=Time.unscaledTime+.25f;return;}
                 step=5;
+            }
+            if(step==20)
+            {
+                Shot("Move");
+                Crossings();
+                Place(probes[0]);step=1;return;
             }
             if(step<=4)
             {
@@ -141,6 +148,29 @@ public static class AscentChecks
                 // A staged approach through the active player camera. Hold
                 // short of the trigger, then move into it at the end.
                 var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                if(stage==2 && shot>=128)
+                {
+                    var reception=GameObject.Find("Module reception");
+                    if(reception && reception.GetComponentInChildren<MeshFilter>() &&
+                       GameObject.Find("PsySocket(Clone)") is GameObject socket)
+                    {
+                        var model=reception.GetComponentsInChildren<MeshRenderer>()
+                            .FirstOrDefault(m=>m.name.StartsWith("LabPsylink"));
+                        if(model)
+                        {
+                            if(GameObject.Find("Psylink field/LabPsylink(Clone)"))
+                                throw new Exception("Duplicate Psylink during intake");
+                            var inlet=socket.transform.TransformPoint(0,0,.008f);
+                            if(Vector3.Distance(model.bounds.center,inlet)<.025f)
+                            {
+                                foreach(var door in new[]{"Distal","Proximal"})
+                                    if(Quaternion.Angle(socket.transform.Find(door).localRotation,Quaternion.identity)<90)
+                                        throw new Exception("Psylink entered closed compartment");
+                                receivedThroughOpenDoors=true;
+                            }
+                        }
+                    }
+                }
                 Shot($"Issue{stage}_{shot:D3}");
                 ++shot;
                 float depth=Mathf.SmoothStep(11.15f,2.91f,shot/118f);
@@ -155,6 +185,11 @@ public static class AscentChecks
                 if(shot==123 && dock.indicator.text!="READY") throw new Exception("Presentation failed");
                 if(shot==202)
                 {
+                    if(stage==2)
+                    {
+                        if(!receivedThroughOpenDoors) throw new Exception("Missing Psylink intake");
+                        Debug.Log("PASS Psylink seated with both doors open");
+                    }
                     Time.captureFramerate=0;
                     step=7;
                 }

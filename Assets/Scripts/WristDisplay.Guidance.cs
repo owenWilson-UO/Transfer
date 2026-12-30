@@ -1,80 +1,160 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Hint=TutorialGlyph.Action;
 
 public sealed partial class WristDisplay
 {
     CanvasGroup guidance;
     RectTransform cue;
-    TMP_Text keycap,instruction;
+    TMP_Text heading,instruction;
+    readonly TMP_Text[] captions=new TMP_Text[4];
+    TutorialGlyph glyph;
+    UnityEngine.UI.Image stripe;
     string current;
+    Gamepad shownPad;
     bool induction;
     float acquiredAt=-10;
     AbilityFX.Effect module;
     WallRun contact;
+
     void Guide(Transform parent)
     {
         induction=movement.gameObject.scene.name=="IntroSequence";
         contact=movement.GetComponent<WallRun>();
-        cue=Group(parent,"Route guidance",0,0,398,72);
+        cue=Group(parent,"Route guidance",0,0,478,92);
         guidance=cue.gameObject.AddComponent<CanvasGroup>();
         guidance.blocksRaycasts=guidance.interactable=false;
         guidance.alpha=0;
-        Plate(cue,0,0,398,72,new(.013f,.042f,.069f,.83f));
-        Plate(cue,-197,0,4,72,Cyan);
-        keycap=Text(cue,"Input",8,15,370,17,Cyan);
-        instruction=Text(cue,"Action",8,-11,370,22,Color.white);
+        Plate(cue,0,0,478,92,new(.013f,.042f,.069f,.91f));
+        stripe=Plate(cue,-237,0,4,92,Cyan);
+        Plate(cue,-49,0,1,62,new(.67f,.8f,.87f,.38f));
+        glyph=Group(cue,"Control",-142,0,170,78).gameObject.AddComponent<TutorialGlyph>();
+        glyph.raycastTarget=false;
+        for(int i=0;i<captions.Length;i++)
+            captions[i]=Text(glyph.transform,"",0,0,80,19,Color.white,TextAlignmentOptions.Center);
+        heading=Text(cue,"Input",101,15,266,17,Cyan);
+        instruction=Text(cue,"Action",101,-12,266,20,Color.white);
     }
+
+    void Label(int slot,string text,float x=0,float y=0,float size=19)
+    {
+        var t=captions[slot];
+        t.rectTransform.anchoredPosition=new(x,y);
+        t.fontSize=size;
+        t.text=text;
+    }
+
+    void Illustrate(Hint hint,Gamepad pad,Color tone)
+    {
+        shownPad=pad;
+        stripe.color=heading.color=tone;
+        glyph.Show(hint,pad!=null,tone);
+        foreach(var caption in captions) caption.text="";
+        if(pad!=null)
+        {
+            bool sony=pad is UnityEngine.InputSystem.DualShock.DualShockGamepad;
+            switch(hint)
+            {
+                case Hint.Move: Label(0,"L"); break;
+                case Hint.SprintJump:
+                    Label(0,sony?"L3":"LS",-38,0,16);
+                    Label(1,"+");
+                    Label(2,sony?"X":"A",38);
+                    break;
+                case Hint.Jump: Label(0,sony?"X":"A"); break;
+                case Hint.Slide: Label(0,sony?"O":"B"); break;
+                case Hint.Right: Label(0,sony?"R2":"RT",0,-3); break;
+                case Hint.Left: Label(0,sony?"L2":"LT",0,-3); break;
+            }
+            return;
+        }
+        switch(hint)
+        {
+            case Hint.Move:
+                Label(0,"W",0,18); Label(1,"A",-37,-17);
+                Label(2,"S",0,-17); Label(3,"D",37,-17);
+                break;
+            case Hint.SprintJump:
+                Label(0,"SHIFT",-44,0,16); Label(1,"+"); Label(2,"SPACE",46,0,16);
+                break;
+            case Hint.Slide: Label(0,"C"); break;
+            case Hint.Jump: Label(0,"SPACE"); break;
+        }
+    }
+
     public void Acquired(AbilityFX.Effect type)
     {
         module=type;
         acquiredAt=Time.time;
     }
+
     void Coach()
     {
         if(!cue) return;
         var pad=Gamepad.current;
-        bool controller=pad!=null && pad.lastUpdateTime>System.Math.Max(Keyboard.current?.lastUpdateTime??0,Mouse.current?.lastUpdateTime??0);
+        if(pad!=null && pad.lastUpdateTime<=System.Math.Max(Keyboard.current?.lastUpdateTime??0,Mouse.current?.lastUpdateTime??0))
+            pad=null;
         Vector3 p=movement.transform.position;
-        string input=null,line=null;
+        string title=null,line=null;
+        Hint hint=Hint.Jump;
         Color tone=Cyan;
         int side=1;
         if(Time.time-acquiredAt<4.4f)
         {
             bool right=module==AbilityFX.Effect.Transfer;
-            input=right?(controller?"TRANSFER    /    RT":"TRANSFER    /    RMB"):
-                module==AbilityFX.Effect.Psylink?(controller?"PSYLINK    /    LT":"PSYLINK    /    LMB"):
-                (controller?"IGNITION    /    LT":"IGNITION    /    LMB");
-            line=right?"Throw to warp. Tap again midair.":module==AbilityFX.Effect.Psylink?
-                "Aim at a violet socket to link.":movement.gameObject.scene.name=="Level1"?
-                "Burn the roots to your right.":"Launch at debris to burn it.";
-            if(!right) tone=module==AbilityFX.Effect.Psylink?new(.83f,.65f,1):new(1,.64f,.22f);
+            bool psy=module==AbilityFX.Effect.Psylink;
+            // IgnitionThrowable uses Mouse0 directly, unlike the two action bindings.
+            if(!right && !psy) pad=null;
+            hint=right?Hint.Right:Hint.Left;
+            title=right?(pad!=null?"TRANSFER":"TRANSFER    /    RIGHT CLICK"):
+                psy?(pad!=null?"PSYLINK":"PSYLINK    /    LEFT CLICK"):"IGNITION    /    LEFT CLICK";
+            line=right?"Throw. Tap again to warp.":psy?"Aim at a violet socket.":
+                movement.gameObject.scene.name=="Level1"?"Burn the roots on the right.":"Burn through the debris.";
+            if(!right) tone=psy?new(.83f,.65f,1):new(1,.64f,.22f);
         }
         else if(induction && p.y> -1 && p.z<95)
         {
-            if(p.x>4 && p.z<4) {input=controller?"LEFT STICK":"W  A  S  D";line="Follow the blue track left.";side=-1;}
-            else if(p.z>4 && p.z<17.4f){input=controller?"L3    +    A":"SHIFT    +    SPACE";line="Sprint. Jump at the edge.";}
+            if(p.x>4 && p.z<4)
+            {
+                hint=Hint.Move; title=pad!=null?"MOVE LEFT STICK":"MOVE";
+                line="Follow the blue track left."; side=-1;
+            }
+            else if(p.z>4 && p.z<17.4f)
+            {
+                hint=Hint.SprintJump; title="SPRINT + JUMP";
+                line=pad!=null?"Press stick, then jump.":"Jump at the edge.";
+            }
             else if(p.z>=20 && p.z<29 && !movement.isSliding)
-            { input=controller?"B    /    WHILE RUNNING":"C    /    WHILE RUNNING";line="Slide under the shutter.";tone=new(1,.68f,.28f);side=-1;}
+            {
+                hint=Hint.Slide; title="SLIDE    /    WHILE RUNNING";
+                line="Slide under the shutter."; tone=new(1,.68f,.28f); side=-1;
+            }
             else if(p.z>=33 && p.z<78.2f)
             {
                 bool first=p.z<55.22f;
                 side=first?1:-1;
                 if(contact.ContactSide!=0)
                 {
-                    if(first && p.z>48){input=controller?"A    /    PUSH OFF":"SPACE    /    PUSH OFF";line="Jump away or ride to the deck.";}
+                    if(first && p.z>48){title="PUSH OFF"; line="Jump away or ride on.";}
                 }
-                else if(p.z<(first?46:68)){
-                    input=controller?"A    /    WALL RUN":"SPACE    /    WALL RUN";
-                    line=first?"Jump toward the left wall.":"Cross over. Ride the right wall.";
+                else if(p.z<(first?46:68))
+                {
+                    title="WALL RUN";
+                    line=first?"Jump to the left wall.":"Jump to the right wall.";
                 }
             }
         }
         if(line!=null)
         {
-            if(line!=current){current=line;guidance.alpha=0;instruction.text=line;}
-            if(input!=keycap.text) keycap.text=input;
-            keycap.color=tone;
+            if(line!=current || shownPad!=pad)
+            {
+                if(line!=current) guidance.alpha=0;
+                current=line;
+                instruction.text=line;
+                heading.text=title;
+                Illustrate(hint,pad,tone);
+            }
             var size=((RectTransform)cue.parent).rect.size;
             float scale=Mathf.Min(size.x/1260f,size.y/820f);
             cue.localScale=Vector3.one*scale;

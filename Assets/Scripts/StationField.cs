@@ -56,20 +56,27 @@ public sealed class StationField : MonoBehaviour
     void Intake(float age)
     {
         bool arc=kind==AbilityFX.Effect.Transfer, heat=kind==AbilityFX.Effect.Ignition;
-        float contact=arc?.482f:heat?.47f:.464f;
-        float u=Rise(.036f,contact,age);
+        bool link=kind==AbilityFX.Effect.Psylink;
+        float contact=arc?.482f:heat?.47f:PsylinkGesture.SeatAt;
+        float approach=link?contact-.24f:contact;
+        float u=Rise(.036f,approach,age);
         var end=motion.IssueContact;
         float lift=4*u*(1-u);
         var pos=Vector3.Lerp(start,end,u)+view.up*(lift*(arc?.196f:heat?.096f:.108f))
             +view.right*(lift*(arc?.071f:heat?-.06f:-.037f));
-        float shrink=Rise(.124f,contact,age);
+        float shrink=Rise(.124f,approach,age);
+        if(link)
+        {
+            float depth=1-Rise(approach,contact,age);
+            pos+=motion.Receiver.Normal*(.059f*u*depth);
+        }
         if(instrument)
         {
-            var rotation=view.rotation*Quaternion.Euler(0,0,arc?-126:heat?-182:110);
+            var rotation=link?motion.Receiver.SeatedRotation:view.rotation*Quaternion.Euler(0,0,arc?-126:-182);
             instrument.rotation=Quaternion.Slerp(facing,rotation,u);
-            instrument.localScale=scale*(1-shrink);
+            instrument.localScale=link?Vector3.Lerp(scale,Vector3.one*PsylinkGesture.SeatedSize,shrink):scale*(1-shrink);
             instrument.position=pos-instrument.TransformVector(centre);
-            if(age>=contact) {Destroy(instrument.gameObject);instrument=null;}
+            if(age>=contact) {instrument.gameObject.SetActive(false);Destroy(instrument.gameObject);instrument=null;}
         }
         if(!seated && age>=contact)
         {
@@ -77,7 +84,8 @@ public sealed class StationField : MonoBehaviour
             if(catchSound.clip) catchSound.Play();
         }
         float fade=1-Rise(contact+.045f,contact+.37f,age);
-        if(fade<=0) return;
+        if(link) fade*=1-Rise(.29f,contact,age);
+        if(fade<=0 && (!link || age>=contact+.27f)) return;
         var x=view.right;var y=view.up;
         float radius=Lerp(arc?.205f:heat?.132f:.09f,.024f,shrink);
         if(arc)
