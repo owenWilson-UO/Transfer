@@ -28,7 +28,6 @@ public class PsylinkThrowable : MonoBehaviour
     public bool UsedLeftHandThisFrame => lastLaunchFrame == Time.frameCount;
     private int lastLaunchFrame = -1;
     private bool launchRequested;
-    private bool? socketLoaded;
     [SerializeField] private GameObject projectile;
     private bool playDespawn = false;
     public List<PsylinkAndObject> activePsylinks { get; private set; }
@@ -84,11 +83,8 @@ public class PsylinkThrowable : MonoBehaviour
             hit.transform.TryGetComponent<PsylinkInteractableObject>(out var target) &&
             !target.isMoving && playerUpgradeData.maxPsylinkAmount > 0 &&
             !Linked(hit.transform.gameObject);
-        bool loaded=playerUpgradeData.maxPsylinkAmount>0;
         bool live=!upgradeManagerUI.isOpen && !upgradeManagerUI.isPaused;
-        if(loaded && socketLoaded==false && live) Gesture?.Load();
-        socketLoaded=loaded;
-        Gesture?.Aim(psylinkInSight && readyToThrow && live,hit.point,loaded);
+        Gesture?.Aim(psylinkInSight && readyToThrow && live,hit.point);
         if (psylinkInSight && readyToThrow)
         {
             dot.color = new(dot.color.r, dot.color.g, dot.color.b, 0f);

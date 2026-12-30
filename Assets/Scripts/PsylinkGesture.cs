@@ -18,7 +18,7 @@ internal sealed class PsylinkGesture
     float intakeAt=-10;
     internal const float SeatAt=.795f;
     internal const float SeatedSize=.152f;
-    float phase, demoUntil, aperture, castAperture, nextUnlock, nextEject;
+    float phase, aperture, castAperture, nextUnlock, nextEject;
     bool aiming, visible, quickCast, connected;
     const float OpenAt=.245f, PopAt=.465f, Ready=1.075f;
 
@@ -82,7 +82,7 @@ internal sealed class PsylinkGesture
     {
         aiming=false;
         intakeAt=-10;
-        lift=blend=phase=demoUntil=nextUnlock=nextEject=0;
+        lift=blend=phase=nextUnlock=nextEject=0;
         Doors(0);
         launched=caught=-10;
         flight=null;
@@ -109,8 +109,7 @@ internal sealed class PsylinkGesture
         if(root) Object.Destroy(root.gameObject);
     }
 
-    // The first pickup demonstrates the new load even away from a target.
-    // No synthetic target or gameplay projectile is created for the demo.
+    // The station model and seated disc meet at the same point under the lids.
     public Vector3 Inlet=>socket.position+socket.forward*.008f;
     internal Vector3 Normal=>socket.forward;
     internal Quaternion SeatedRotation=>socket.rotation*Quaternion.Euler(0,180,124-Time.time*48);
@@ -124,11 +123,8 @@ internal sealed class PsylinkGesture
         connected=false;
     }
 
-    public void Load()=>demoUntil=Docking?intakeAt+SeatAt+1.02f:Time.time+1.28f;
-
-    public void Aim(bool ready,Vector3 point,bool loaded)
+    public void Aim(bool ready,Vector3 point)
     {
-        if(!loaded) demoUntil=0;
         aiming=ready;
         if(ready) target=point;
     }
@@ -136,7 +132,6 @@ internal sealed class PsylinkGesture
     public void Launch(PsylinkDetection body)
     {
         aiming=false;
-        demoUntil=0;
         intakeAt=-10;
         castAperture=aperture;
         launched=Time.time;
@@ -188,9 +183,12 @@ internal sealed class PsylinkGesture
     void Advance(bool present,float limit=Ready)
     {
         float before=phase;
-        phase=MoveTowards(phase,present?limit:0,Time.deltaTime*(present?1:2.8f));
+        // Let the pickup latch and lower the palm at natural speed.
+        // Leaving a live target still retracts the projection quickly.
+        float rate=present || Installing?1:2.8f;
+        phase=MoveTowards(phase,present?limit:0,Time.deltaTime*rate);
         if(before==phase) return;
-        // Stagger the initial pickup only. A completed grip releases as a unit.
+        // Stagger the initial links only. A completed grip releases as a unit.
         if(phase>=.792f) connected=true;
         else if(phase<=.591f) connected=false;
         if(!present)
@@ -219,7 +217,6 @@ internal sealed class PsylinkGesture
     {
         age=Time.time-launched;
         bool push=age<.41f && !occupied;
-        bool presenting=aiming || Time.time<demoUntil;
         bool casting=age<.61f;
         if(casting && !occupied)
         {
@@ -228,10 +225,10 @@ internal sealed class PsylinkGesture
         }
         else if(!occupied)
         {
-            // Open on approach, hold both doors clear until the station
-            // model seats. Continue the existing eject from the same pose.
+            // Stop short of the eject cam. Only a real target can raise
+            // the disc again after it seats in the compartment.
             if(Docking) Advance(true,.41f);
-            else Advance(presenting);
+            else Advance(aiming);
             lift=Clamp01(phase/.246f);
         }
         blend=Ease(0,1,lift);
@@ -241,7 +238,7 @@ internal sealed class PsylinkGesture
             // Its own handoff controls the wrist while the knuckles relax.
             if(phase>0 || age<.61f) StopReveal();
             intakeAt=-10;
-            phase=demoUntil=lift=blend=0;
+            phase=lift=blend=0;
             Doors(0);
             aiming=false;
             launched=caught=-10;

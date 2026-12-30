@@ -55,6 +55,8 @@ public static class RelayChecks
     static void CheckDials(params string[] expected)
     {
         var dials=Object.FindObjectsByType<AbilityDial>().OrderBy(d=>d.transform.GetSiblingIndex()).ToArray();
+        Require(dials.Length>0 && !dials[0].transform.parent.parent.Find("Charge"),
+            "no battery balance on the gameplay HUD");
         Require(dials.Length==expected.Length && dials.All(d=>
             d.transform.Find("Icon").GetComponent<UnityEngine.UI.RawImage>().texture &&
             d.canvasRenderer.GetMesh()?.vertexCount>0) &&
@@ -335,6 +337,8 @@ public static class RelayChecks
                 Require(display.FirstUpgrade.name=="Slow Motion II" &&
                     display.FirstUpgrade.navigation.selectOnRight.name=="Transfer II","gamepad tier navigation");
                 Require(ui.isOpen && Time.timeScale==0,"Select opens upgrade menu");
+                Require(panel.GetComponentsInChildren<TMPro.TMP_Text>().Any(t=>t.text=="0  BATTERIES"),
+                    "battery balance on the upgrade menu");
                 Screen(tool.cam.GetComponent<Camera>(),"UpgradesSelected");
                 var next=display.FirstUpgrade;
                 next.onClick.Invoke();
@@ -396,6 +400,8 @@ public static class RelayChecks
                 var ui=Object.FindAnyObjectByType<UpgradeManagerUI>();
                 var display=ui.GetComponent<WristDisplay>();
                 Require(display.ResumeKey.IsInteractable() && Time.timeScale==0,"wrist controls");
+                Require(!display.ResumeKey.transform.parent.GetComponentsInChildren<TMPro.TMP_Text>()
+                    .Any(t=>t.text.Contains("BATTER")), "no battery balance on pause");
                 Screen(tool.cam.GetComponent<Camera>(),"Pause");
                 var slider=display.ResumeKey.transform.parent.GetComponentInChildren<UnityEngine.UI.Slider>();
                 float oldValue=trial.loadout.sensMultiplier;

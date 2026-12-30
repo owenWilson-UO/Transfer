@@ -150,6 +150,13 @@ public static class AscentChecks
                 var dock=Object.FindAnyObjectByType<EquipmentDock>();
                 if(stage==2 && shot>=128)
                 {
+                    var projection=GameObject.Find("Psylink field/LabPsylink(Clone)");
+                    if(receivedThroughOpenDoors && projection)
+                    {
+                        var palm=GameObject.Find("PsySocket(Clone)").transform;
+                        if(Vector3.Distance(projection.transform.position,palm.TransformPoint(0,0,.008f))>.003f)
+                            throw new Exception("Psylink ejected without a target after pickup");
+                    }
                     var reception=GameObject.Find("Module reception");
                     if(reception && reception.GetComponentInChildren<MeshFilter>() &&
                        GameObject.Find("PsySocket(Clone)") is GameObject socket)
@@ -158,7 +165,7 @@ public static class AscentChecks
                             .FirstOrDefault(m=>m.name.StartsWith("LabPsylink"));
                         if(model)
                         {
-                            if(GameObject.Find("Psylink field/LabPsylink(Clone)"))
+                            if(projection)
                                 throw new Exception("Duplicate Psylink during intake");
                             var inlet=socket.transform.TransformPoint(0,0,.008f);
                             if(Vector3.Distance(model.bounds.center,inlet)<.025f)
@@ -188,7 +195,11 @@ public static class AscentChecks
                     if(stage==2)
                     {
                         if(!receivedThroughOpenDoors) throw new Exception("Missing Psylink intake");
-                        Debug.Log("PASS Psylink seated with both doors open");
+                        var palm=GameObject.Find("PsySocket(Clone)").transform;
+                        foreach(var door in new[]{"Distal","Proximal"})
+                            if(Quaternion.Angle(palm.Find(door).localRotation,Quaternion.identity)>1)
+                                throw new Exception("Psylink compartment left open after pickup");
+                        Debug.Log("PASS Psylink seated, both covers closed without ejecting");
                     }
                     Time.captureFramerate=0;
                     step=7;

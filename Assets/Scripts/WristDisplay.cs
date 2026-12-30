@@ -21,8 +21,7 @@ public sealed partial class WristDisplay : MonoBehaviour
     RectTransform timing;
     Camera view;
     Transform wrist;
-    RectTransform pane,scan,readout,power;
-    TMP_Text cells,caption;
+    RectTransform pane,scan,readout;
     Gauge focus;
     readonly List<Renderer> hidden=new();
     AudioSource speaker;
@@ -155,14 +154,6 @@ public sealed partial class WristDisplay : MonoBehaviour
         if(!old.TryGetComponent<CanvasGroup>(out var invisible)) invisible=old.gameObject.AddComponent<CanvasGroup>();
         invisible.alpha=0;
         invisible.blocksRaycasts=false;
-        power=Group(hud.transform,"Charge");
-        power.anchorMin=power.anchorMax=new(1,0);
-        Plate(power,0,0,110,48,Ink);
-        Plate(power,-23,0,34,20,Ice);
-        Plate(power,-23,0,30,16,Ink);
-        Plate(power,-4,0,4,10,Ice);
-        for(int i=0;i<3;i++) Plate(power,-32+9*i,0,7,12,Cyan);
-        cells=Text(power,"",25,0,50,25,Color.white,TextAlignmentOptions.Center);
         readout=Group(hud.transform,"Tools");
         readout.anchorMin=readout.anchorMax=Vector2.zero;
         if(hud.transform.Find("Fade") is Transform fade) fade.SetAsLastSibling();
@@ -221,7 +212,6 @@ public sealed partial class WristDisplay : MonoBehaviour
         shade.anchorMax=Vector2.one;
         pane=Frame("Projection",848,562);
         Text(pane,"Paused",-163,132,430,70,Color.white);
-        caption=Text(pane,"",230,127,290,21,Ice,TextAlignmentOptions.Right);
         ResumeKey=Group(pane,"Resume").gameObject.AddComponent<Image>().gameObject.AddComponent<Button>();
         ResumeKey.onClick.AddListener(owner.Resume);
         Key(ResumeKey,"RESUME",-255);
@@ -279,7 +269,6 @@ public sealed partial class WristDisplay : MonoBehaviour
             pane.gameObject.SetActive(!upgrades);
             if(upgrades) OpenUpgrades();
             else if(upgradePane) upgradePane.gameObject.SetActive(false);
-            caption.text=inventory.batteries+(inventory.batteries==1?"   BATTERY":"   BATTERIES");
             if(wrist && !wrist.gameObject.activeSelf)
             {
                 foreach(var r in view.transform.parent.GetComponentsInChildren<Renderer>(true))
@@ -302,7 +291,6 @@ public sealed partial class WristDisplay : MonoBehaviour
         foreach(var r in hidden) if(r) r.forceRenderingOff=false;
         hidden.Clear();
     }
-    int previous=-1;
     void LateUpdate()
     {
         if(!view) return;
@@ -313,14 +301,11 @@ public sealed partial class WristDisplay : MonoBehaviour
     }
     public void Layout()
     {
-        var bounds=((RectTransform)power.parent).rect.size;
+        var bounds=((RectTransform)readout.parent).rect.size;
         float unit=Mathf.Min(bounds.x/1200,bounds.y/1080);
-        power.localScale=readout.localScale=Vector3.one*unit;
+        readout.localScale=Vector3.one*unit;
         if(timing) timing.localScale=Vector3.one*unit;
-        power.anchoredPosition=new Vector2(-85,54)*unit;
         readout.anchoredPosition=new Vector2(30,30)*unit;
-        if(inventory.batteries!=previous)
-            cells.SetText("{0}",previous=inventory.batteries);
         float x=0;
         int tenths=Mathf.RoundToInt(inventory.maxSlowMotionDuration*10);
         focus.Update(tenths,Mathf.RoundToInt(tenths*movement.SlowCharge),
