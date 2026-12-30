@@ -43,8 +43,10 @@ public static partial class RelayBuilder
                 default: throw new System.Exception("Unexpected scene "+scene.name);
             }
             RunLines(scene.name);
+            InstallEquipment(scene.name);
+            var equipment=room.Find("Equipment bays");
             foreach(var r in room.GetComponentsInChildren<MeshRenderer>())
-                if(!r.GetComponent<TMPro.TMP_Text>())
+                if(!r.GetComponent<TMPro.TMP_Text>() && !r.transform.IsChildOf(equipment))
                     GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);
             if(!EditorSceneManager.SaveScene(scene)) throw new System.Exception("Unable to save "+entry.path);
         }
@@ -176,18 +178,6 @@ public static partial class RelayBuilder
             Part("Edge",x,top-.29f,z+side*(d*.5f+.014f),w-.13f,.062f,.02f,m);
     }
 
-    static void Rack(float x,float y,float z,Material m)
-    {
-        for(int s=-1;s<=1;s+=2)
-        {
-            float a=x+s*1.98f;
-            Case("Equipment tower",a,y+.26f,z, .53f,3.04f,.57f,shell,true);
-            Case("Index",a,y+.3f,z-.297f,.27f,2.31f,.04f,rubber);
-            Part("Emitter",a,y+.4f,z-.321f,.055f,1.86f,.018f,m);
-            for(int k=0;k<4;k++) Part("Vent",a,y-.94f+.07f*k,z-.292f,.21f,.032f,.04f,rail);
-        }
-        Wash(x,y+1.83f,z-.56f,6,7,m==amber?Warm:m==violet?new(.71f,.34f,1):Cold);
-    }
     static void KeyLight(float x,float y,float z)
     {
         var light=new GameObject("Task lamp").AddComponent<Light>();
@@ -247,8 +237,6 @@ public static partial class RelayBuilder
         Wash(9.32f,2.37f,.98f,5,3.2f,White);
         Chevrons(8.31f,0,1.49f,blue,-90);
         InductionHall();
-        Rack(0,-30.44f,83.62f,blue);
-        Board("TRANSFER    /    01",0,-28.1f,82.53f,5,blue);
         foreach(float x in new[]{-5.7f,5.7f}) Bed(x,-33.76f,88,false);
         Wash(0,-28.8f,92,12,21,White);
         Wash(24,-24.1f,66,11,14,White);
@@ -261,7 +249,6 @@ public static partial class RelayBuilder
         // The exit is above the start. Keep all added architecture below the slab.
         Bed(-27.79f,.085f,12.91f,false,3.7f);
         Bed(-19.1f,.085f,18.84f,false,2.36f);
-        Board("01    /    GROWTH     >",-25.49f,2.34f,18.79f,5.9f,leaf,3.7f);
         Chevrons(-25.24f,.083f,15.63f,leaf,90);
         Runway(-25.48f,.082f,11.56f,1.04f,6.83f,leaf);
         KeyLight(-25,3.54f,13);
@@ -355,8 +342,6 @@ public static partial class RelayBuilder
             }
         }
         Wash(27,5,60,13,14,Cold);
-        Rack(27,-16.32f,105.73f,violet);
-        Board("PSYLINK    /    02",27,-13.93f,105.15f,4.42f,violet);
         for(int i=0;i<5;i++) Wash(27,-14+i*3,114+i*2,9,10,Cold);
         Wash(44,0,107,10,14,White);
         Wash(59,0,107,10,14,White);
@@ -386,7 +371,6 @@ public static partial class RelayBuilder
         // Recovery ledge offset from the moving bridge.
         Vault(6.65f,.45f,84.61f,3.12f,6.38f,amber);
         for(int j=0;j<6;j++) Wash(0,4,54+j*8,10,13,j%2==0?White:Warm);
-        Rack(-27.13f,24.28f,104.4f,amber);
         for(int j=0;j<7;j++)
         {
             Wash(-24-j*10,26.39f,104,12,16,j%2==0?Warm:White);

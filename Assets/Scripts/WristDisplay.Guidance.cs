@@ -46,7 +46,8 @@ public sealed partial class WristDisplay
                 module==AbilityFX.Effect.Psylink?(controller?"PSYLINK    /    LT":"PSYLINK    /    LMB"):
                 (controller?"IGNITION    /    LT":"IGNITION    /    LMB");
             line=right?"Throw to warp. Tap again midair.":module==AbilityFX.Effect.Psylink?
-                "Aim at a violet socket to link.":"Launch at debris to burn it.";
+                "Aim at a violet socket to link.":movement.gameObject.scene.name=="Level1"?
+                "Burn the roots to your right.":"Launch at debris to burn it.";
             if(!right) tone=module==AbilityFX.Effect.Psylink?new(.83f,.65f,1):new(1,.64f,.22f);
         }
         else if(induction && p.y> -1 && p.z<95)

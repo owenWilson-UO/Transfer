@@ -24,7 +24,9 @@ Walk out of an elevator, sprint through a larger chamber and stop. Listen for th
 
 ## Campaign
 
-Find the cyan Transfer knife at the tutorial station. Level 1 has two routes across the planted basin. Find violet Psylink in Level 2 and orange Ignition in Level 3. On a direct visit to a later level, look beside the starting lift for any missing earlier tools.
+Walk up the blue ramp after the tutorial drop. Approach the Transfer locker and step back before collecting it to verify that the shields close. Walk in again to collect the knife. The empty bay should read ISSUED.
+
+In Level 1 (Cultivation), look for the orange Ignition locker between planters at the first right turn. Collect it and fire into the roots in the drain. Confirm the crossing opens after the burn and that the charge replenishes. Find violet Psylink to the left of the link wall on Level 2. Check that Level 3 keeps Ignition without offering a second unlock. On direct entry to a later floor, collect any missing earlier tools by the lift.
 
 The lower-left hourglass shows slow-motion seconds. Look above the blade, chain and flame for available Transfer charges, free Psylinks and Ignition charges. Each icon appears when you collect the ability. The colored rims track recharge or free link capacity. The battery count sits at the lower right.
 

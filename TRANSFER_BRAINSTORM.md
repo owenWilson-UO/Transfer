@@ -39,7 +39,7 @@ The white lab is the common thread. A warm diffuser in a dark service recess mar
 | Cryogenics | Refrigerated cases, pale fluted ice, hanging icicles, blue coolant and two ways up to the first ledge. Added landing pads break up the long basin crossing. | Try the steps and the single raised block. Watch for dead time waiting for a charge after the crossing. |
 | Lockdown | Alternating low barriers replace the cart and loose clutter on the chase route. A recovery shelf flanks the moving section. Thermal rails mark the Ignition hall. | Vault the barriers, then try weaving through the open sides. Check the chase timing on both lines. |
 
-This is a targeted redesign of the existing levels. The original elevators, sequence of abilities, battery goals, movement tuning and many connecting spaces remain. Test a fresh start separately from a continuous run. Transfer is discovered in the tutorial, Psylink in Level 2 and Ignition in Level 3. On direct entry, any missing prerequisite tools are physical pickups at the lift.
+Transfer is discovered after the tutorial drop, Ignition in the planted corridor on Level 1 and Psylink by the link wall on Level 2. On direct entry, missing prerequisite tools are physical pickups at the lift. Test a fresh start separately from a continuous run.
 
 ## Relay 07
 
@@ -126,13 +126,13 @@ Use this checklist when extending the current kit into the remaining connecting 
 | Signs of use | Put scuffs where the wrist meets its dock, chips along cart paths, and grease around service hinges. Leave sealed panels relatively clean. |
 | Lighting | Use broad work lights in testing rooms and smaller maintenance lights behind the walls. Keep doors, runnable surfaces, and landing points readable at full speed. |
 
-**Ability stations.** The three original locations now display the tool that can be collected. The next detail pass could add a calibration mechanism. Its recessed tool mount could fit the player’s wrist, with a latch that matches the forearm and a status strip in the ability’s color. Transfer, Psylink, and Ignition could each have a different insert in the same housing. Preserve the pickup location, interaction, and timing.
+**Ability stations.** Numbered lab lockers present each tool on a retractable tray. Approach to open the shield, step into the pickup to receive the module and check the issued indicator on the empty locker. The planted floor introduces Ignition with roots breaking through a drain around the corner. EquipmentBays builds the scene geometry and EquipmentDock animates the locker. The pickup scripts own the unlock.
 
 Give each area its own purpose. A test chamber might have measuring marks and observation windows. A service corridor could expose the pipes and cable trays that feed that chamber. A lockdown area could reuse those doors with shutters deployed and warning lights active. The changing conditions should make the escape feel like a journey through one facility.
 
 ## Environment checks from the preceding pass
 
-The campaign check opened each scene with an empty tool inventory. It placed the player’s rigidbody in the original tutorial, Psylink and Ignition triggers, plus the Level 1 lift station. All four granted their intended equipment. The test exposed a missing Level 3 reference, which is now resolved through the entering player. The check also verifies that the new Ignition charge reaches the hand.
+Run ChamberChecks for isolated scene entry and AscentChecks for continuous progression. The journey check stages the player at the three lockers, fires Ignition at the root tangle through its gameplay input handler and checks the lane clears. It also checks that reaching Level 3 preserves Ignition.
 
 | Fixed camera | Before, median ms | After, median ms | After, 90th percentile ms |
 | --- | ---: | ---: | ---: |

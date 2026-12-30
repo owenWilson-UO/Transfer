@@ -78,7 +78,7 @@ public static class ChamberChecks
             {
                 if(Time.timeSinceLevelLoad<wait) return;
                 bool granted=stage switch {
-                    0 or 1=>data.maxTransferAmount==1 && tool.Available && !tool.VisibleBlade,
+                    0=>data.maxTransferAmount==1 && tool.Available && !tool.VisibleBlade,
                     2=>data.maxPsylinkAmount==1,
                     _=>data.maxIgnitionAmount==1 && tool.GetComponent<IgnitionThrowable>().ignitionAmount==1};
                 if(!granted) throw new Exception("Pickup failed in "+scene.name);
@@ -127,9 +127,9 @@ public static class ChamberChecks
             if(SessionState.GetBool(Key+".Before",false)) {Next();return;}
             Vector3 point=stage switch {
                 0=>Object.FindAnyObjectByType<AbilityPickup>().transform.position,
-                1=>Object.FindAnyObjectByType<LabStation>().transform.position,
+                1=>Object.FindAnyObjectByType<IgnitionAbilityPickup>().transform.position,
                 2=>Object.FindAnyObjectByType<PsylinkAbilityPickup>().transform.position,
-                _=>Object.FindAnyObjectByType<IgnitionAbilityPickup>().transform.position};
+                _=>Object.FindObjectsByType<LabStation>().Single(s=>s.kind==AbilityFX.Effect.Ignition).transform.position};
             tool.GetComponent<Rigidbody>().position=point;
             pickup=true;
             wait=Time.timeSinceLevelLoad+1.06f;

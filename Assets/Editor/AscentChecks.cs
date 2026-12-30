@@ -93,19 +93,75 @@ public static class AscentChecks
             if(step==5)
             {
                 if(stage==0 && body.position.z>40) throw new Exception("Did not return to launch");
-                if(stage==1) step=8;
+                if(stage==3)
+                {
+                    if(data.maxIgnitionAmount!=1 || Object.FindAnyObjectByType<IgnitionAbilityPickup>())
+                        throw new Exception("Incorrect Ignition progression");
+                    step=8;
+                }
                 else
                 {
                     station=stage==0?Object.FindAnyObjectByType<AbilityPickup>().transform.position:
                         stage==2?Object.FindAnyObjectByType<PsylinkAbilityPickup>().transform.position:
                         Object.FindAnyObjectByType<IgnitionAbilityPickup>().transform.position;
                     Debug.Log("Pickup "+stage+" "+station);
-                    Place(station-Vector3.forward*3.6f);
+                    var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                    Place(dock.transform.position-dock.transform.forward*3.9f+Vector3.up*1.02f);
+                    wait=Time.unscaledTime+.75f;
                     step=6;return;
                 }
             }
-            if(step==6){Shot("Pod"+stage);Place(station);step++;return;}
-            if(step==7){Shot("Receive"+stage);step++;wait=Time.unscaledTime+1f;return;}
+            if(step==6)
+            {
+                var dock=Object.FindAnyObjectByType<EquipmentDock>();
+                if(dock.indicator.text!="READY") throw new Exception("Locker not open "+stage+" "+dock.indicator.text+" "+body.position);
+                var savedPosition=lens.transform.position;
+                var savedRotation=lens.transform.rotation;
+                lens.transform.SetPositionAndRotation(dock.transform.position+Vector3.up*1.44f-dock.transform.forward*3.9f,dock.transform.rotation);
+                Shot("Pod"+stage);
+                lens.transform.position=dock.transform.position+Vector3.up*1.44f-dock.transform.forward*2.6f;
+                Shot("Bay"+stage);
+                lens.transform.SetPositionAndRotation(savedPosition,savedRotation);
+                Place(station);step++;return;
+            }
+            if(step==7)
+            {
+                if(Object.FindAnyObjectByType<EquipmentDock>().indicator.text!="ISSUED")
+                    throw new Exception("Locker did not dispense "+stage);
+                Shot("Receive"+stage);
+                step=stage==1?11:8;wait=Time.unscaledTime+1f;return;
+            }
+            if(step==11)
+            {
+                if(data.maxIgnitionAmount!=1) throw new Exception("No cutter in Cultivation");
+                Place(new(-25.4f,1.11f,16.05f));
+                step=12;return;
+            }
+            if(step==12)
+            {
+                lens.transform.rotation=Quaternion.Euler(0,90,0);
+                Shot("Roots");
+                Debug.Log($"Cutter aim {body.position} {lens.transform.position} {lens.transform.forward}");
+                var fire=Object.FindAnyObjectByType<IgnitionThrowable>();
+                // Route a quick click through the live hand, charge and launch checks.
+                var handle=typeof(IgnitionThrowable).GetMethod("HandleInput",BindingFlags.Instance|BindingFlags.NonPublic);
+                handle.Invoke(fire,new object[]{true,true});
+                if(fire.ignitionAmount!=0) throw new Exception("Ignition did not launch");
+                step++;wait=Time.unscaledTime+.52f;return;
+            }
+            if(step==13)
+            {
+                if(!Object.FindAnyObjectByType<IgnitionBurn>()) throw new Exception("Roots failed to ignite");
+                lens.transform.rotation=Quaternion.Euler(0,90,0);
+                Shot("Burn");
+                step++;wait=Time.unscaledTime+2.32f;return;
+            }
+            if(step==14)
+            {
+                if(GameObject.Find("Root tangle")) throw new Exception("Lane still blocked");
+                Debug.Log("PASS Cultivation root burn");
+                step=8;
+            }
             if(step==8)
             {
                 var finish=Object.FindObjectsByType<ManageTimer>().Single(m=>!new SerializedObject(m).FindProperty("start").boolValue &&
@@ -146,6 +202,16 @@ public static class AscentChecks
     // collision scene and movement forces with scripted input between ticks.
     static void Crossings()
     {
+        if(!Physics.Raycast(new Vector3(0,-30,94),Vector3.down,out var approach,5,LayerMask.GetMask("Ground")) ||
+            Mathf.Abs(approach.point.y+33.79f)>.04f) throw new Exception("Ramp foot not on shaft floor");
+        for(int i=0;i<=20;i++)
+        {
+            float z=94-i*.5f;
+            float expected=Mathf.Lerp(-32.16f,-33.79f,(z-87.5f)/6.5f);
+            if(!Physics.Raycast(new Vector3(0,-30,z),Vector3.down,out var tread,5,LayerMask.GetMask("Ground")) ||
+                Mathf.Abs(tread.point.y-expected)>.04f) throw new Exception("Broken approach at "+z);
+        }
+        Debug.Log("PASS shaft ramp to locker");
         var m=body.GetComponent<PlayerMovement>();
         var wall=body.GetComponent<WallRun>();
         var sim=Physics.simulationMode;

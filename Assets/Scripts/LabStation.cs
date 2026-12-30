@@ -60,6 +60,8 @@ public sealed class LabStation : MonoBehaviour
         bool later=scene=="Level1" || scene=="Level2" || scene=="Level3";
         if(later && data.maxTransferAmount==0)
             Place(player,data,Effect.Transfer,body.position+new Vector3(-1.04f,.13f,1.24f),true);
+        if((scene=="Level2" || scene=="Level3") && data.maxIgnitionAmount==0)
+            Place(player,data,Effect.Ignition,body.position+new Vector3(1.04f,.13f,scene=="Level2"?1.24f:2.78f),true);
         if(scene=="Level3" && data.maxPsylinkAmount==0)
             Place(player,data,Effect.Psylink,body.position+new Vector3(1.04f,.13f,1.24f),true);
     }
@@ -82,6 +84,12 @@ public sealed class LabStation : MonoBehaviour
     public static void Dress(MonoBehaviour original, Effect type)
     {
         foreach(var r in original.GetComponentsInChildren<MeshRenderer>()) r.enabled=false;
+        foreach(var dock in FindObjectsByType<EquipmentDock>())
+            if(dock.pickup==original)
+            {
+                dock.Load(type);
+                return;
+            }
         var station=new GameObject("Display").AddComponent<LabStation>();
         station.transform.SetParent(original.transform,false);
         station.transform.localScale=new(1/original.transform.lossyScale.x,1/original.transform.lossyScale.y,1/original.transform.lossyScale.z);
@@ -156,6 +164,8 @@ public sealed class LabStation : MonoBehaviour
         var actor=FindAnyObjectByType<TransferThrowable>();
         if(actor && actor.gameObject.scene.name!="Relay07")
         {
+            foreach(var dock in FindObjectsByType<EquipmentDock>())
+                if(dock.pickup && (dock.pickup.transform.position-point).sqrMagnitude<.01f) dock.Empty();
             if(actor.Motion) StationField.Receive(actor.cam,actor.Motion.Receive(type==Effect.Transfer),type);
             FindAnyObjectByType<WristDisplay>()?.Acquired(type);
         }

@@ -26,7 +26,7 @@ public class IgnitionAbilityPickup : MonoBehaviour
 
     private void Update()
     {
-        // Simple rotation
+        if(!TryGetComponent<MeshRenderer>(out _)) return;
         transform.Rotate(Vector3.up * rotationSpeed * Time.deltaTime, Space.Self);
     }
 
