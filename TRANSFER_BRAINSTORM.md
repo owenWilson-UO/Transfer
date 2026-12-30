@@ -4,7 +4,7 @@
 
 ## The brief
 
-**You are a lab robot escaping the facility that built and tested you.** The player should be able to infer that from a glance at their hands, the equipment in front of them, and the room beyond it.
+**You are an untested prototype escaping the facility that built you.** The player should be able to infer that from a glance at their hands, the equipment in front of them, and the room beyond it.
 
 The priority is a cohesive, semi-realistic world. Improve the character models and bring assets from different packs into the same visual style. Keep Transfer’s sci-fi identity and the movement players already enjoy. Keep movement physics, controls, ability timing, and battery progression intact. Redesign the spaces around those mechanics. Fix hitboxes, unsafe teleports, and unintended exploits without removing legitimate shortcuts. Animation, graphics, sound, and a wrist-mounted pause display should reinforce the same world.
 
@@ -14,11 +14,19 @@ Owen kept retrying to beat his time even after earning every battery. That is th
 
 ## Control room and opening
 
-The orange-eyed maintenance worker W-03 has seen the company move from testing weapons and implants on animals to using people. W-03 breaks protocol and triggers early wake on a randomly selected pod. The sequence lands on Pod 07 and shows the cyan-eyed player coming online. The player has to escape and bring down the company. The worker and pod numbers are working names.
+The orange-eyed maintenance worker W-03 cleaned the cages after the company's weapons tests. When people arrive for testing, W-03 deliberately overrides the lock on Pod 07. P7-Kestrel is the only prototype built to wield Transfer, Ignition and Psylink. The trial counter still reads zero. W-03 is betting on an untested machine to escape and shut the facility down.
 
-Click W-03 for the original backflip. Play pans to the computer. Tutorial starts the 26-second transmission, which can be skipped with Space or Escape. Selecting an individual level bypasses the opening. The three diagnostic tools preview the player’s capabilities. The campaign still grants them at their normal pickups.
+Click W-03 to see the chair swivel and the worker nod before returning to the keyboard. Play pans to the computer. Tutorial starts the 26-second transmission, which can be skipped with Space or Escape. Selecting an individual level bypasses the opening. W-03 presses the manual release with his right index finger and loops the pod camera to cover Kestrel’s escape. Players discover each ability at its pickup.
 
-For the next review, test whether a new player recognizes the speaker when the view cuts to the inside of the pod. Watch the violet ring against a moving platform, try a blue discharge during slow motion and time a slide just as the fire clears. Keep the center of the screen legible for the next jump.
+For the next review, check whether a new player can explain why W-03 chose Kestrel. Watch the violet ring against a moving platform, try a blue discharge during slow motion and time a slide just as the fire clears. Keep the center of the screen legible for the next jump.
+
+### Story possibilities for later development
+
+W-03 appears to betray P7-Kestrel. Keep the cause open for now. In one version he chooses to turn against Kestrel. In the other, the CEO discovers W-03’s part in the escape. W-03 fights back and the CEO rewires him to hunt Kestrel. The player should believe W-03 betrayed them until the ending reveals that he fought the CEO to the end and meant what he said in the opening.
+
+Keep the opening sincere. W-03 calls the prototype Kestrel. The number 07 identifies the pod.
+
+**Possible payoff on the main menu.** Give players time to grow fond of W-03 and get used to finding him at his desk. If Kestrel has to destroy him, the next time the player returns to the main menu, his chair is empty. Keep the familiar camera angle and the monitors running. The fans hum, but the typing and mouse clicks are gone. Let players notice his absence on their own.
 
 ## Campaign environment pass
 
@@ -55,9 +63,11 @@ Pick up Transfer between the docks, Psylink before the shutter and Ignition afte
 
 ## Character update • instrumented test dummy
 
-The player and W-03 share the new chassis. The ceramic head carries an optical strip, a single central aperture and quartered yellow calibration targets at the temples. W-03 has amber optics. The selected sleeper’s optics change to cyan during early wake. The orange twill coverall has a stand collar, zip, pocket hardware, barcode, TEST patch, reflective bands and gathered sleeves. Exposed neck bearings, elbows, knee mounts, gloves and segmented boots show what the suit protects.
+The player and W-03 share a ceramic chassis. W-03 sits alone at a bank of security monitors in a dark, enclosed booth overlooking the pods. A ridged yellow hard hat with a three-lamp work light, blue maintenance suit, reflective bands and W-03 badge identify the worker from both sides of the glass. W-03 has amber optics. The selected sleeper’s optics change to cyan during early wake. The test units retain their orange coveralls, TEST patches and quartered calibration targets.
 
-The menu worker uses the original animation controller. The sleeping units and Relay docks reference the same static model. First-person forearms and the wrist console use a separately fitted sleeve on the existing bones. Studio lighting in the inspection images differs from the in-game lighting. The folds are modeled into the garment. They move with the rig and have no live cloth simulation.
+To rebuild W-03 alone, run Blender 3.6 from the project root with `--background --python Tools/LabModels.py -- --worker`, then use **Transfer → Rebuild control room** in Unity. The separate Worker03 export keeps maintenance equipment out of the test unit prefabs.
+
+The menu worker uses the original idle clip with a seated pose applied after animation. The hands reach for the controls and the chair turns toward Pod 07 during the transmission. The CCTV views are still captures of the levels. To refresh them, run Unity in batch mode with `-executeMethod SecurityFeeds.Bake -quit`. The monitor shader draws the moving traces, sweep and status lights. The sleeping units and Relay docks reference the same static model. First-person forearms and the wrist console use a separately fitted sleeve on the existing bones. Studio lighting in the inspection images differs from the in-game lighting. The folds are modeled into the garment. They move with the rig and have no live cloth simulation.
 
 ### First-person arm and knife animation
 
@@ -71,7 +81,7 @@ Run the Unity batch method `MotionChecks.Run` with a graphics device to capture 
 
 ### Animation review checklist
 
-- Review the idle, button press, original backflip and wrist reach in profile. Watch the cuff and collar boundaries at maximum elbow flexion and chin tilt. Preserve the worker click target.
+- Review the idle, button press, chair turn and wrist reach in profile. Watch the cuff and collar boundaries at maximum elbow flexion and chin tilt. Preserve the worker click target.
 - Compare the empty-hand sprint, draw, windup, release, flight and catch from a fixed camera. Keep camera shake small enough to hold the next jump in view. Time the fingers and wrist to the current release event.
 - Review the same sequence frame by frame in slow motion with both tools equipped. Test quick swaps, a rejected throw, pausing during windup and landing after a wall run. Keep movement forces and ability timing intact.
 
@@ -98,7 +108,7 @@ The 16-second preview uses the same source WAVs in a scripted sequence. Walking 
 - Run Blender 3.6 in background from the project root with `--factory-startup --python-exit-code 1 --python Tools/LabModels.py -- --unit --studio`. Omit `--studio` to skip the two inspection renders.
 - Run `LabEquipment.Check` in Unity batch mode without automatic quit to regenerate the arm, wrist device, material set and control room and run the opening checks. Rebuilding the control room replaces its generated scene.
 - Run `python Tools/LabEffects.py`, then `python Tools/ChamberFoley.py` with NumPy available to reproduce the sound bank and reel. The bank contains 40 stereo WAV files at 44.1 kHz.
-- Unity imported 94,425 vertices across 11 material slots for the full body. The menu check compares the animated mesh with the original after import. It also exercises the existing backflip, terminal and opening. Relay checks exercise movement cues with simulated speed and flags, ability sounds through actual throws and impacts, and the hall response. Campaign checks cover fresh spawn, short returns at the starting lifts and physical pickup triggers. Full performance profiling of the pod room and an uninterrupted manual campaign run remain open.
+- Unity imported 94,425 vertices across 11 material slots for the full body. The menu check compares the animated mesh with the original after import. It also exercises the seated greeting, terminal and opening. Relay checks exercise movement cues with simulated speed and flags, ability sounds through actual throws and impacts, and the hall response. Campaign checks cover fresh spawn, short returns at the starting lifts and physical pickup triggers. Full performance profiling of the pod room and an uninterrupted manual campaign run remain open.
 
 ## A family of tools
 

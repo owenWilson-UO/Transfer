@@ -4,11 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using B = UnityEngine.HumanBodyBones;
 
-// Bind complete mechanical parts rigidly. Keep the original humanoid controller,
-// root motion and trigger timings, with no bending across metal panels.
+// The idle clip drives the torso. The seated pose steers rigid mechanical parts.
 public static class WorkerRig
 {
-    public static IdleBehaviorController Create(Camera camera,Material paint)
+    public static IdleBehaviorController Create(Material paint)
     {
         var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Ch32_nonPBR.fbx"));
         model.name="Maintenance   /   W-03";
@@ -16,15 +15,16 @@ public static class WorkerRig
         var rig=model.GetComponent<Animator>();
         rig.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
             "Assets/Models/MainMenuAnimations/MainMenuCharacter.controller");
-        rig.applyRootMotion=true;
+        rig.applyRootMotion=false;
         rig.cullingMode=AnimatorCullingMode.AlwaysAnimate;
         foreach(var r in model.GetComponentsInChildren<Renderer>()) Object.DestroyImmediate(r);
-        var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Lab/Resources/LabUnit07.prefab");
-        var mesh=Object.Instantiate(source.GetComponent<MeshFilter>().sharedMesh);
+        var source=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Lab/Models/Worker03.fbx");
+        var mesh=Object.Instantiate(source.GetComponentInChildren<MeshFilter>().sharedMesh);
         mesh.name="Service chassis";
         var vertices=mesh.vertices;
         var bones=new List<Transform>();
         var bind=new List<Matrix4x4>();
+        var fingers=new Transform[9];
         var weights=new BoneWeight[vertices.Length];
         // Coincident vertices along hard edges share a mechanical island.
         int[] root=Enumerable.Range(0,vertices.Length).ToArray();
@@ -43,7 +43,7 @@ public static class WorkerRig
             root[Find(triangles[j+1])]=i;
             root[Find(triangles[j+2])]=i;
         }
-        void Bind(IEnumerable<int> island,B bone, Vector3 pivot,B next=B.LastBone)
+        void Bind(IEnumerable<int> island,B bone, Vector3 pivot,B next=B.LastBone,int digit=-1)
         {
             var joint=rig.GetBoneTransform(bone);
             int n=bones.IndexOf(joint);
@@ -72,6 +72,24 @@ public static class WorkerRig
                     Matrix4x4.Translate(-pivot));
                 Debug.Log("Joint "+bone+" "+joint.position+" "+rotation.eulerAngles);
             }
+            if(digit>=0)
+            {
+                // Separate the four rows of rigid finger links from the palm.
+                // Their hinge axes are in the service chassis' mesh space.
+                int slot=digit==8?8:(bone==B.LeftHand?0:4)+digit;
+                if(!fingers[slot])
+                {
+                    var hinge=fingers[slot]=new GameObject("Key finger "+digit).transform;
+                    var knuckle=digit==8?new Vector3(pivot.x-.016f,.776f,.064f):
+                        new Vector3(pivot.x,.712f,.044f-digit*.029f);
+                    hinge.SetParent(joint,false);
+                    hinge.localPosition=bind[n].MultiplyPoint3x4(knuckle);
+                    hinge.localRotation=bind[n].rotation;
+                    bones.Add(hinge);
+                    bind.Add(Matrix4x4.Translate(-knuckle));
+                }
+                n=bones.IndexOf(fingers[slot]);
+            }
             foreach(int i in island) weights[i]=new BoneWeight{boneIndex0=n,weight0=1};
         }
         foreach(var island in Enumerable.Range(0,vertices.Length).GroupBy(Find))
@@ -92,7 +110,13 @@ public static class WorkerRig
                 var hand=l?B.LeftHand:B.RightHand;
                 if(y>1.15f) Bind(island,upper,new(x,1.436f,0),lower);
                 else if(y>.85f) Bind(island,lower,new(x,1.114f,0),hand);
-                else Bind(island,hand,new(x,.814f,0));
+                else
+                {
+                    int digit=Mathf.RoundToInt((.044f-center.z)/.029f);
+                    bool link=y<.709f && digit>=0 && digit<4;
+                    bool thumb=!l && center.z>.057f && y<.77f;
+                    Bind(island,hand,new(x,.814f,0),digit:thumb?8:link?digit:-1);
+                }
             }
             else if(y>=1.6f) Bind(island,B.Head,new(0,1.62f,0));
             else if(y>=1.2f) Bind(island,B.Chest,new(0,1.209f,0));
@@ -132,18 +156,25 @@ public static class WorkerRig
         else {AssetDatabase.CreateAsset(mesh,path);saved=mesh;}
         var skin=model.AddComponent<SkinnedMeshRenderer>();
         skin.sharedMesh=saved;
-        skin.sharedMaterials=source.GetComponent<MeshRenderer>().sharedMaterials
-            .Select(m=>m.name=="TransferBlue"?paint:m).ToArray();
+        RelayBuilder.Surface("Hardhat","FFBE08",.04f,.46f);
+        var cloth=RelayBuilder.Surface("Maintenance","28758C",0,.23f);
+        cloth.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Lab/Twill.asset"));
+        skin.sharedMaterials=source.GetComponentInChildren<MeshRenderer>().sharedMaterials
+            .Select(m=>m.name=="TransferBlue"?paint:AssetDatabase.LoadAssetAtPath<Material>($"Assets/Lab/{m.name}.mat")).ToArray();
+        if(skin.sharedMaterials.Any(m=>!m)) throw new System.Exception("Unmapped W-03 material");
         skin.bones=bones.ToArray();
         skin.rootBone=model.transform;
         skin.localBounds=new Bounds(Vector3.up,Vector3.one*5);
         var box=model.AddComponent<BoxCollider>();
-        box.center=Vector3.up*.91f;
-        box.size=new Vector3(.77f,1.86f,.55f);
+        box.center=new Vector3(0,.992f,.05f);
+        box.size=new Vector3(.72f,1.16f,.5f);
         var worker=model.AddComponent<IdleBehaviorController>();
-        worker.interval=20;
-        worker.mainCamera=camera;
-        model.transform.SetPositionAndRotation(new Vector3(1.06f,.07f,.12f),Quaternion.Euler(0,198,0));
+        if(fingers.Any(f=>!f)) throw new System.Exception("Missing service hand links");
+        worker.fingers=fingers;
+        worker.visorToHead=bind[bones.IndexOf(rig.GetBoneTransform(B.Head))].rotation;
+        worker.leftPalm=bind[bones.IndexOf(rig.GetBoneTransform(B.LeftHand))].rotation;
+        worker.rightPalm=bind[bones.IndexOf(rig.GetBoneTransform(B.RightHand))].rotation;
+        model.transform.SetPositionAndRotation(new Vector3(1.10f,0,.12f),Quaternion.Euler(0,IdleBehaviorController.DeskAngle,0));
         return worker;
     }
 }

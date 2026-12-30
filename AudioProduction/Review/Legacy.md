@@ -12,7 +12,7 @@ Decisions concern intended playback. All original files remain on disk. Improve 
 | `Assets/Audio/trimmed psylink object sound.wav` | Improve | Retain for current gameplay pending rights verification and a material-specific recording. |
 | `Assets/Audio/TRIMMED_sliding sfx.wav` | Improve | Retain for current gameplay pending rights verification and a material-specific recording. |
 | `Assets/Lab/Audio/Focus.wav` | Replace | Original synthetic interface layer lacks the physical return of the glass terminal. Retain for A/B. |
-| `Assets/Lab/Audio/Override.wav` | Keep | Timed to the film. Keep its cut points until a separate opening mix is ready. |
+| `Assets/Lab/Audio/Override.wav` | Replace | Archived for comparison. The opening now mixes W-03, the score and machinery separately. Fingertip contact triggers the release sounds. |
 | `Assets/Lab/Audio/Switch.wav` | Replace | Original synthetic interface layer lacks the physical return of the glass terminal. Retain for A/B. |
 | `Assets/Lab/Audio/Travel.wav` | Replace | Original synthetic interface layer lacks the physical return of the glass terminal. Retain for A/B. |
 | `Assets/Lab/Resources/Cues/Charge.wav` | Improve | Retain for compatibility with pickup or link effects while verifying the underlying recording. |

@@ -18,10 +18,13 @@ public sealed class MainMenuManager : MonoBehaviour
     public Transform screen;
     public int Selection {get; private set;}
     public bool Docked => pan>=1 && !opening.enabled;
+    public static readonly Vector3 HomePosition=new(1.14f,1.20f,-2.72f);
+    public static readonly Vector3 HomeTarget=new(.175f,.977f,0);
     static readonly string[] Names={"Tutorial","Level 1","Level 2","Level 3","Relay 07"};
     float pan, goal;
     bool loading;
     TransferAudio audioRig;
+    UnityEngine.Rendering.Volume boothLighting;
 
     void Start()
     {
@@ -36,6 +39,15 @@ public sealed class MainMenuManager : MonoBehaviour
         bloom.threshold.Override(.96f);
         bloom.intensity.Override(.38f);
         bloom.scatter.Override(.51f);
+        boothLighting=gameObject.AddComponent<UnityEngine.Rendering.Volume>();
+        boothLighting.isGlobal=true;
+        var color=boothLighting.profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>();
+        color.postExposure.Override(-.51f);
+        color.contrast.Override(16);
+        boothLighting.profile.Add<UnityEngine.Rendering.Universal.Vignette>().intensity.Override(.26f);
+        var glow=boothLighting.profile.Add<UnityEngine.Rendering.Universal.Bloom>();
+        glow.threshold.Override(.62f);
+        glow.intensity.Override(.51f);
         Refresh();
         Compose();
         EventSystem.current.SetSelectedGameObject(play.gameObject);
@@ -55,11 +67,13 @@ public sealed class MainMenuManager : MonoBehaviour
     void Compose()
     {
         float t=pan*pan*(3-2*pan);
+        boothLighting.weight=1-t;
         float ratio=Mathf.Max(1,1.68f/view.aspect);
-        var from=new Vector3(.36f,1.21f,-3.17f*ratio);
+        var from=HomePosition;
+        from.z*=ratio;
         var to=screen.position-Vector3.forward*1.54f*ratio;
         var position=Vector3.Lerp(from,to,t)+new Vector3(-.19f,.115f,0)*Mathf.Sin(t*Mathf.PI);
-        var look=Vector3.Lerp(new Vector3(0,1.03f,0),screen.position,Mathf.SmoothStep(0,1,pan*1.42f));
+        var look=Vector3.Lerp(HomeTarget,screen.position,Mathf.SmoothStep(0,1,pan*1.42f));
         view.transform.SetPositionAndRotation(position,Quaternion.LookRotation(look-position));
         view.fieldOfView=Mathf.Lerp(42,39,t);
         home.alpha=1-Mathf.SmoothStep(0,1,pan*3);

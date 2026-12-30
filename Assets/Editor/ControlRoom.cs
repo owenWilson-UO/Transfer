@@ -13,6 +13,7 @@ public static partial class ControlRoom
 {
     static Material ivory,steel,rubber,blue,amber,lamp,deck,glass,black;
     static Transform room;
+    static Mesh bevel;
     static MainMenuManager menu;
     static TMP_FontAsset face;
     static readonly Color Cyan=new(.12f,.95f,1);
@@ -34,6 +35,12 @@ public static partial class ControlRoom
         tr.localPosition=p;
         tr.localScale=size;
         return tr;
+    }
+    static Transform Case(string name,Vector3 p,Vector3 size,Material material,Transform parent=null)
+    {
+        var part=Panel(name,p,size,material,parent);
+        part.GetComponent<MeshFilter>().sharedMesh=bevel;
+        return part;
     }
     static void LightAt(Vector3 p, Color c,float power,float range)
     {
@@ -59,59 +66,39 @@ public static partial class ControlRoom
 
     static void Set()
     {
+        bevel=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Lab/Panel.asset");
         RenderSettings.ambientMode=AmbientMode.Flat;
-        RenderSettings.ambientLight=new Color(.22f,.31f,.4f);
+        RenderSettings.ambientLight=new Color(.038f,.067f,.112f);
         RenderSettings.skybox=null;
         var sun=new GameObject("Key").AddComponent<Light>();
         sun.type=LightType.Directional;
         sun.color=new Color(.77f,.89f,1);
-        sun.intensity=1.19f;
+        sun.intensity=.084f;
         sun.transform.rotation=Quaternion.Euler(44,32,0);
         sun.shadows=LightShadows.Soft;
-        LightAt(new(2.3f,2.28f,-1.36f),new(1,.72f,.52f),4,4.2f);
-        LightAt(new(.89f,1.74f,1.36f),new(.06f,.64f,1),4,3);
-        LightAt(new(-1.7f,1.3f,.8f),new(.1f,.72f,1),1.3f,2);
-        LightAt(new(.6f,11.54f,-.81f),Snow,1.5f,3);
-        Panel("Slab",new(0,-.15f,3),new(17,.23f,16),black);
-        Panel("Rear",new(0,2,-4),new(17,5,.1f),steel);
+        LightAt(new(.456f,1.26f,-.18f),new(.32f,.71f,1),.73f,1.68f);
+        LightAt(new(1.61f,1.48f,.96f),new(.095f,.4f,1),1.9f,1.85f);
+        LightAt(new(1.48f,1.88f,-.41f),new(1,.65f,.28f),1.19f,1.42f);
+        LightAt(new(.63f,.47f,-.39f),new(.035f,.52f,1),.34f,.94f);
+        LightAt(new(-1.7f,1.3f,.8f),new(.1f,.72f,1),.46f,1.5f);
+        Panel("Slab",new(0,-.15f,2),new(17,.23f,18),black);
+        Panel("Rear",new(0,2,-6),new(17,4,.16f),steel);
         for(int i=-5;i<=5;i++)
         {
             float x=i*1.55f;
             Panel("Ceiling",new(x,3.85f,3),new(1.53f,.18f,16),steel);
-            for(int j=-2;j<6;j++)
-                Panel("Floor",new(x,-.05f,j*2+1),new(1.538f,.1f,1.984f),j>=2?deck:steel);
+            for(int j=-3;j<6;j++)
+                Panel("Floor",new(x,-.05f,j*2+1),new(1.538f,.1f,1.984f),j>=2?deck:j==1?steel:black);
             Panel("Light recess",new(x,3.69f,3),new(.18f,.15f,15),black);
             for(int j=0;j<4;j++) Panel("Luminaire",new(x,3.6f,-2+j*3.7f),new(.089f,.04f,3.29f),lamp);
         }
         for(int s=-1;s<=1;s+=2)
         {
-            Panel("Bulkhead",new(s*8,2,3),new(.2f,4,16),deck);
-            Panel("Side wall",new(s*4,1.92f,.22f),new(.24f,3.86f,8),steel);
-            Panel("Floor strip",new(s*2.61f,.004f,3),new(.03f,.006f,14),blue);
-            Panel("Beacon",new(s*3.74f,1.69f,2),new(.16f,3.2f,.16f),lamp);
-            Panel("Instrument wall",new(s*2.8f,1.88f,3.61f),new(3.6f,3.76f,.36f),rubber);
-            Panel("Observation rail",new(s*2.8f,.45f,3.3f),new(3.6f,.9f,.24f),deck);
-            Panel("Header",new(s*2.8f,3.11f,3.3f),new(3.6f,1.1f,.24f),deck);
-            Panel("Strip",new(s*2.8f,2.56f,3.16f),new(3.6f,.033f,.059f),lamp);
-            Panel("Door jamb",new(s*.97f,1.9f,3.35f),new(.24f,3.8f,.62f),steel);
-            Panel("Guide",new(s*.94f,1.51f,3.02f),new(.036f,2.7f,.02f),blue);
-            for(int j=0;j<3;j++)
-            {
-                float x=s*(1.65f+j*1.1f);
-                Panel("Rack",new(x,1.76f,3.31f),new(1.03f,1.48f,.14f),black);
-                Panel("Bus",new(x,1.76f,3.229f),new(.926f,1.32f,.03f),glass);
-                for(int k=0;k<15;k++)
-                {
-                    float h=.04f+.43f*Mathf.Abs(Mathf.Sin(k*76.71f+j));
-                    Panel("Readout",new(x-.38f+k*.054f,1.32f+h/2,3.206f),new(.024f,h,.009f),k==j+3?amber:blue);
-                }
-                for(int k=0;k<5;k++)
-                    Panel("Bank",new(x-.22f+k*.029f,2.22f-k*.065f,3.208f),new(.4f+k*.066f,.014f,.009f),k==0?lamp:deck);
-                for(int k=0;k<8;k++) Panel("Vent",new(x,.3f+k*.053f,3.171f),new(.75f,.027f,.036f),rubber);
-            }
+            Panel("Bulkhead",new(s*8,2,2),new(.2f,4,18),deck);
+            Panel("Pod aisle",new(s*2.61f,.004f,6),new(.03f,.006f,8),blue);
         }
-        Panel("Airlock lintel",new(0,3.32f,3.3f),new(2.1f,1,.4f),ivory);
-        Panel("Airlock marker",new(0,2.91f,3.08f),new(1.48f,.055f,.04f),rubber);
+        Booth();
+        SecurityCenter();
         Panel("Station",new(-1.61f,.36f,1.79f),new(2.66f,.72f,.69f),steel);
         Panel("Desk lip",new(-1.61f,.74f,1.51f),new(2.81f,.08f,1.01f),ivory);
         Panel("Terminal",new(-1.61f,1.32f,1.75f),new(1.76f,1.035f,.16f),black);
@@ -123,28 +110,10 @@ public static partial class ControlRoom
         {
             Panel("Bay",new(-1.61f+s*1.1f,1.21f,1.83f),new(.32f,.83f,.29f),steel);
             for(int k=0;k<11;k++)
-                Panel("Status",new(-1.61f+s*1.1f,.91f+.057f*k,1.67f),new(.21f,.024f,.05f),k==8?amber:k==6?blue:black);
+                Panel("Status",new(-1.61f+s*1.1f,.91f+.057f*k,1.67f),new(.21f,.024f,.05f),k==10?amber:k==9?blue:black);
         }
-        Panel("Step",new(1.06f,.022f,.15f),new(1.66f,.044f,1.28f),rubber);
-        Panel("Paint",new(1.06f,.046f,-.469f),new(1.61f,.006f,.028f),amber);
         var seq=menu.opening;
-        Panel("Override post",new(.69f,.464f,-.25f),new(.23f,.91f,.22f),steel);
-        Panel("Housing",new(.69f,.947f,-.25f),new(.412f,.104f,.33f),ivory);
-        seq.pad=Panel("Contact",new(.69f,1.014f,-.25f),new(.278f,.046f,.19f),amber);
-        Panel("Local display",new(.69f,.867f,-.44f),new(.486f,.258f,.045f),black).rotation=Quaternion.Euler(30,0,0);
-        seq.status=Sign("MANUAL RELEASE",new(.69f,.884f,-.472f),.245f,Cyan);
-        seq.status.transform.rotation=Quaternion.Euler(30,0,0);
-        // The player sees the reverse of the airlock after wake.
-        for(int s=-1;s<=1;s+=2)
-        {
-            Panel("Rear light",new(s*.91f,1.45f,3.81f),new(.06f,2.78f,.08f),blue);
-            Panel("Access housing",new(s*2.66f,1.35f,3.82f),new(3.05f,2.7f,.125f),steel);
-            Panel("Trim",new(s*2.66f,2.75f,3.88f),new(3.05f,.06f,.14f),lamp);
-            Panel("Inset",new(s*2.66f,1.49f,3.92f),new(2.74f,1.65f,.092f),rubber);
-            Sign("03",new(s*2.66f,1.58f,3.98f),9,Snow).transform.rotation=Quaternion.Euler(0,180,0);
-            for(int k=0;k<10;k++)
-                Panel("Duct",new(s*2.66f,.22f+k*.039f,3.92f),new(2.53f,.018f,.08f),black);
-        }
+        LightAt(new(0,1.95f,3.85f),new(.33f,.64f,1),1.7f,3.5f);
         LightAt(new(0,2.5f,5.56f),new(.11f,.7f,1),3,4.3f);
         LightAt(new(0,2.36f,8.2f),new(.42f,.71f,1),1.25f,2.6f);
         LightAt(new(-2.14f,2.36f,8.1f),new(.49f,.72f,1),.7f,2.3f);
@@ -152,13 +121,132 @@ public static partial class ControlRoom
         Pods(seq);
     }
 
+    // Keep the observation window sealed between the two sets.
+    static void Booth()
+    {
+        Panel("Cab roof",new(-.4f,2.87f,-2),new(6.2f,.18f,8.32f),steel);
+        Panel("Terminal bulkhead",new(-1.86f,1.4f,2),new(3.28f,2.8f,.32f),steel);
+        Panel("Window sill",new(1.24f,.49f,2),new(2.92f,.98f,.32f),steel);
+        Panel("Window header",new(1.24f,2.62f,2),new(2.92f,.36f,.32f),steel);
+        // Suppress the practical lights' hot spots over the pod labels.
+        var pane=RelayBuilder.Surface("Observation glass","24465F",0,.5f);
+        pane.CopyPropertiesFromMaterial(Mat("Safety glass"));
+        pane.SetColor("_BaseColor",new(.13f,.26f,.36f,.29f));
+        pane.SetFloat("_SpecularHighlights",0);
+        pane.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+        Panel("Sealed observation glass",new(1.14f,1.71f,2),new(2.72f,1.46f,.04f),pane);
+        // Shade the upper bank behind the worker, keeping the Pod 07 sightline open.
+        Panel("Blind",new(1.74f,2.15f,1.93f),new(1.51f,.613f,.032f),rubber);
+        Panel("Blind guide",new(.985f,2.15f,1.92f),new(.032f,.616f,.082f),black);
+        Panel("Bottom rail",new(1.74f,1.844f,1.92f),new(1.51f,.034f,.082f),black);
+        for(int i=0;i<10;i++)
+            Panel("Slat",new(1.74f,1.878f+i*.059f,1.90f),new(1.51f,.055f,.033f),steel)
+                .localRotation=Quaternion.Euler(24,0,0);
+        for(int s=-1;s<=1;s+=2)
+        {
+            float wall=-.4f+s*3;
+            Panel("Cab wall",new(wall,1.4f,-2),new(.2f,2.8f,8.32f),steel);
+            Panel("Compression seal",new(1.14f+s*1.31f,1.71f,2),new(.1f,1.46f,.25f),rubber);
+            Panel("Window rail",new(1.14f,1.71f+s*.71f,2),new(2.64f,.06f,.23f),rubber);
+            Panel("Jamb",new(1.14f+s*1.39f,1.65f,2),new(.2f,2.42f,.54f),deck);
+            Panel("Cabinet",new(1.14f+s*.65f,.48f,1.81f),new(1.27f,.88f,.12f),rubber);
+            for(int i=0;i<8;i++)
+                Panel("Vent",new(1.14f+s*.65f,.33f+i*.046f,1.74f),new(.97f,.024f,.025f),steel);
+            for(int i=0;i<4;i++)
+            {
+                float z=1.1f-i*2;
+                Panel("Rib",new(wall-s*.14f,1.4f,z),new(.12f,2.8f,.16f),rubber);
+                Panel("Vertical lamp",new(wall-s*.21f,1.68f,z),new(.03f,.41f,.026f),blue);
+                Panel("Ceiling channel",new(-.4f+s*1.67f,2.73f,z-.76f),new(.32f,.1f,1.97f),black);
+                Panel("Diffuser",new(-.4f+s*1.67f,2.67f,z-.76f),new(.035f,.025f,1.7f),blue);
+            }
+            // Trim on each face of the glass.
+            Panel("Observation ledge",new(1.14f,.949f,2+s*.199f),new(2.96f,.08f,.24f),deck);
+            Panel("Inset",new(1.14f,2.6f,2+s*.19f),new(2.99f,.32f,.12f),black);
+            Panel("Task light",new(1.14f,2.46f,2+s*.258f),new(2.69f,.016f,.05f),s==1?lamp:blue);
+            Sign(s==1?"CONTROL   /   03":"OBSERVATION",new(1.14f,2.61f,2+s*.256f),1.12f,Snow)
+                .transform.rotation=Quaternion.Euler(0,s==1?180:0,0);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=1.14f+side*1.38f;
+                Panel("Seal indicator",new(x,1.71f,2+s*.279f),new(.028f,1.44f,.024f),blue);
+                Panel("Latch",new(x,.96f,2+s*.33f),new(.13f,.17f,.06f),rubber);
+                for(int k=0;k<3;k++)
+                    Panel("Caution",new(x-side*(.2f+.068f*k),2.61f,2+s*.26f),new(.034f,.104f,.01f),amber)
+                        .localRotation=Quaternion.Euler(0,0,-23);
+            }
+        }
+        // Equipment behind the chair in the final interior shot.
+        for(int bay=0;bay<4;bay++)
+        {
+            var rack=Group("Power distribution",new(2.34f,1.38f,-.44f-.74f*bay),90);
+            Case("Housing",Vector3.zero,new(.71f,2.49f,.18f),black,rack);
+            for(int j=0;j<8;j++)
+            {
+                float y=j*.284f-.994f;
+                Case("Module",new(0,y,-.112f),new(.644f,.254f,.07f),steel,rack);
+                Panel("Recess",new(-.054f,y,-.152f),new(.434f,.134f,.019f),rubber,rack);
+                for(int k=0;k<3;k++)
+                    Panel("Power level",new(.207f,y+.043f*(k-1),-.154f),new(.077f,.016f,.015f),
+                        k==2 && j%3==0?amber:k==1?blue:rubber,rack);
+            }
+        }
+        LightAt(new(1.9f,2.26f,.32f),new(1,.56f,.21f),.85f,1.91f);
+        Case("Service hatch",new(-1.71f,1.36f,2.18f),new(2.14f,2.38f,.08f),rubber);
+        Sign("03",new(-1.71f,1.97f,2.29f),6,Muted).transform.rotation=Quaternion.Euler(0,180,0);
+        for(int s=-1;s<=1;s+=2)
+        {
+            Case("Locked leaf",new(-1.71f+s*.49f,1.36f,2.245f),new(.967f,2.17f,.06f),steel);
+            Panel("Interlock",new(-1.71f+s*.49f,1.16f,2.286f),new(.65f,.058f,.04f),amber);
+            for(int k=0;k<6;k++)
+                Panel("Louver",new(-1.71f+s*.49f,.51f+k*.068f,2.28f),new(.64f,.035f,.03f),rubber);
+        }
+    }
+
+
+
+    // Keep the shared test-unit prefab rigid. Only Kestrel needs a neck joint.
+    static Renderer Prototype(GameObject unit,Renderer source,WakeSequence seq)
+    {
+        var body=unit.transform;
+        seq.head=Group("Neck swivel",new(0,1.592f,0),0,body);
+        var mesh=Object.Instantiate(unit.GetComponent<MeshFilter>().sharedMesh);
+        mesh.name="Prototype07";
+        mesh.bindposes=new[]{Matrix4x4.identity,Matrix4x4.Translate(-seq.head.localPosition)};
+        var vertices=mesh.vertices;
+        var weights=new BoneWeight[vertices.Length];
+        for(int i=0;i<weights.Length;i++)
+            weights[i]=new BoneWeight{boneIndex0=vertices[i].y>1.584f?1:0,weight0=1};
+        mesh.boneWeights=weights;
+        const string path="Assets/Lab/Prototype07.asset";
+        var saved=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(saved)
+        {
+            EditorUtility.CopySerialized(mesh,saved);
+            Object.DestroyImmediate(mesh);
+        }
+        else { AssetDatabase.CreateAsset(mesh,path); saved=mesh; }
+        var skin=Group("Prototype",Vector3.zero,0,body).gameObject.AddComponent<SkinnedMeshRenderer>();
+        skin.sharedMesh=saved;
+        skin.rootBone=body;
+        skin.bones=new[]{body,seq.head};
+        skin.sharedMaterials=source.sharedMaterials;
+        skin.localBounds=saved.bounds;
+        source.enabled=false;
+        PrefabUtility.RecordPrefabInstancePropertyModifications(source);
+        seq.head.localRotation=Quaternion.Euler(16,0,0);
+        return skin;
+    }
+
     static void Pods(WakeSequence seq)
     {
         Panel("Far wall",new(0,2,9.87f),new(17,4,.34f),steel);
-        seq.lamps=new Renderer[7];
+        seq.latches=new Transform[6];
         seq.doors=new Transform[2];
         for(int i=0;i<7;i++)
         {
+            bool prototype=i==3;
+            var trim=prototype?Mat("Hardhat"):steel;
             var pod=new GameObject("Pod "+(4+i).ToString("00")).transform;
             pod.SetParent(room);
             pod.position=new Vector3((i-3)*2.14f,0,9);
@@ -173,43 +261,77 @@ public static partial class ControlRoom
             skin.sharedMaterials=mats;
             PrefabUtility.RecordPrefabInstancePropertyModifications(robot.transform);
             PrefabUtility.RecordPrefabInstancePropertyModifications(skin);
-            if(i==3) seq.sleeper=skin;
+            if(prototype) seq.sleeper=Prototype(robot,skin,seq);
             Panel("Sill",new(0,.14f,0),new(1.96f,.28f,1.18f),deck,pod);
             Panel("Lintel",new(0,2.84f,0),new(1.96f,.68f,1.09f),rubber,pod);
-            Sign("POD     "+(i+4).ToString("00"),new(0,2.91f,-.557f),2.46f,Snow,pod);
-            var light=Panel("Selection",new(0,2.588f,-.557f),new(1.91f,.066f,.026f),amber,pod).GetComponent<Renderer>();
-            seq.lamps[i]=light;
-            light.enabled=false;
+            Case("Pod ID",new(0,2.875f,-.548f),new(1.83f,.49f,.034f),black,pod);
+            Sign("POD   "+(i+4).ToString("00"),new(0,2.95f,-.57f),2.24f,Snow,pod);
+            Sign(prototype?"P R O T O T Y P E":"T E S T    U N I T",new(0,2.73f,-.57f),.90f,
+                prototype?new Color(1,.65f,.13f):Muted,pod);
+            Case("Channel",new(0,2.565f,-.55f),new(1.91f,.058f,.026f),trim,pod);
+            Case("Supply riser",new(0,3.58f,-.02f),new(1.71f,.55f,.74f),black,pod);
+            for(int j=0;j<6;j++)
+                Case("Filter vane",new(0,3.37f+j*.071f,-.405f),new(1.54f,.035f,.115f),steel,pod);
+            Case("Grate",new(0,.025f,-.94f),new(2.04f,.05f,1.11f),black,pod);
+            for(int j=0;j<7;j++)
+                Panel("Tread",new(0,.054f,-.63f-j*.12f),new(1.81f,.009f,.067f),steel,pod);
+            Panel("Threshold",new(0,.012f,-1.54f),new(1.88f,.012f,.048f),trim,pod);
+            if(prototype)
+            {
+                seq.selection=Panel("Manual wake",new(0,2.565f,-.57f),new(1.89f,.042f,.014f),amber,pod)
+                    .GetComponent<Renderer>();
+                seq.selection.enabled=false;
+                var glow=seq.chamberLight=Group("Wake light",new(0,1.91f,-.72f),0,pod).gameObject.AddComponent<Light>();
+                glow.color=new(.09f,.77f,1);
+                glow.range=1.78f;
+                glow.intensity=0;
+            }
             for(int s=-1;s<=1;s+=2)
             {
+                Case("Rail",new(s*1.023f,1.93f,-.229f),new(.077f,3.83f,.78f),rubber,pod);
+                Case("Spine",new(s*.466f,1.45f,.012f),new(.159f,2.17f,.207f),steel,pod);
+                Panel("Guide",new(s*.467f,1.435f,-.097f),new(.022f,2.04f,.02f),prototype?blue:rubber,pod);
+                Case("Track",new(s*.863f,1.419f,-.449f),new(.225f,2.28f,.082f),trim,pod);
+                for(int k=0;k<3;k++)
+                {
+                    float y=.77f+k*.681f;
+                    Case("Lock",new(s*.861f,y,-.492f),new(.19f,.219f,.082f),black,pod);
+                    if(!prototype) continue;
+                    int index=k*2+(s>0?1:0);
+                    var latch=seq.latches[index]=Group("Bolt",new(s*.742f,y,-.52f),0,pod);
+                    Case("Cam",Vector3.zero,new(.27f,.127f,.092f),steel,latch);
+                    Panel("Tab",new(-s*.078f,0,-.051f),new(.068f,.079f,.019f),amber,latch);
+                }
                 Panel("Piston",new(s*.867f,1.423f,0),new(.23f,2.49f,.87f),ivory,pod);
                 Panel("Light",new(s*.705f,1.391f,-.24f),new(.039f,2.24f,.05f),lamp,pod);
                 var door=new GameObject("Split shutter").transform;
                 door.SetParent(pod,false);
                 door.localPosition=new(s*.32f,1.41f,-.4f);
-                if(i==3) seq.doors[(s+1)/2]=door;
+                if(prototype) seq.doors[(s+1)/2]=door;
                 Panel("Cover",new(0,-.72f,0),new(.636f,.742f,.09f),deck,door);
                 Panel("Crossbar",new(0,.04f,0),new(.637f,.099f,.097f),steel,door);
-                Panel("Indicator",new(0,.04f,-.054f),new(.39f,.018f,.013f),blue,door);
+                Panel("Indicator",new(0,.04f,-.054f),new(.39f,.018f,.013f),prototype?amber:blue,door);
+                if(prototype)
+                {
+                    Case("Armor",new(0,-.547f,-.052f),new(.536f,.39f,.052f),steel,door);
+                    if(s<0)
+                    {
+                        Sign("P7",new(0,-.49f,-.081f),1.89f,Snow,door);
+                        Sign("KESTREL",new(0,-.64f,-.081f),.89f,Cyan,door);
+                    }
+                    else
+                    {
+                        Sign("TRIALS",new(0,-.47f,-.081f),.78f,Muted,door);
+                        Sign("000",new(0,-.6f,-.081f),1.75f,Snow,door);
+                    }
+                    for(int j=-2;j<=2;j++)
+                        Panel("Mark",new(j*.081f,-.844f,-.057f),new(.044f,.15f,.029f),amber,door)
+                            .localRotation=Quaternion.Euler(0,0,-24);
+                }
                 Panel("Frame",new(s*.294f,0,0),new(.055f,2.23f,.1f),rubber,door);
                 for(int k=0;k<5;k++)
                     Panel("Vent",new(0,-.87f+k*.084f,-.05f),new(.42f,.04f,.02f),rubber,door);
             }
-        }
-        seq.tools=new Transform[3];
-        for(int i=0;i<3;i++)
-        {
-            float x=(i-1)*.477f;
-            Panel("Diagnostic plate",new(x,11,.22f),new(.465f,1.2f,.13f),rubber);
-            Panel("Channel",new(x,11.281f,.14f),new(.31f,.005f,.01f),i==0?blue:i==1?amber:Mat("LinkViolet"));
-            string name=new[]{"Transfer","Ignition","Psylink"}[i];
-            Sign(name.ToUpperInvariant(),new(x,11.326f,.13f),.497f,Snow);
-            var tool=LabEquipment.Place(name,room);
-            tool.transform.position=new(x,11,0);
-            tool.SetActive(false);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(tool);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(tool.transform);
-            seq.tools[i]=tool.transform;
         }
     }
 }

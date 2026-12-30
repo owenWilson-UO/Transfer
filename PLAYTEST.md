@@ -1,6 +1,6 @@
 # Transfer | Unit 07
 
-Extract the entire Windows ZIP and launch **Transfer.exe**. Click the orange-eyed worker for the backflip. **Play** takes you to the lab terminal. Choose **Tutorial → Start** for the opening and diagnostics course. **Space** or **Esc** skips the opening. Back at the terminal, select a campaign level directly, or advance one place past Level 3 to **Relay 07** for all three tools and the timed course.
+Extract the entire Windows ZIP and launch **Transfer.exe**. Click the seated worker to make him swivel toward you and nod. **Play** takes you to the lab terminal. Choose **Tutorial → Start** for the opening and diagnostics course. **Space** or **Esc** skips the opening. Back at the terminal, select a campaign level directly, or advance one place past Level 3 to **Relay 07** for all three tools and the timed course.
 
 Watch for the blue discharge when Transfer lands, the orange flare on a thermal seal and violet rings on a linked platform. Check whether you can still read the landing and next jump in slow motion and at full speed.
 
@@ -12,7 +12,13 @@ With both knives available, stand still and check the line from each sleeve thro
 
 ## Character and sound review
 
-Look for the yellow targets, orange coveralls and amber sensor on W-03. Compare the sleeping units with the one that wakes in Pod 07. In first person, press P to inspect the cuff under the wrist terminal.
+Watch W-03 for 16 seconds. Play stays visible and clickable throughout. His wrists should stay planted while individual fingers tap the home row and his right thumb presses Space. Listen for a quiet tap with each press and silence from the keyboard while he checks the screens. On two pauses his right hand lifts, slides the mouse, then returns to the keys. Click W-03 mid-stroke and check that the keys spring back as the chair turns. After the nod, he should resume work.
+
+Watch the upper middle monitor during the mouse pauses. The right index finger should press and release the primary button with a single quiet click. Over 32 seconds, that screen and its label should cycle from Lockdown to Transit, Pod Bay, Exit and back to Lockdown. The other screens keep their feeds.
+
+Move the pointer over Play and away again. Only the hovered button should fill cyan. Navigate back to Play with the keyboard and check for an underline.
+
+Start the tutorial. W-03 targets Pod 07 before pressing the manual release. Only his right index finger should touch the cap. Listen for a firm click and watch the cap turn green as the override is accepted. It should spring back with a quieter click and stay lit. Look for the prototype designation, zero trials and six retracting bolts. Kestrel should raise his head when the visor lights. The pod camera should switch to loop playback. Keep the office exterior and future abilities out of the opening. In first person, press P to inspect the cuff under the wrist terminal.
 
 Walk out of an elevator, sprint through a larger chamber and stop. Listen for the last heel strike fading into the room. Try a sprint slide with C and listen for the short catch at the end. In Relay, compare the noise of throwing each tool with the sound of a successful transfer, magnetic lock or burn.
 
@@ -49,4 +55,4 @@ Run between the two robot docks. Crossing the blue stripe or launching Transfer 
 
 This is a first playable design pass. If a knife escapes a room, a landing feels unfair, or the hands clip through a tool, capture the spot, aim point, ability and action. For a Transfer throw, note whether you teleported early or waited for impact. An in-bounds shortcut that rewards skill is worth keeping.
 
-The Windows playtest targets DirectX 11. The course uses prototype lighting and props. The docked robot is a static model. The control room worker uses the original animation controller. The four campaign scenes have new route sections. The new coveralls and test-dummy chassis use the original animation clips. The opening uses on-screen transmissions and sound effects.
+The Windows playtest targets DirectX 11. The course uses prototype lighting and props. Kestrel has a separate neck joint for the opening. The control room worker uses the original animation controller. The four campaign scenes have new route sections. The new coveralls and test-dummy chassis use the original animation clips. The opening has a spoken transmission, subtitles, music and mechanical effects.

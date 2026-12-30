@@ -108,7 +108,8 @@ def grip(accent):
         disk(0,s*.024,.002,.005,.002,steel,n=6)
 
 import sys
-unit_only = '--unit' in sys.argv
+worker = '--worker' in sys.argv
+unit_only = worker or '--unit' in sys.argv
 if not unit_only:
     grip(cyan)
     profile([(-22,15),(22,15),(23,139),(-14,230),(-22,216)],.013,steel,.002)

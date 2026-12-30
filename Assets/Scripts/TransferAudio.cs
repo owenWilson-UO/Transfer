@@ -20,7 +20,9 @@ public sealed class TransferAudio : MonoBehaviour
     readonly Dictionary<string,AudioClip> clips=new();
     readonly System.Random random=new();
     readonly AudioSource[] controls=new AudioSource[3];
-    AudioSource hover, travel, start, room, vent, score, activity, flame;
+    AudioSource hover, travel, start, room, vent, score, activity, flame, keyboard;
+    readonly AudioClip[] taps=new AudioClip[4];
+    AudioClip mouseClick;
     AudioMixer mixer;
     AudioMixerSnapshot normal, shift;
     MainMenuManager menu;
@@ -46,6 +48,8 @@ public sealed class TransferAudio : MonoBehaviour
     public int Catches {get;private set;}
     public int Shifts {get;private set;}
     public int Hovers {get;private set;}
+    public int KeyPresses {get;private set;}
+    public int MouseClicks {get;private set;}
     public int Launches {get;private set;}
 
     void Awake()
@@ -58,6 +62,8 @@ public sealed class TransferAudio : MonoBehaviour
         normal=mixer.FindSnapshot("Normal");
         shift=mixer.FindSnapshot("Shift");
         hover=Voice(Bus.Interface);
+        keyboard=Voice(Bus.EnvironmentalEffects);
+        keyboard.panStereo=.24f;
         for(int i=0;i<controls.Length;i++) controls[i]=Voice(Bus.Interface);
         travel=Voice(Bus.Interface);
         start=Voice(Bus.Interface);
@@ -156,8 +162,27 @@ public sealed class TransferAudio : MonoBehaviour
         Bed(room,"Facility");
         Bed(vent,"Ventilation",.14f);
         Bed(score,"InsideGlass");
+        taps[0]=Get("KeyA");
+        taps[1]=Get("KeyB");
+        taps[2]=Get("KeyC");
+        taps[3]=Get("KeySpace");
+        mouseClick=Get("MouseClick");
         scoreIntensity=1;
         nextActivity=Clock+5;
+    }
+    public void KeyDown(int digit,int stroke)
+    {
+        if(!InMenu || menu.home.alpha<=0 || menu.opening.enabled) return;
+        int clip=digit==8?3:(digit+stroke)%3;
+        float gain=digit==8?.155f:.105f+.012f*((digit*3+stroke)%4);
+        keyboard.PlayOneShot(taps[clip],gain*menu.home.alpha);
+        KeyPresses++;
+    }
+    public void MouseDown()
+    {
+        if(!InMenu || menu.home.alpha<=0 || menu.opening.enabled) return;
+        keyboard.PlayOneShot(mouseClick,.16f*menu.home.alpha);
+        MouseClicks++;
     }
     public void Hover()
     {

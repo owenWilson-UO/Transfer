@@ -1,4 +1,5 @@
-"""Unit 07. Executed by LabModels.py inside Blender. +Z is up and -Y is forward."""
+"""Unit 07 and W-03. Run LabModels.py with -- --worker for the maintenance variant.
++Z is up and -Y is forward."""
 from math import copysign, exp, atan2, sqrt
 
 fabric = material('Coverall',(.91,.134,.012),0,.77)
@@ -6,6 +7,10 @@ binding = material('Piping',(.41,.042,.006),0,.72)
 tape = material('Retroreflective',(.82,.81,.68),.21,.46)
 yellow = material('Calibration',(.99,.62,.015),.02,.38)
 lens = material('Optic',(.003,.011,.016),.36,.135)
+if worker:
+    fabric = material('Maintenance',(.03,.17,.23),0,.77)
+    binding = dark
+    safety = material('Hardhat',(1,.62,.01),.05,.4)
 # Woven highlights in the close-up. Unity uses the garment's tiled UVs.
 nodes=fabric.node_tree.nodes
 links=fabric.node_tree.links
@@ -85,6 +90,15 @@ def cord(points,r,m):
     finish(m,0)
 
 def datum(x,y,z,r,side=0):
+    if worker:
+        if side:
+            disk(x,y,z,r,.006,dark,0,32)
+            disk(x+side*.004,y,z,r*.71,.006,safety,0,24)
+            disk(x+side*.008,y,z,r*.42,.005,rubber,0,6)
+        else:
+            block(x,y,z,.123,.008,.046,dark,.003)
+            stencil("W-03",x,y-.005,z,.032,safety)
+        return
     # Quartered tracking target on the crash-test chassis.
     disk(x,y,z,r*1.1,.003,rubber,0 if side else 1,32)
     for k in [0,2]:
@@ -112,6 +126,38 @@ def stencil(text,x,y,z,size,m):
 def rivet(x,y,z,side=0):
     disk(x,y,z,.005,.003,steel,0 if side else 1,10)
     disk(x+side*.0016,y if side else y-.0016,z,.0026,.0008,rubber,0 if side else 1,6)
+
+def hard_hat():
+    # The flared brim extends forward over the visor. Keep the complete
+    # assembly above the neck so WorkerRig binds it to the head.
+    band(0,1.75,.119,.133,.02,rubber)
+    shell(0,[(1.747,.141,.17,-.024),(1.749,.149,.182,-.03),
+             (1.757,.149,.182,-.03),(1.762,.145,.179,-.03),
+             (1.766,.129,.148,0),(1.799,.128,.145,0),
+             (1.831,.119,.134,0),(1.86,.1,.113,0),
+             (1.88,.066,.079,0),(1.885,.035,.056,0),
+             (1.886,.005,.009,0)],safety,64,.86)
+    # Molded longitudinal ribs and a wraparound reflective band.
+    for i in [-1,0,1]:
+        x=i*.055
+        drop=abs(i)*.009
+        pts=[(x,y,z-drop) for y,z in [(-.121,1.835),(-.104,1.86),
+            (-.072,1.881),(-.041,1.886),(.044,1.886),(.072,1.881),
+            (.104,1.86),(.122,1.83)]]
+        cord(pts,.009 if i else .014,safety)
+    band(0,1.791,.13,.147,.018,tape)
+    for s in [-1,1]:
+        block(s*.13,.018,1.78,.016,.051,.033,dark,.004)
+        rivet(s*.139,.018,1.78,s)
+    block(0,-.147,1.801,.094,.034,.059,rubber,.009)
+    block(0,-.166,1.801,.077,.009,.043,steel,.004)
+    block(0,-.172,1.801,.067,.006,.032,lens,.002)
+    for i in [-1,0,1]:
+        block(.02*i,-.176,1.801,.016,.004,.021,material_lamp,.001)
+
+if worker:
+    material_lamp=material("Light",(1,.95,.8),0,.3,2)
+    hard_hat()
 
 # Floating porcelain cranium, two-piece jaw, laminated viewing window.
 shell(0,[(1.594,.045,.066,-.027),(1.607,.062,.079,-.023),(1.648,.085,.096,-.014),
@@ -193,7 +239,7 @@ for s in [-1,1]:
 for j in range(7):
     block(0,.117,1.087+j*.015,.087,.014,.008,binding,.002)
 block(-.101,-.154,1.308,.086,.006,.032,rubber,.003)
-stencil("TEST",-.101,-.158,1.308,.024,tape)
+stencil("SVC" if worker else "TEST",-.101,-.158,1.308,.024,tape)
 for s in (-1,1):
     for k in range(9):
         block(s*(.062+k*.0095),-.153,1.269,.005,.001,.0013,tape,0)
@@ -203,6 +249,9 @@ for s in (-1,1):
 block(.104,-.152,1.308,.076,.008,.039,dark,.003)
 for i in range(3):block(.085+i*.019,-.157,1.308,.011,.003,.018,cyan if i<2 else steel,.0005)
 
+if worker:
+    band(0,1.142,.173,.127,.065,safety)
+    band(0,1.142,.175,.129,.026,tape)
 for s in [-1,1]:
     x=s*.107
     # Gathered trouser legs and service pockets.
@@ -245,8 +294,12 @@ for s in [-1,1]:
         (1.376,.083,.099),(1.428,.094,.105),(1.468,.085,.089),(1.496,.054,.065),
         (1.503,.021,.03)],fabric,36,.93,.8,s+.2,5)
     band(x,1.18,.088,.097,.041,binding)
-    band(x,1.317,.083,.097,.027,tape)
-    band(x,1.341,.084,.099,.012,binding)
+    if worker:
+        band(x,1.317,.09,.101,.067,safety)
+        band(x,1.317,.092,.103,.027,tape)
+    else:
+        band(x,1.317,.083,.097,.027,tape)
+        band(x,1.341,.084,.099,.012,binding)
     disk(x+s*.081,0,1.41,.055,.036,rubber,0,32)
     datum(x+s*.102,0,1.41,.041,s)
     disk(x,0,1.113,.061,.134,rubber,0,24)
@@ -270,5 +323,5 @@ for s in [-1,1]:
         disk(x+s*.015,-.044+j*.029,.711,.011,.019,dark,0,12)
     block(x-s*.032,-.065,.752,.035,.037,.067,dark,.007,s*26)
     block(x-s*.048,-.064,.715,.027,.029,.041,steel,.005,-s*19)
-robot=export("Unit07")
+robot=export("Worker03" if worker else "Unit07")
 
