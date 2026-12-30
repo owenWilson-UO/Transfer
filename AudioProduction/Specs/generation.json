@@ -213,5 +213,23 @@
     "caption": {
       "description": "Clean stereo field recording of the interior of an automated cooling plant heard from a white steel observation walkway. Two large electric coolant circulation pumps running steadily under load behind thick glass. Gentle rhythmic movement of real liquid inside jacketed metal pipes. Low softly oscillating motor resonance, very faint irregular fine water trickle and a subtle valve tension creak. Diffuse restrained ambience with a stable level and small organic fluctuations throughout. Continuous loop handles at the beginning and end. No music, no people, no hiss, no alarms or sudden impacts."
     }
+  },
+  "LightField": {
+    "seconds": 7,
+    "caption": {
+      "description": "Clean isolated sci-fi sound effects for a high-tech wrist hologram turning on and off. Close, detailed stereo. Three distinct short gestures separated by silence. First a delicate electronic power-up with a tiny glass contact, followed by a luminous widening raster scan that locks into focus and fades in half a second. Then a second smoother holographic display activation, a liquid crystalline digital shimmer spreading rapidly into a soft bright layered chord of electricity, gently resolving. Finally the field folds away in a soft descending pixel cascade, shutting down gently. Polished restrained cinematic technology, clean soft treble, dry, no music, no voices, no air whoosh or impacts."
+    }
+  },
+  "TouchGlass": {
+    "seconds": 7,
+    "caption": {
+      "description": "A sequence of separate tiny science-fiction user interface sounds with clean silence between gestures. Close dry stereo digital touch panel inside a futuristic laboratory. First four very short quiet digital hover pips, rounded glassy pixel ticks with an almost watery electrostatic glint, quick and delicate. Next three distinct firmer digital touch confirmations, a compact soft lower electronic tap with two bright tightly spaced crystallizing digital partials. Sleek, elegant and soft, for repeated use. No mechanical buttons, no mouse click, no harsh buzz, no alarms, no ringing notification melodies, no music, no voices or ambience."
+    }
+  },
+  "PowerLoss": {
+    "seconds": 5,
+    "caption": {
+      "description": "Isolated video game sound design, first-person robot suit suddenly loses power after an impact. Two short distinct dry power-failure gestures separated by silence. A very tight low metal chassis knock immediately cracks into a brief gritty electrical contact snap and a compact servo spinning down rapidly in pitch, ending in a tiny dying digital sputter. Each effect is quick, punchy and under one second with real physical weight. Close stereo perspective inside a helmet. No explosion, no gun, no alarm or voice, no music, no ambience."
+    }
   }
 }

@@ -96,6 +96,19 @@ For a new floor, add **Footstep Surface** to its collider object or an ancestor 
 
 Under **Tools > Transfer > Audio Review > Floors**, select a take and compare the same hall footfall with and without its response. Play mix auditions the isolated floor layer. To rebuild all takes, run `python Tools/Audio/produce.py --publish` and `python Tools/Audio/verify.py`. The source ledger and generation briefs cover HollowDeck, GridTread and SafetyPane. The rubber treatment reuses the tread recordings.
 
+### Wrist display and suit power loss
+
+Audition the Wrist tab under **Tools > Transfer > Audio Review**. WristFocus uses a small contact from TouchGlass with the first resonance of LightField. WristAccept adds a lower attack and a second contact 52 ms later. Listen for a single soft cue per pointer entry or directional selection. The automatic selection on opening should stay quiet. Confirmation uses the Interface mixer and can finish across a scene cut.
+
+Open and close pause in Play Mode. The hands dip, the wrist rolls up, then WristOnline starts as the lens powers up. WristOffline follows the collapsing screen. Both draw on the same two Sound takes. The transition follows unscaled time and can reverse while the game is paused. Check Resume and Retry, controller navigation, rapid pause reversals and returning to play with a clear view.
+
+SuitFailure combines the PowerLoss chassis hit with Piston, Coil and a lower register of LightField. A single Environmental Effects voice plays through short scene reloads. Check a tutorial fall past the second wall, a checkpoint hazard and falling off Relay. Manual retry should leave this voice silent. The cue adds no wait to the death or recovery logic.
+
+```powershell
+python Tools/Audio/produce.py --publish WristOnline WristOffline WristFocus WristAccept SuitFailure
+python Tools/Audio/verify.py
+```
+
 ### Gameplay ambience and Open Circuit
 
 Listen in **Tools > Transfer > Audio Review** under Room and Music. In Play Mode, stand still in the tutorial, pass the pump cabinets by the slide, then run along the suspended cells. The distant room tone should stay audible between footsteps. Air and coolant swell gradually near vents and pumps. Listen for a soft pressure release and a smaller metallic latch from the equipment as you pass. In Relay, trigger the service shuttle and listen for the rail movement followed by a brake at the stopping position.
@@ -147,7 +160,7 @@ In the induction course, sprint and slide beneath the amber gate. Check the quie
 
 ### Routing and playback
 
-TransferAudio persists across scene changes. Only the interlock is allowed to carry through the scene cut. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.
+TransferAudio persists across scene changes. The interlock, wrist confirmation and suit power loss can finish across scene cuts. The room and intake loop independently for 18.94 and 14.81 s. The rear rail and valve move between left and right emitters after an initial five seconds, then wait 10–25 s. A dedicated hover voice rejects overlaps and immediate repeats. A three-voice control pool handles navigation. Selection A and C alternate. B remains available for comparison. Start leaves the existing 0.17 s launch timing intact.
 
 The active left-hand grip gates the burner. FirstPersonMotion triggers the right release at 20 percent and catch at 74 percent of the actual windup. Quick taps bypass gestures they never reach. LabFoley reserves six close voices for equipment and abilities and five stationary voices for contacts. Its successful launch and relocation events use Cast and the correct Shift render. A fresh room probe selects the bay or hall. The Shift snapshot briefly pulls movement, ambience and environmental effects down 5 dB, then recovers in 260 ms. Mouse, physics and charge logic are unchanged.
 

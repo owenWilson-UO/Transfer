@@ -51,6 +51,8 @@ public sealed class TransferAudio : MonoBehaviour
     public int KeyPresses {get;private set;}
     public int MouseClicks {get;private set;}
     public int Launches {get;private set;}
+    internal AudioSource WristConfirmation {get;private set;}
+    AudioSource shutdown;
 
     void Awake()
     {
@@ -62,6 +64,11 @@ public sealed class TransferAudio : MonoBehaviour
         normal=mixer.FindSnapshot("Normal");
         shift=mixer.FindSnapshot("Shift");
         hover=Voice(Bus.Interface);
+        WristConfirmation=Voice(Bus.Interface);
+        WristConfirmation.volume=.36f;
+        shutdown=Voice(Bus.EnvironmentalEffects);
+        shutdown.priority=72;
+        shutdown.clip=Get("SuitFailure");
         keyboard=Voice(Bus.EnvironmentalEffects);
         keyboard.panStereo=.24f;
         for(int i=0;i<controls.Length;i++) controls[i]=Voice(Bus.Interface);
@@ -90,9 +97,9 @@ public sealed class TransferAudio : MonoBehaviour
     void Loaded(Scene scene, LoadSceneMode mode)
     {
         if(mode!=LoadSceneMode.Single) return;
-        // Only the Start interlock crosses scene boundaries.
+        // Short confirmations and power loss can outlast an immediate reload.
         foreach(var v in GetComponentsInChildren<AudioSource>())
-            if(v!=start) v.Stop();
+            if(v!=start && v!=WristConfirmation && v!=shutdown) v.Stop();
         normal.TransitionTo(.02f);
         ducked=false;
         menu=null;
@@ -186,6 +193,14 @@ public sealed class TransferAudio : MonoBehaviour
         keyboard.PlayOneShot(mouseClick,.16f*menu.home.alpha);
         MouseClicks++;
     }
+    public void SuitFailure()
+    {
+        // Several overlapping triggers can report the same fall.
+        if(shutdown.isPlaying) return;
+        shutdown.volume=.36f;
+        shutdown.Play();
+    }
+
     public void Hover()
     {
         if(!InMenu || hover.isPlaying || Clock<hoverAfter) return;

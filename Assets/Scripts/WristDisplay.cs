@@ -161,13 +161,8 @@ public sealed partial class WristDisplay : MonoBehaviour
         blue=Tool("Transfer",new(.16f,.66f,1));
         purple=Tool("Psylink",new(.79f,.48f,1));
         orange=Tool("Ignition",new(1,.46f,.13f));
-        speaker=panel.gameObject.AddComponent<AudioSource>();
-        speaker.playOnAwake=false;
-        speaker.outputAudioMixerGroup=TransferAudio.Current.Group(TransferAudio.Bus.Interface);
-        speaker.volume=.63f;
-        click=Resources.Load<AudioClip>("Cues/Latch");
-        select=Resources.Load<AudioClip>("Cues/Tick");
         BuildMenu(owner);
+        PrepareProjection();
         var source=Resources.Load<GameObject>("WristConsole");
         if(source)
         {
@@ -217,6 +212,9 @@ public sealed partial class WristDisplay : MonoBehaviour
         Key(ResumeKey,"RESUME",-255);
         Key(retry,"RETRY",0);
         Key(home,"MAIN MENU",255);
+        ResumeKey.onClick.AddListener(ConfirmWristButton);
+        retry.onClick.AddListener(ConfirmWristButton);
+        home.onClick.AddListener(ConfirmWristButton);
         Place(settings,pane,0,-120,754,112);
         var slider=settings.GetComponentInChildren<Slider>();
         Place(slider.transform,settings,0,-22,736,36);
@@ -261,24 +259,16 @@ public sealed partial class WristDisplay : MonoBehaviour
 
     public void SetOpen(bool on,bool upgrades)
     {
+        if(on) HoldReach();
         open=on;
         if(timing) timing.gameObject.SetActive(!on);
-        speaker.PlayOneShot(on?click:select);
+        if(!on) pointer.Stop();
         if(on)
         {
             pane.gameObject.SetActive(!upgrades);
             if(upgrades) OpenUpgrades();
             else if(upgradePane) upgradePane.gameObject.SetActive(false);
-            if(wrist && !wrist.gameObject.activeSelf)
-            {
-                foreach(var r in view.transform.parent.GetComponentsInChildren<Renderer>(true))
-                    if(!r.forceRenderingOff && !r.transform.IsChildOf(wrist))
-                    {
-                        hidden.Add(r);
-                        r.forceRenderingOff=true;
-                    }
-                wrist.gameObject.SetActive(true);
-            }
+            if(wrist) wrist.gameObject.SetActive(true);
         }
         else if(progress<=0) Lower();
     }
@@ -288,14 +278,13 @@ public sealed partial class WristDisplay : MonoBehaviour
         pane.gameObject.SetActive(false);
         if(upgradePane) upgradePane.gameObject.SetActive(false);
         if(wrist) wrist.gameObject.SetActive(false);
-        foreach(var r in hidden) if(r) r.forceRenderingOff=false;
-        hidden.Clear();
+        ShowHands(true);
     }
     void LateUpdate()
     {
         if(!view) return;
         Coach();
-        progress=Mathf.MoveTowards(progress,open?1:0,Time.unscaledDeltaTime/(open?.32f:.15f));
+        AdvanceProjection();
         if(!open && progress<=0 && (pane.gameObject.activeSelf || (upgradePane && upgradePane.gameObject.activeSelf))) Lower();
         Layout();
     }
@@ -320,8 +309,7 @@ public sealed partial class WristDisplay : MonoBehaviour
             pause.alpha=0;
             return;
         }
-        float t=Mathf.SmoothStep(0,1,progress);
-        float project=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.41f,1,progress));
+        float project=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.42f,1,progress));
         pause.alpha=project;
         var size=((RectTransform)pause.transform).rect.size;
         bool upgrades=upgradePane && upgradePane.gameObject.activeSelf;
@@ -336,7 +324,6 @@ public sealed partial class WristDisplay : MonoBehaviour
         float depth=.105f;
         float height=2*depth*Mathf.Tan(view.fieldOfView*Mathf.Deg2Rad*.5f);
         wrist.localScale=Vector3.one*height*1.65f;
-        wrist.localPosition=new(-height*(1-t)*.51f,height*(-.38f-.44f*(1-t)),depth);
-        wrist.localRotation=Quaternion.Euler(-7,-4,7+37*(1-t));
+        PoseWrist(height,depth,0,-.38f);
     }
 }

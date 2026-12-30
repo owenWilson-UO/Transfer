@@ -45,6 +45,13 @@ public sealed class LabFoley : MonoBehaviour
     public bool Has(Cue cue) => (playedMask & (1<<(int)cue))!=0;
     int playedMask;
 
+    // Listen on the runner so a discarded knife cannot sound like a death.
+    void OnTriggerEnter(Collider other)
+    {
+        if(other.TryGetComponent<DeathHandler>(out var hazard) && hazard.isActiveAndEnabled)
+            audioRig.SuitFailure();
+    }
+
     void Awake()
     {
         body=GetComponent<Rigidbody>();

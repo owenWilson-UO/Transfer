@@ -46,9 +46,10 @@ public sealed class RelayTrial : MonoBehaviour
             return;
         }
         Vector3 pos = runner.position;
-        if (Input.GetKeyDown(KeyCode.R) || pos.y < -3 || Mathf.Abs(pos.x) > 12 ||
-            pos.y > 10 || pos.z < -5 || pos.z > 110)
+        bool lost=pos.y < -3 || Mathf.Abs(pos.x) > 12 || pos.y > 10 || pos.z < -5 || pos.z > 110;
+        if (Input.GetKeyDown(KeyCode.R) || lost)
         {
+            if(lost && !restarting) TransferAudio.Current.SuitFailure();
             Retry();
             return;
         }

@@ -157,6 +157,7 @@ public class PlayerMovement : MonoBehaviour
            rb.position.y< -1.15f && rb.position.y> -10)
         {
             // Retry this obstacle immediately. The course timer keeps running.
+            TransferAudio.Current.SuitFailure();
             float z=rb.position.z;
             wr.LeaveWall();
             rb.linearVelocity=Vector3.zero;

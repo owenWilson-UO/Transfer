@@ -190,5 +190,23 @@
     "sha256": "a766b43efb327f83870cdf75e88d8dbf700e84c9aec866f2ddbe86f9554374e3",
     "brief": "Specs/generation.json#CoolantBank",
     "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "LightField": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "364f63ced7acf3d1d3ed630542b358a1382d4039e6c03bf3060ecfa2312e68cc",
+    "brief": "Specs/generation.json#LightField",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "TouchGlass": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "8bf3e4f097dba18aa0057b8283a842e3faada5f9a4ec0f1141d0ed3fc03da1c7",
+    "brief": "Specs/generation.json#TouchGlass",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
+  },
+  "PowerLoss": {
+    "origin": "OpenAI Sound \u2022 original generation for Transfer",
+    "sha256": "d63d2a77b41f287131eab7904f922aafcd23f60678d38d1e5393a45bb80fcc50",
+    "brief": "Specs/generation.json#PowerLoss",
+    "terms": "OpenAI account terms applicable at generation; no third-party reference recording supplied"
   }
 }

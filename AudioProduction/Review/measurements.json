@@ -1415,5 +1415,70 @@
       0.29
     ],
     "seamJump": 0.0
+  },
+  "WristFocus": {
+    "seconds": 0.128,
+    "dBTP": -11.9,
+    "LUFS": null,
+    "rmsDB": -28.61,
+    "crestDB": 16.61,
+    "bandPercent": [
+      0.02,
+      98.15,
+      1.84
+    ],
+    "seamJump": 0.0
+  },
+  "WristAccept": {
+    "seconds": 0.2968,
+    "dBTP": -8.8,
+    "LUFS": null,
+    "rmsDB": -22.85,
+    "crestDB": 13.85,
+    "bandPercent": [
+      0.06,
+      91.76,
+      8.18
+    ],
+    "seamJump": 0.0
+  },
+  "WristOnline": {
+    "seconds": 0.5878,
+    "dBTP": -10.8,
+    "LUFS": -19.0,
+    "rmsDB": -23.0,
+    "crestDB": 12.21,
+    "bandPercent": [
+      0.01,
+      97.84,
+      2.15
+    ],
+    "seamJump": 0.0
+  },
+  "WristOffline": {
+    "seconds": 0.3878,
+    "dBTP": -12.8,
+    "LUFS": null,
+    "rmsDB": -25.55,
+    "crestDB": 12.55,
+    "bandPercent": [
+      0.07,
+      89.82,
+      10.11
+    ],
+    "seamJump": 0.0
+  },
+  "SuitFailure": {
+    "seconds": 0.7597,
+    "dBTP": -6.8,
+    "LUFS": -19.3,
+    "rmsDB": -21.09,
+    "crestDB": 14.29,
+    "bandPercent": [
+      62.96,
+      33.74,
+      3.3
+    ],
+    "seamJump": 0.0
   }
 }
