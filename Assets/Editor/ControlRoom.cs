@@ -250,7 +250,8 @@ public static partial class ControlRoom
             var pod=new GameObject("Pod "+(4+i).ToString("00")).transform;
             pod.SetParent(room);
             pod.position=new Vector3((i-3)*2.14f,0,9);
-            Panel("Cabinet",new(0,1.66f,.39f),new(2.11f,3.32f,.57f),steel,pod);
+            // Keep the cabinet face 10 mm behind the socket to prevent depth flicker.
+            Panel("Cabinet",new(0,1.66f,.4f),new(2.11f,3.32f,.57f),steel,pod);
             Panel("Socket",new(0,1.36f,.195f),new(1.63f,2.38f,.18f),black,pod);
             var robot=LabEquipment.Place("Unit07",pod);
             robot.transform.localPosition=new(0,.28f,0);

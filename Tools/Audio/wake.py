@@ -86,20 +86,26 @@ def startup():
     t = np.arange(len(core)) / rate
     body = core * np.interp(t, [0,.14,.27,.68,.85,1.02], [1.22,1.22,.29,.18,.09,0])
 
-    # Glide up four semitones, settling as the head reaches the top at 13.97.
+    # Glide up six semitones, settling as the head reaches the top at 13.97.
     # Keep the overtones locked to the same glide for smaller speakers.
     rise = np.clip((t-.12)/.55, 0, 1)
-    pitch = 82.4 * 2**((4/12)*rise*rise*(3-2*rise))
+    pitch = 73.4 * 2**((6/12)*rise*rise*(3-2*rise))
     angle = np.cumsum(pitch)*(2*np.pi/rate)
     charge = np.sin(angle) + .64*np.sin(2*angle+.4) + .39*np.sin(3*angle+.85)
-    charge += .23*np.sin(4*angle+1.7) + .12*np.sin(6*angle+.2)
+    # Let the upper buzz surge twice while the low tone stays continuous.
+    pulse = np.interp(t, [0,.14,.32,.43,.66,.86,1.08], [0,0,1,.23,1,.12,0])
+    buzz = .23*np.sin(4*angle+1.7) + .12*np.sin(6*angle+.2)
+    charge += buzz*(1 + pulse*(.72 + .52*np.sin(2*np.pi*53*t)))
     charge *= np.interp(t, [0,.09,.2,.53,.67,.77,.92,1.075], [0,0,.101,.139,.15,.116,.054,0])
 
     # Keep the visor transient, then let its bright sweep sit behind the hum.
     air = read('VisorStart')[round(.058*rate):round(.058*rate)+len(t)]
     air -= np.roll(air, 5, axis=0)
     air *= np.interp(t, [0,.06,.24,.67,.84,1.06], [0,1.4,.52,.62,.34,0])[:,None]
-    return .86*np.tanh(((body+charge)[:,None]+air)*1.52)
+    # Gate the induction recording with the same surges and tame its sharp sparks.
+    current = read('Induction')[round(1.91*rate):round(1.91*rate)+len(t)]
+    current = .165*np.tanh(current*12)*pulse[:,None]
+    return .86*np.tanh(((body+charge)[:,None]+air+current)*1.52)
 
 
 save('VisorOnline', startup())

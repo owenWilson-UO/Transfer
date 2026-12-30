@@ -182,6 +182,13 @@ public static class OpeningChecks
                 var crown=hat.Where(i=>vertices[i].y>1.74f).ToArray();
                 Require(crown.Length>0 && crown.All(i=>bones[weights[i].boneIndex0]==head),"hard hat follows the head");
                 Require(m.opening.sleeper.sharedMaterials.Any(mat=>mat.name=="Calibration"),"pod keeps test markings");
+                for(int id=4;id<=10;id++)
+                {
+                    var pod=GameObject.Find($"Control room/Pod {id:00}").transform;
+                    float cabinet=pod.Find("Cabinet").GetComponent<Renderer>().bounds.min.z;
+                    float socket=pod.Find("Socket").GetComponent<Renderer>().bounds.min.z;
+                    Require(cabinet-socket>.005f,$"pod {id:00} socket clears the cabinet face");
+                }
                 var pane=GameObject.Find("Sealed observation glass").GetComponent<Renderer>();
                 var sightline=m.opening.sleeper.bounds.center-head.position;
                 Require(pane.enabled && pane.bounds.IntersectRay(new Ray(head.position,sightline),out float distance)
