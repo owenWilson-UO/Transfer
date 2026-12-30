@@ -77,9 +77,11 @@ The Steps tab compares five walks and five runs in each of the bay and hall. All
 
 Run `python Tools/Audio/steps.py` after production to rebuild [the walk-to-sprint audition](AudioProduction/Review/RobotFootsteps.wav). It uses the stride rates for 4 and 11 units per second, fixed take order, and the same gain for both banks. It omits random pitch and player mixer settings. Relative to the original Foley bank the walk in the bay dropped 10.8 dB RMS and the sprint in the hall dropped 13.1 dB RMS.
 
+The last layer of each walk, run, takeoff and landing is the short steel ring after the latch on the original Blade recording. It represents a lightly sprung joint above the sole. Each take varies the cut, pitch and delay. Keep the pitched-down ring behind the padded contact and check it over a sustained sprint. The room profile processes both together. Adjust the Blade layer in the Steps or Jump tab to compare it with the underlying contacts.
+
 ### Takeoff and landing
 
-Treat the robot's feet as articulated hardware with padded soles. SoftStride and QuietSoles carry the load against the floor. TreadBrush follows the toe as it releases. A filtered AlloySole click suggests the joint opening. On landing, two contacts spaced 54–64 ms apart absorb the weight, followed by a muted HeelPlate catch. The existing footstep source ledger covers all five recordings.
+Treat the robot's feet as articulated hardware with padded soles. SoftStride and QuietSoles carry the load against the floor. TreadBrush follows the toe as it releases. A filtered AlloySole click suggests the joint opening. On landing, two contacts spaced 54–64 ms apart absorb the weight, followed by a muted HeelPlate catch. The source ledger covers these recordings and the shared Blade accent.
 
 Use the Jump tab in Tools > Transfer > Audio Review for three variations per action in each room. The Land entries can also play the archived landing. Rebuild with `python Tools/Audio/produce.py --publish Takeoff0Bay Takeoff0Hall Land0Bay Land0Hall Takeoff1Bay Takeoff1Hall Land1Bay Land1Hall Takeoff2Bay Takeoff2Hall Land2Bay Land2Hall` and run `python Tools/Audio/verify.py`.
 
