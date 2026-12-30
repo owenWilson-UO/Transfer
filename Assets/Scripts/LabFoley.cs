@@ -150,6 +150,7 @@ public sealed class LabFoley : MonoBehaviour
             UpdateRoom(1-Mathf.Exp(-Time.deltaTime*6));
             joints?.Follow(Time.deltaTime);
         }
+        else joints?.Stop();
         float speed=slideSpeed;
         slideSpeed=0;
         if(speed<=0 && !glide.isPlaying) return;

@@ -9,17 +9,26 @@ internal sealed class JointFoley
     {
         public Transform joint,basis;
         public AudioSource voice;
-        public Vector3 previous,velocity;
-        public Quaternion rotation;
-        public bool initialized,loaded;
-        public float effort;
+        Vector3 previous;
+        Quaternion rotation;
+        bool initialized;
+        public float load;
 
-        public float Sample(float dt,bool hand)
+        public void Stop()
         {
-            if(!joint || !basis || !joint.gameObject.activeInHierarchy || dt>.12f)
+            initialized=false;
+            load=0;
+            if(!voice) return;
+            voice.volume=0;
+            if(voice.isPlaying) voice.Stop();
+        }
+
+        public void Sample(float dt,bool hand)
+        {
+            if(!joint || !basis || !joint.gameObject.activeInHierarchy || dt<=0 || dt>.12f)
             {
-                initialized=false;
-                return 0;
+                Stop();
+                return;
             }
             Vector3 point=basis.InverseTransformPoint(joint.position);
             Quaternion angle=Quaternion.Inverse(basis.rotation)*joint.rotation;
@@ -27,25 +36,32 @@ internal sealed class JointFoley
             float turn=Quaternion.Angle(rotation,angle);
             previous=point;
             rotation=angle;
-            if(!initialized || delta.sqrMagnitude>.36f || turn>110)
+            if(!initialized || delta.sqrMagnitude>.36f || (hand && turn>110))
             {
+                Stop();
                 initialized=true;
-                loaded=false;
-                effort=0;
-                velocity=Vector3.zero;
-                return 0;
+                return;
             }
+
+            // A wrist can roll in place. Weight both angular and linear
+            // travel, ignoring idle finger motion and tiny tracking errors.
             var speed=delta/dt;
-            velocity=Vector3.Lerp(velocity,speed,1-Mathf.Exp(-dt*25));
-            // Smooth the magnitude across reversals. Mid-stride changes of
-            // direction shouldn't repeatedly start the motor from rest.
-            float target=speed.magnitude+(hand?.0011f*turn/dt:0);
-            float rate=target>effort?24:12;
-            effort=Mathf.Lerp(effort,target,1-Mathf.Exp(-dt*rate));
-            float threshold=hand?.34f:1.15f;
-            if(effort<threshold*.65f) loaded=false;
-            else if(effort>=threshold) loaded=true;
-            return loaded?effort:0;
+            float target;
+            if(hand)
+            {
+                float twist=Mathf.InverseLerp(26,185,turn/dt);
+                float reach=Mathf.InverseLerp(.14f,1.15f,speed.magnitude);
+                target=.55f*twist+.45f*reach;
+            }
+            else
+            {
+                // A planted sole travels backwards in body space. Only
+                // power the knee on lift and forward recovery.
+                float swing=Mathf.Max(speed.z,speed.y);
+                target=Mathf.InverseLerp(.85f,5f,swing);
+            }
+            float rate=target>load?48:36;
+            load=Mathf.Lerp(load,target,1-Mathf.Exp(-rate*dt));
         }
     }
 
@@ -53,7 +69,6 @@ internal sealed class JointFoley
     readonly Drive[] drives=new Drive[4];
     readonly AudioClip[,] clips=new AudioClip[2,Takes];
     readonly int[] previous={-1,-1};
-    readonly float[] ready=new float[2];
     readonly System.Random random;
 
     public JointFoley(Transform root,Transform view,AudioMixerGroup movement,System.Random random)
@@ -73,6 +88,8 @@ internal sealed class JointFoley
             var voice=new GameObject(side+(hand?" arm drive":" leg drive")).AddComponent<AudioSource>();
             voice.transform.SetParent(joint,false);
             voice.playOnAwake=false;
+            voice.loop=true;
+            voice.volume=0;
             voice.spatialBlend=hand?.43f:.76f;
             voice.spread=52;
             voice.minDistance=1.95f;
@@ -95,42 +112,41 @@ internal sealed class JointFoley
 
     public void Follow(float dt)
     {
-        // Sample both limbs even during the hold. The other side can fade in
-        // over the release of a stroke without cutting off its neighbour.
-        for(int family=0;family<2;family++)
+        // Play continuous drive material only while the corresponding
+        // joint is moving. Each hand can brake or reverse independently.
+        for(int i=0;i<drives.Length;i++)
         {
-            bool hand=family==0;
-            float best=0;
-            Drive pick=null;
-            for(int i=family*2;i<family*2+2;i++)
+            var d=drives[i];
+            if(d==null || !d.voice) continue;
+            bool hand=i<2;
+            d.Sample(dt,hand);
+            var source=d.voice;
+            if(d.load<.05f)
             {
-                var d=drives[i];
-                if(d==null) continue;
-                float effort=d.Sample(dt,hand);
-                if(d.velocity.z>0) effort*=1.12f;
-                if(effort>best && !d.voice.isPlaying){best=effort;pick=d;}
+                if(source.isPlaying) source.Stop();
+                source.volume=0;
+                continue;
             }
-            if(pick==null || Time.time<ready[family]) continue;
+            // Let the sound recede at the ends of a swing even when the
+            // wrist keeps moving a little as it rounds the corner.
+            float weight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.05f,.52f,d.load));
+            source.volume=(hand?.047f:.023f)*d.load*weight;
+            source.pitch=Mathf.Lerp(.88f,1.06f,d.load);
+            if(source.isPlaying || d.load<.085f) continue;
+
+            int family=i/2;
             int last=previous[family];
             int take=random.Next(last<0?Takes:Takes-1);
             if(last>=0 && take>=last) take++;
             previous[family]=take;
-            var source=pick.voice;
             source.clip=clips[family,take];
-            float load=hand?Mathf.InverseLerp(.32f,1.8f,best):Mathf.InverseLerp(1,4,best);
-            source.pitch=.96f+.08f*load+(pick.velocity.z>0?.015f:-.015f);
-            source.volume=hand?.025f+.026f*load:.022f+.023f*load;
-            if(!source.clip) continue;
-            ready[family]=Time.time+.58f*source.clip.length/source.pitch;
-            source.Play();
+            if(source.clip) source.Play();
         }
     }
 
     public void Stop()
     {
-        ready[0]=ready[1]=0;
-        foreach(var d in drives)
-            if(d!=null && d.voice){d.initialized=false;d.voice.Stop();}
+        foreach(var d in drives) d?.Stop();
     }
 
     public void Dispose()

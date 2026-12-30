@@ -1248,107 +1248,107 @@
     "seamJump": 0.0
   },
   "ArmDrive0": {
-    "seconds": 0.6402,
-    "dBTP": -27.4,
-    "LUFS": -36.3,
-    "rmsDB": -40.3,
-    "crestDB": 12.9,
+    "seconds": 0.187,
+    "dBTP": -28.0,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 12.39,
     "bandPercent": [
-      1.97,
-      97.98,
-      0.06
+      0.01,
+      98.69,
+      1.29
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0011908261803910136
   },
   "ArmDrive1": {
-    "seconds": 0.6716,
-    "dBTP": -27.0,
-    "LUFS": -36.1,
-    "rmsDB": -40.3,
-    "crestDB": 13.2,
+    "seconds": 0.1959,
+    "dBTP": -26.1,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 14.31,
     "bandPercent": [
-      2.75,
-      97.16,
-      0.08
+      0.01,
+      98.4,
+      1.59
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0014424743130803108
   },
   "ArmDrive2": {
-    "seconds": 0.6227,
-    "dBTP": -27.2,
-    "LUFS": -36.4,
-    "rmsDB": -40.3,
-    "crestDB": 13.09,
+    "seconds": 0.1771,
+    "dBTP": -27.4,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 13.0,
     "bandPercent": [
-      1.49,
-      98.44,
-      0.07
+      0.01,
+      98.42,
+      1.56
     ],
-    "seamJump": 0.0
+    "seamJump": 0.00457290792837739
   },
   "ArmDrive3": {
-    "seconds": 0.6524,
-    "dBTP": -27.0,
-    "LUFS": -36.2,
-    "rmsDB": -40.3,
-    "crestDB": 13.28,
+    "seconds": 0.1878,
+    "dBTP": -27.4,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 12.95,
     "bandPercent": [
-      0.59,
-      99.32,
-      0.09
+      0.02,
+      98.41,
+      1.57
     ],
-    "seamJump": 0.0
+    "seamJump": 0.003116648644208908
   },
   "LegDrive0": {
-    "seconds": 0.7641,
-    "dBTP": -27.3,
-    "LUFS": -36.2,
-    "rmsDB": -40.3,
-    "crestDB": 12.94,
+    "seconds": 0.2722,
+    "dBTP": -27.4,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 12.97,
     "bandPercent": [
-      1.69,
-      98.14,
-      0.17
+      0.02,
+      96.67,
+      3.31
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0010429471731185913
   },
   "LegDrive1": {
-    "seconds": 0.7899,
-    "dBTP": -26.1,
-    "LUFS": -36.0,
-    "rmsDB": -40.3,
-    "crestDB": 14.2,
+    "seconds": 0.2592,
+    "dBTP": -26.6,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 13.8,
     "bandPercent": [
-      2.11,
-      97.75,
-      0.15
+      0.02,
+      96.62,
+      3.36
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0026526767760515213
   },
   "LegDrive2": {
-    "seconds": 0.7559,
-    "dBTP": -26.5,
-    "LUFS": -36.3,
-    "rmsDB": -40.3,
-    "crestDB": 13.76,
+    "seconds": 0.2826,
+    "dBTP": -26.4,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 13.98,
     "bandPercent": [
-      1.52,
-      98.27,
-      0.21
+      0.03,
+      95.42,
+      4.55
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0023927725851535797
   },
   "LegDrive3": {
-    "seconds": 0.7725,
-    "dBTP": -26.0,
-    "LUFS": -36.7,
-    "rmsDB": -40.88,
-    "crestDB": 14.88,
+    "seconds": 0.2672,
+    "dBTP": -26.5,
+    "LUFS": null,
+    "rmsDB": -40.4,
+    "crestDB": 13.91,
     "bandPercent": [
-      0.55,
-      99.21,
-      0.23
+      0.01,
+      96.1,
+      3.89
     ],
-    "seamJump": 0.0
+    "seamJump": 0.0006833411753177643
   }
 }

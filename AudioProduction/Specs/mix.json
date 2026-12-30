@@ -1046,75 +1046,67 @@
     ]
   },
   "ArmDrive0": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.066,
     "layers": [
-      ["PrecisionDrive", 1.426, 1.822, 1.0881, 0, -7, "atempo=0.5685,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=468:t=q:w=1.4:g=-5,afade=t=in:d=0.135:curve=hsin,afade=t=out:st=0.3702:d=0.27:curve=hsin,apad=whole_len=30729,atrim=end_sample=30729"],
-      ["PrecisionDrive", 5.57, 6.061, 0.989, 0.061, -6, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.2605:d=0.236:curve=hsin"],
-      ["RotorFoley", 1.303, 1.521, 0.76, 0.023, -17, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.2372:d=0.233:curve=hsin"],
-      ["KneeDrive", 0.668, 0.886, 0.677, 0.062, -21, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2501:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 1.433, 1.795, 1.47, 0, -7, "highpass=f=975,lowpass=f=3950,lowpass=f=3700,equalizer=f=632:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 5.598, 5.955, 1.4112, 0, -15, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 0.445, 0.614, 0.69, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "LegDrive0": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.082,
     "layers": [
-      ["PrecisionDrive", 1.426, 1.7719, 0.7942, 0, -7, "atempo=0.57,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=342:t=q:w=1.4:g=-5,afade=t=in:d=0.155:curve=hsin,afade=t=out:st=0.4341:d=0.33:curve=hsin,apad=whole_len=36678,atrim=end_sample=36678"],
-      ["PrecisionDrive", 5.57, 6.002, 0.787, 0.061, -7, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.3129:d=0.236:curve=hsin"],
-      ["RotorFoley", 1.303, 1.521, 0.595, 0.023, -16, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.3676:d=0.233:curve=hsin"],
-      ["KneeDrive", 0.668, 0.886, 0.677, 0.062, -16, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2501:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 1.433, 1.795, 1.05, 0, -7, "highpass=f=696,lowpass=f=3950,lowpass=f=3700,equalizer=f=452:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 5.598, 5.955, 1.008, 0, -13, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 0.445, 0.6356, 0.556, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "ArmDrive1": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.066,
     "layers": [
-      ["PrecisionDrive", 1.903, 2.3017, 1.0416, 0, -7, "atempo=0.57,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=448:t=q:w=1.4:g=-5,afade=t=in:d=0.135:curve=hsin,afade=t=out:st=0.4015:d=0.27:curve=hsin,apad=whole_len=32235,atrim=end_sample=32235"],
-      ["PrecisionDrive", 5.83, 6.321, 0.989, 0.061, -6, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.2605:d=0.236:curve=hsin"],
-      ["RotorFoley", 3.225, 3.443, 0.76, 0.023, -17, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.2372:d=0.233:curve=hsin"],
-      ["KneeDrive", 2.717, 2.935, 0.694, 0.062, -21, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2378:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 1.937, 2.299, 1.42, 0, -7, "highpass=f=941,lowpass=f=3950,lowpass=f=3700,equalizer=f=611:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 5.85, 6.207, 1.3632, 0, -15, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 1.826, 2.0009, 0.69, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "LegDrive1": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.082,
     "layers": [
-      ["PrecisionDrive", 1.903, 2.2493, 0.7691, 0, -7, "atempo=0.57,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=331:t=q:w=1.4:g=-5,afade=t=in:d=0.155:curve=hsin,afade=t=out:st=0.4599:d=0.33:curve=hsin,apad=whole_len=37915,atrim=end_sample=37915"],
-      ["PrecisionDrive", 5.83, 6.262, 0.787, 0.061, -7, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.3129:d=0.236:curve=hsin"],
-      ["RotorFoley", 3.225, 3.443, 0.595, 0.023, -16, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.3676:d=0.233:curve=hsin"],
-      ["KneeDrive", 2.717, 2.935, 0.694, 0.062, -16, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2378:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 1.937, 2.299, 1.09, 0, -7, "highpass=f=723,lowpass=f=3950,lowpass=f=3700,equalizer=f=469:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 5.85, 6.207, 1.0464, 0, -13, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 1.826, 2.0096, 0.556, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "ArmDrive2": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.066,
     "layers": [
-      ["PrecisionDrive", 2.444, 2.8434, 1.1253, 0, -7, "atempo=0.57,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=484:t=q:w=1.4:g=-5,afade=t=in:d=0.135:curve=hsin,afade=t=out:st=0.3527:d=0.27:curve=hsin,apad=whole_len=29891,atrim=end_sample=29891"],
-      ["PrecisionDrive", 6.005, 6.496, 0.989, 0.061, -6, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.2605:d=0.236:curve=hsin"],
-      ["RotorFoley", 5.12, 5.338, 0.76, 0.023, -17, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.2372:d=0.233:curve=hsin"],
-      ["KneeDrive", 4.908, 5.126, 0.705, 0.062, -21, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2302:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 2.482, 2.844, 1.53, 0, -7, "highpass=f=1014,lowpass=f=3950,lowpass=f=3700,equalizer=f=658:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 6.022, 6.379, 1.4688, 0, -15, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 3.616, 3.7784, 0.69, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "LegDrive2": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.082,
     "layers": [
-      ["PrecisionDrive", 2.444, 2.8014, 0.8296, 0, -7, "atempo=0.5699,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=357:t=q:w=1.4:g=-5,afade=t=in:d=0.155:curve=hsin,afade=t=out:st=0.4259:d=0.33:curve=hsin,apad=whole_len=36284,atrim=end_sample=36284"],
-      ["PrecisionDrive", 6.005, 6.437, 0.787, 0.061, -7, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.3129:d=0.236:curve=hsin"],
-      ["RotorFoley", 5.12, 5.338, 0.595, 0.023, -16, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.3676:d=0.233:curve=hsin"],
-      ["KneeDrive", 4.908, 5.126, 0.705, 0.062, -16, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2302:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 2.482, 2.844, 1.02, 0, -7, "highpass=f=676,lowpass=f=3950,lowpass=f=3700,equalizer=f=439:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 6.022, 6.379, 0.9792, 0, -13, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 3.616, 3.8122, 0.556, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "ArmDrive3": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.066,
     "layers": [
-      ["PrecisionDrive", 2.982, 3.3797, 1.0695, 0, -7, "atempo=0.57,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=460:t=q:w=1.4:g=-5,afade=t=in:d=0.135:curve=hsin,afade=t=out:st=0.3824:d=0.27:curve=hsin,apad=whole_len=31314,atrim=end_sample=31314"],
-      ["PrecisionDrive", 6.19, 6.681, 0.989, 0.061, -6, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.2605:d=0.236:curve=hsin"],
-      ["RotorFoley", 6.7, 6.918, 0.76, 0.023, -17, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.2372:d=0.233:curve=hsin"],
-      ["KneeDrive", 6.813, 7.031, 0.66, 0.062, -21, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2631:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 2.965, 3.327, 1.465, 0, -7, "highpass=f=971,lowpass=f=3950,lowpass=f=3700,equalizer=f=630:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 6.216, 6.573, 1.4064, 0, -15, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 5.104, 5.2736, 0.69, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   },
   "LegDrive3": {
-    "profile": "body", "peak": -26, "rms": -40.3, "publish": true,
+    "profile": "body", "peak": -26, "rms": -40.4, "publish": true, "crossfade": 0.082,
     "layers": [
-      ["PrecisionDrive", 2.982, 3.3281, 0.7859, 0, -7, "atempo=0.5701,highpass=f=160,lowpass=f=2720,lowpass=f=3100,equalizer=f=338:t=q:w=1.4:g=-5,afade=t=in:d=0.155:curve=hsin,afade=t=out:st=0.4425:d=0.33:curve=hsin,apad=whole_len=37081,atrim=end_sample=37081"],
-      ["PrecisionDrive", 6.19, 6.622, 0.787, 0.061, -7, "highpass=f=182,lowpass=f=2100,lowpass=f=2650,afade=t=in:d=0.147:curve=hsin,afade=t=out:st=0.3129:d=0.236:curve=hsin"],
-      ["RotorFoley", 6.7, 6.918, 0.595, 0.023, -16, "atempo=0.61,highpass=f=150,lowpass=f=1250,afade=t=in:d=0.152:curve=hsin,afade=t=out:st=0.3676:d=0.233:curve=hsin"],
-      ["KneeDrive", 6.813, 7.031, 0.66, 0.062, -16, "atempo=0.64,highpass=f=112,lowpass=f=830,afade=t=in:d=0.125:curve=hsin,afade=t=out:st=0.2631:d=0.253:curve=hsin"]
+      ["PrecisionDrive", 2.965, 3.327, 1.065, 0, -7, "highpass=f=706,lowpass=f=3950,lowpass=f=3700,equalizer=f=458:t=q:w=1:g=-12,acompressor=threshold=0.0016:ratio=2.7:attack=2:release=50"],
+      ["PrecisionDrive", 6.216, 6.573, 1.0224, 0, -13, "highpass=f=615,lowpass=f=2120,equalizer=f=480:t=q:w=1:g=-6"],
+      ["WristDrive", 5.104, 5.2919, 0.556, 0, -8, "highpass=f=900,lowpass=f=2020,lowpass=f=2200,acompressor=threshold=0.014:ratio=3:attack=1:release=44"]
     ]
   }
 }
