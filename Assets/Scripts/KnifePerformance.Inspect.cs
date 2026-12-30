@@ -4,7 +4,7 @@ using static UnityEngine.Mathf;
 internal sealed partial class KnifePerformance
 {
     public const float InspectDuration=2.32f;
-    readonly Transform middle,ring;
+    readonly Transform middle;
     Vector3 lastPivot;
     float joined;
     Quaternion lastAngle;
@@ -18,55 +18,81 @@ internal sealed partial class KnifePerformance
         float pass=Ease(.46f,.94f,t)*(1-Ease(1.04f,1.48f,t));
         float catchAt=Sin(PI*Ease(1.43f,1.84f,t));
         var goal=new Vector3(.244f-.041f*pass+.013f*catchAt,
-            -.142f+.019f*Sin(5.8f*t)-.02f*catchAt,.457f+.024f*pass);
+            -.139f+.019f*Sin(5.8f*t)-.02f*catchAt,.457f+.024f*pass);
         var palm=Quaternion.LookRotation(new Vector3(-.36f,-.15f,-.94f),new Vector3(-.76f,.62f,.26f));
         var turn=Quaternion.AngleAxis(-21*pass+14*catchAt,Vector3.forward)*
-            palm*Quaternion.AngleAxis(65*pass-13*catchAt,Vector3.up);
+            palm*Quaternion.AngleAxis(43*pass-13*catchAt,Vector3.up);
         p=Vector3.Lerp(p,goal,lift);
         grip=Quaternion.Slerp(grip,turn,lift);
         support=lift;
     }
 
-    // Carry the handle on the live finger pads. Each pass changes which
-    // finger curls under the grip and which opens to let the handle through.
+    // The shaft travels round the side of the distal joint. The other
+    // finger reaches through the gap at 3/4 and 1 3/4 turns to take the load.
+    static Vector3 Hook(Transform tip,Quaternion palm,float weight,float spread,float flex)
+    {
+        var mid=tip.parent;
+        Aim(mid.parent,new Vector3(spread,.76f-flex,.61f+flex));
+        Aim(mid,new Vector3(.53f*spread,.28f-flex,.95f));
+        Aim(tip,new Vector3(0,-.09f-flex,1));
+        return tip.position+tip.up*.007f;
+
+        void Aim(Transform joint,Vector3 direction)
+        {
+            var turn=Quaternion.FromToRotation(joint.up,palm*direction);
+            joint.rotation=Quaternion.Slerp(Quaternion.identity,turn,weight)*joint.rotation;
+        }
+    }
+
     public void Inspect(Transform blade,Transform view,float t)
     {
         float lift=Lift(t);
-        float roll=Ease(.29f,.89f,t)+Ease(.84f,1.52f,t);
-        float exchange=Ease(.48f,.81f,t)*(1-Ease(1.01f,1.37f,t));
-        float release=Ease(.23f,.43f,t)*(1-Ease(1.52f,1.73f,t));
-        float orbit=2*PI*roll;
+        float turns=.75f*Ease(.35f,.84f,t)+Ease(.80f,1.39f,t)+.25f*Ease(1.34f,1.57f,t);
+        float orbit=2*PI*turns;
+        float pass=Ease(.76f,.88f,t)*(1-Ease(1.30f,1.43f,t));
+        float release=Ease(.18f,.36f,t)*(1-Ease(1.56f,1.72f,t));
+        float open=Ease(.19f,.35f,t)*(1-Ease(1.57f,1.71f,t));
+        float thumbOut=Ease(.17f,.36f,t)*(1-Ease(1.55f,1.69f,t));
+        float trail=Ease(.69f,.82f,t)*(1-Ease(.84f,.99f,t));
+        float take=Ease(.65f,.81f,t)*(1-Ease(1.33f,1.45f,t));
+        float lead=1-Ease(.83f,1.0f,t)*(1-Ease(1.26f,1.38f,t));
         for(int j=1;j<digits.Length;j++)
         {
             var joint=digits[j];
             if(!joint) continue;
             string name=pose.bones[j];
-            float curl=name.Contains("Index")?.17f+.14f*Cos(orbit):
-                name.Contains("Middle")?.19f-.16f*Cos(orbit):
-                name.Contains("Ring")?.56f-.43f*exchange:
-                name.Contains("Thumb")?.12f+.18f*Sin(orbit):.74f;
+            float curl=name.Contains("Ring")?.04f+.16f*trail:
+                name.Contains("Pinky")?.075f+.18f*trail:0;
             var spread=Quaternion.Slerp(channel.Sample(j,28),channel.Sample(j,25),curl);
-            var key=Quaternion.Slerp(pose.Sample(j,0),spread,release);
-            displayed[j]=joint.localRotation=Quaternion.Slerp(joint.localRotation,key,lift);
+            float free=name.Contains("Thumb")?thumbOut:open;
+            if(name.Contains("Pinky")) free=Lerp(.052f,1,Ease(.16f,.31f,t)*(1-Ease(1.61f,1.73f,t)));
+            var key=Quaternion.Slerp(pose.Sample(j,0),spread,free);
+            if(j==thumbRoot)
+                key=Quaternion.AngleAxis(34*Sin(PI*thumbOut)+19*thumbOut,Vector3.forward)*key;
+            joint.localRotation=Quaternion.Slerp(joint.localRotation,key,lift);
         }
 
-        var upper=(index.position+middle.position)*.5f;
-        var lower=(middle.position+ring.position)*.5f;
-        var pad=Vector3.Lerp(upper,lower,exchange);
-        var pivot=Vector3.Lerp(handle.position,pad,release);
-        pivot+=view.TransformDirection(new Vector3(.012f*Cos(orbit),.016f*Sin(orbit),-.016f-.022f*Cos(orbit)))*release;
-        float settle=Sin(PI*Ease(1.51f,1.87f,t));
-        var start=Quaternion.Slerp(handle.rotation,view.rotation*Quaternion.Euler(0,17,32),release);
-        var spin=Quaternion.AngleAxis(roll*360+settle*13,view.forward)*start;
-        var angle=spin*Quaternion.Euler(31*Sin(orbit)*release,26*Sin(orbit*.5f),0);
+        var palm=wrist.rotation;
+        float flex=.16f*Cos(orbit);
+        var first=Hook(index,palm,open*lead,-.40f,flex);
+        var second=Hook(middle,palm,open*take,.10f+.32f*Sin(PI*take),-flex);
+        for(int j=1;j<digits.Length;j++)
+            if(digits[j]) displayed[j]=digits[j].localRotation;
+
+        // Use opposite sides of the same handle at each handoff. The
+        // 22 mm offset accounts for the grip half-width and finger pad.
+        var turn=palm*Quaternion.AngleAxis(-360*turns,Vector3.forward);
+        var radius=turn*Vector3.down*.022f;
+        var pad=Vector3.Lerp(first+radius,second-radius,pass);
+        // Lift the handle out of the closing palm before it starts to turn.
+        var pivot=Vector3.Lerp(handle.position,pad,release)+wrist.up*(.004f*Sin(PI*open));
+        var angle=Quaternion.Slerp(handle.rotation,turn*Quaternion.LookRotation(Vector3.back,Vector3.left),release);
         var point=pivot+angle*Vector3.up*(Abs(blade.lossyScale.y)*.073f);
         blade.SetPositionAndRotation(point,angle);
         lastPivot=view.InverseTransformPoint(pivot);
         joined=0;
         lastAngle=Quaternion.Inverse(view.rotation)*angle;
         if(t<previousInspect) previousInspect=-1;
-        if(previousInspect<.32f && t>=.32f || previousInspect<.94f && t>=.94f)
-            TransferAudio.Current.Channel(true,3);
         if(previousInspect<1.69f && t>=1.69f) TransferAudio.Current.Channel(true,4);
         previousInspect=t;
     }

@@ -47,7 +47,7 @@ internal sealed partial class KnifePerformance
         Transform End(string d)=>wrist.Find(prefix+d+"1/"+prefix+d+"2/"+prefix+d+"3");
         index=End("Index");
         thumb=End("Thumb");
-        if(right) { middle=End("Middle"); ring=End("Ring"); }
+        if(right) middle=End("Middle");
         snapshot=new Quaternion[pose.bones.Length];
         displayed=new Quaternion[snapshot.Length];
         var bones=wrist.GetComponentsInChildren<Transform>(true);
