@@ -24,7 +24,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         public Quaternion lastGrip,releaseRotation;
         public bool active,hasPose;
         public float upper,lower,peel;
-        public Vector3 skim;
+        public Vector3 skim,braceAxis;
         public Quaternion palmToWall=Quaternion.identity;
 
         public void Snapshot()
@@ -57,7 +57,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
 
         // Analytic two-bone solve. The elbow bends down and away from the
         // chest. Advance the shoulder on a long reach instead of stretching bones.
-        public void Reach(Transform view,Vector3 target,Quaternion grip,float extension,float weight,float support,float drive)
+        public void Reach(Transform view,Vector3 target,Quaternion grip,float extension,float weight,float support,float drive,float floorBrace)
         {
             Vector3 start=new(side*(.31f-.09f*extension),-.265f+.06f*extension,-.144f);
             if(weight<1)
@@ -79,6 +79,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
             fore=Vector3.Slerp(fore,grip*Vector3.up,Lerp(.66f,.79f,support)*weight);
             var follow=new Vector3(-side*.50f,.432f,.752f).normalized;
             fore=Vector3.Slerp(fore,follow,extension*weight);
+            // A planted palm bends at the wrist. The forearm carries the
+            // load down from the shoulder instead of following the fingers.
+            if(floorBrace>0) fore=Vector3.Slerp(fore,braceAxis,floorBrace*weight);
             bend=target-fore*lower;
             start=bend+(start-bend).normalized*upper;
             float angle=Vector3.Angle(grip*Vector3.up,fore);
@@ -132,7 +135,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
     bool wasGrounded, wasSliding;
     float guardPhase;
     // Camera-space wrist basis sampled at the planted pose of FP_Slide.
-    static readonly Quaternion SlideWrist=Quaternion.AngleAxis(-13,Vector3.forward)*
+    static readonly Quaternion SlideWrist=Quaternion.AngleAxis(-5,Vector3.forward)*
         new Quaternion(.66f,-.585f,.21f,.421f).normalized;
 
     public bool Bind(TransferThrowable tool,AnimationStateController rightArm,AnimationStateController leftArm)
@@ -449,13 +452,13 @@ public sealed class FirstPersonMotion : MonoBehaviour
             float sweep=rightHand?Ease(0,1,guardPhase):Ease(0,.62f,guardPhase);
             float settle=Exp(-Max(0,slideAge-.30f)*6);
             Vector3 guard=rightHand?
-                new Vector3(.449f-.015f*settle,-.125f+.018f*settle,.386f):
+                new Vector3(.134f-.023f*settle,-.142f+.01f*settle,.376f):
                 new Vector3(-.369f,-.435f,.275f);
             guard+=new Vector3(-.002f*lag.y,.003f*breath+.001f*lag.x,.003f*drift);
             // Looking straight down during a slide puts the knees between
             // the hand and the lens. Raise the guard clear of the thighs.
             float tuck=Ease(.72f,.98f,-view.forward.y)*runner.Compression;
-            if(rightHand) guard+=new Vector3(-.026f,.056f,-.108f)*tuck;
+            if(rightHand) guard+=new Vector3(.106f,.122f,-.113f)*tuck;
             p=Vector3.Lerp(p,guard,sweep);
             if(rightHand)
             {
@@ -470,14 +473,17 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 // palm through the deck. Lift on ledges and on slide jumps.
                 var across=Vector3.ProjectOnPlane(view.right,Vector3.up).normalized;
                 var along=Vector3.Cross(across,Vector3.up);
-                // Tuck the brace alongside the hip for a steep downward view.
-                var origin=view.position-across*.594f+along*Lerp(.667f+.021f*settle,.29f,tuck);
+                // Anchor behind the left shoulder in body space, independent
+                // of eye height and pitch. Reach back as the hips move forward.
+                var origin=runner.transform.position-across*.36f-along*(.307f+.024f*settle);
                 if(Physics.Raycast(origin,Vector3.down,out var hit,1.25f,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
                     hit.rigidbody!=body && hit.normal.y>.58f)
                 {
                     skimFloor=sweep*Ease(.38f,.88f,guardPhase+.25f*(runner.isSliding?1:0));
-                    var axis=Vector3.ProjectOnPlane(along+across*.39f,hit.normal);
+                    var axis=Vector3.ProjectOnPlane(-across-along*.67f,hit.normal);
+                    arm.braceAxis=view.InverseTransformDirection(
+                        (-hit.normal-across*.26f-along*.38f).normalized);
                     var flat=Quaternion.LookRotation(-hit.normal,axis)*Quaternion.AngleAxis(12,Vector3.right);
                     p=Vector3.Lerp(p,view.InverseTransformPoint(hit.point+hit.normal*.057f),skimFloor);
                     grip=Quaternion.Slerp(grip,Quaternion.Inverse(view.rotation)*flat,skimFloor);
@@ -658,7 +664,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
         p.x*=Lerp(Min(1,lens.aspect/1.55f),1,planted);
         // Maintain elbow support through the first frame of a summon.
         // Finger blending still uses the independent weapon clock.
-        arm.Reach(view,p,grip,extension,weight,braceWeight,drive);
+        arm.Reach(view,p,grip,extension,weight,braceWeight,drive,skimFloor*(1-support));
         arm.lastGrip=Quaternion.Inverse(view.rotation)*arm.wrist.rotation;
         arm.performance.Articulate(time,drive,fist,brace,slideFingers,contactWeight,weight,held,arm.wind,action?age:-1,
             point,recovery,support);

@@ -200,17 +200,24 @@ public sealed class PrototypeBody : MonoBehaviour
             var ankle=foot+sole*new Vector3(0,.023f,.026f);
             if(plant>0)
             {
-                float reach=Mathf.Lerp(i==0?.088f:-.052f,i==0?.995f:.887f,slide);
-                var planted=ground+right*(sign*.171f+.115f*slide)+up*.133f+forward*reach;
-                // Roll the boots from flat to heel contact for the slide.
-                planted-=up*(.032f*slide);
+                // Lead with the right heel. Fold the left shin across the
+                // deck, with its knee pointing out and the boot turned in.
+                bool tuck=i==0;
+                float reach=Mathf.Lerp(tuck?.088f:-.052f,tuck?.64f:.991f,slide);
+                float width=Mathf.Lerp(sign*.171f,tuck?-.101f:.342f,slide);
+                // Different clearances for the side of the boot and the heel.
+                var planted=ground+right*width+up*Mathf.Lerp(.133f,tuck?.142f:.130f,slide)+forward*reach;
                 planted-=forward*retreat*(1-seated)*slide;
                 var axis=planted-thigh;
-                var pole=Vector3.ProjectOnPlane(up+forward*.75f+right*(sign*.43f),axis).normalized;
+                var guide=up+forward*.75f+right*(sign*.43f);
+                if(tuck) guide=Vector3.Lerp(guide,up*.24f-right,slide);
+                var pole=Vector3.ProjectOnPlane(guide,axis).normalized;
                 var bend=Vector3.Lerp(thigh,planted,.518f)+pole*Mathf.Sqrt(Mathf.Max(.001f,.147f-axis.sqrMagnitude*.25f));
                 knee=Vector3.Lerp(knee,bend,plant);
                 ankle=Vector3.Lerp(ankle,planted,plant);
-                sole=Quaternion.Slerp(sole,frame.rotation*Quaternion.Euler(-slide*57,sign*11,0),plant);
+                var squat=Quaternion.Euler(0,sign*11,0);
+                var roll=tuck?Quaternion.Euler(-19,67,59):Quaternion.Euler(-65,9,0);
+                sole=Quaternion.Slerp(sole,frame.rotation*Quaternion.Slerp(squat,roll,slide),plant);
             }
             Span(k,thigh,knee,.397f);
             Span(k+1,knee,ankle,.37f);

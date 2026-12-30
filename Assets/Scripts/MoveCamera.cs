@@ -47,7 +47,7 @@ public class MoveCamera : MonoBehaviour
         // Lower the eye into the seated pose without tilting aim or changing the capsule.
         bool sliding=runner && runner.isSliding;
         slideDip=Mathf.MoveTowards(slideDip,sliding?1:0,Time.deltaTime*(sliding?7:5));
-        float drop=Mathf.Max(runner?runner.EyeDrop:0,1.065f*SlidePose);
+        float drop=Mathf.Max(runner?runner.EyeDrop:0,.975f*SlidePose);
         // The pitched camera boom already lowers the lens. Leave room for
         // the thighs when the player looks down over their knees.
         if(lens && slideDip>0)
