@@ -116,10 +116,38 @@ def cast(kind):
     return x+air
 
 def focus(back):
-    t=time(.36)
-    x=(grit(t,60,700)*.47+sweep(t,455,68,7)*.32)*envelope(t,.016,.087)
-    if back:x=x[::-1]
-    mix(x,0,sample('Tick',.92),.42)
+    # The same air movement runs in both directions. Stretch the turbulent
+    # source and its resonances together through the 300 ms time ramp.
+    t=time(.45)
+    speed=np.exp(-6.4*t)
+    source=np.random.default_rng(902).normal(size=len(t))
+    cursor=np.cumsum(speed)
+    def drift(lo,hi):
+        return unit(np.interp(cursor,np.arange(len(t)),band(source,lo,hi)))
+    def bell(center,width):
+        return np.exp(-((t-center)/width)**2)
+    air=.66*drift(1500,5900)+.35*drift(420,1570)+.24*drift(3200,10100)
+    air*=.09*bell(.038,.032)+bell(.184,.079)+.46*bell(.296,.114)
+    low=np.sin(2*pi*np.cumsum(48+193*speed)/sr)
+    body=(.205*low+.28*drift(155,475))*bell(.207,.088)
+    # Re-clock a small torn slice of the leading edge. The widening gaps
+    # and descending bit-clock slow down with the air, then lock on exit.
+    packet=unit(band(source[:round(sr*.033)],1600,7650))
+    glitch=t*0
+    for i,(at,length,rate) in enumerate(((.002,.016,1),(.027,.015,1),
+            (.059,.020,.67),(.102,.023,.48),(.162,.031,.31),(.248,.044,.16))):
+        u=time(length)
+        tick=np.floor(u*sr*rate/4)*4
+        shard=packet[tick.astype(int)%len(packet)]
+        gate=np.minimum(1,u/.001)*np.clip((length-u)/.0015,0,1)
+        clock=2*pi*rate*(1570*u-9300*u*u)
+        bits=np.tanh(2.4*(np.sin(clock)+.42*np.sin(2.23*clock)))
+        mix(glitch,at,(.51*shard+.42*bits)*gate,.82*.89**i)
+    x=(air+body+glitch)*np.clip(t/.009,0,1)*np.clip((t[-1]-t)/.052,0,1)
+    if back:
+        # Keep the rising edge of the reverse pass on the return to 1x.
+        x=x[:round(.387*sr)][::-1].copy()
+        x[:480]*=np.linspace(0,1,480)
     return x
 
 def response(wide,ch):
@@ -155,6 +183,16 @@ def render(name,x,peak):
         key=name+('Hall' if wide else 'Bay')
         clips[key]=audio
         save(folder/(key+'.wav'),audio)
+def focus_pair():
+    render('Slow',focus(False),.43)
+    render('Release',focus(True),.39)
+
+if __name__=='__main__':
+    import sys
+    if '--focus-only' in sys.argv:
+        focus_pair()
+        sys.exit(0)
+
 for i in range(5):
     render('Run'+str(i),step(i,True),.47)
     render('Walk'+str(i),step(i,False),.32)
@@ -164,8 +202,7 @@ for i,name in enumerate(['Arc','Heat','Pull']):render(name,cast(i),.43)
 render('Shift',transfer(),.66)
 render('Burn',ignition(),.62)
 render('Clamp',magnetic(),.52)
-render('Slow',focus(False),.35)
-render('Release',focus(True),.31)
+focus_pair()
 # Audition using the same rendered assets as the player.
 track=np.zeros((sr*16,2))
 for i in range(3):mix(track,.18+i*.445,clips['Walk'+str(i)+'Bay'])

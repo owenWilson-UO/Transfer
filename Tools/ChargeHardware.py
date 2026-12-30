@@ -93,15 +93,12 @@ for j in range(-3,4):
 finish(names[0])
 
 cuff()
-# Each channel wraps all the way round with short metal breaks between panes.
+# A single closed lens per charge, with a gunmetal shoulder between lenses.
 for i in range(3):
     y = (i-1)*6.45
-    for j in range(8):
-        a = (j-.5)*pi/4
-        sweep(band,[(45,y-3.05,0,0),(46.7,y-3.05,-2,0),(47.4,y-2.28,4+i,0),
-                    (47.65,y-1.49,4+i,.16),(47.65,y+1.49,4+i,.84),
-                    (47.4,y+2.28,-2,1),(46.7,y+3.05,0,0),(45,y+3.05,0,0)],
-                    5,a+.027,a+pi/4-.027)
+    sweep(band,[(45,y-3.05,0,0),(46.7,y-3.05,-2,0),(47.4,y-2.28,4+i,0),
+                (47.65,y-1.49,4+i,.16),(47.65,y+1.49,4+i,.84),
+                (47.4,y+2.28,-2,1),(46.7,y+3.05,0,0),(45,y+3.05,0,0)],64)
 finish(names[1])
 
 def finger(r,y,a):

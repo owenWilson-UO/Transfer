@@ -60,7 +60,11 @@ Shader "Transfer/Charge Glass"
                     light=lerp(light,half3(3.8,2.55,1.32),smoothstep(.53,.93,core));
                 }
                 else if(id>3.5)
-                    light=lerp(half3(.158,.002,1.08),half3(.82,.165,2.9),sin(u*3.14159));
+                {
+                    half core=sin(saturate(u)*3.14159);
+                    light=lerp(half3(.145,.006,1.48),half3(.79,.31,4.25),core);
+                    light+=half3(.48,.29,.62)*pow(saturate(core),9);
+                }
                 else
                 {
                     light=lerp(half3(.005,.15,.99),half3(.008,.88,3.9),1-smoothstep(.56,1,u));

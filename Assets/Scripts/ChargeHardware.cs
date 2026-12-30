@@ -16,6 +16,7 @@ internal sealed class ChargeHardware
     readonly MaterialPropertyBlock props=new();
     readonly SignalMesh light;
     readonly Vector3[] bulbs=new Vector3[3];
+    readonly Vector3[] ringDirections=new Vector3[32];
     Vector3Int previousTier=new(-1,-1,-1), previousStock;
     static readonly int Cells=Shader.PropertyToID("_Cells");
 
@@ -33,6 +34,11 @@ internal sealed class ChargeHardware
         var parts=Resources.Load<GameObject>("ChargeHardware").transform;
         band=Seat(parts.Find("Capacitors"),right,158f);
         gauge=Seat(parts.Find("LinkMeter"),left);
+        for(int i=0;i<ringDirections.Length;i++)
+        {
+            float a=i*2*PI/ringDirections.Length;
+            ringDirections[i]=new Vector3(Cos(a),0,Sin(a));
+        }
         const string name="mixamorig8:LeftHandIndex";
         var joint=left.Find(name+"1");
         for(int i=0;i<3;i++)
@@ -107,8 +113,9 @@ internal sealed class ChargeHardware
             // Fill from fingertip toward knuckle. Leave uninstalled segments bare.
             for(int i=0;i<3;i++) Set(plates[2-i],orange>i?1:0,heat>i?1:0);
         }
-        if(heat==0 && ready==0) { Hide(); return; }
+        if(heat==0 && ready==0 && free==0) { Hide(); return; }
         light.Begin(view);
+        if(free>0) RingGlow(free);
         for(int i=0;i<3;i++)
         {
             if(i<heat)
@@ -120,6 +127,23 @@ internal sealed class ChargeHardware
         }
         light.End();
         if(!holder.gameObject.activeSelf) holder.gameObject.SetActive(true);
+    }
+
+    // The lens supplies the bright core. A soft fringe on the visible arc
+    // shares the existing glint draw and follows each powered ring.
+    void RingGlow(int count)
+    {
+        var unit=gauge.transform;
+        var eye=unit.InverseTransformDirection((view.position-unit.position).normalized);
+        var step=unit.up*.00645f;
+        foreach(var dir in ringDirections)
+        {
+            float facing=Vector3.Dot(dir,eye);
+            if(facing<=0) continue;
+            var center=unit.TransformPoint(dir*.049f)-step;
+            var tint=new Color(.34f,.044f,1.46f,.19f*Clamp01(facing*2.4f));
+            for(int i=0;i<count;i++) light.Glow(center+i*step,.015f,tint);
+        }
     }
 
     void Bridge(int i)
