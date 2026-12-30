@@ -610,6 +610,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             // the ray, then holds the index on target before relaxing.
             float back=rightHand?DrawAtRelease:0;
             float thrust=Ease(.002f,.14f-.01f*back,age);
+            if(rightHand) thrust=Min(thrust,.97f);
             float snap=rightHand?Ease(.038f-.01f*back,.141f,age):Ease(.029f,.119f,age);
             float relax=Ease(.14f,.31f,age);
             var target=rightHand?new Vector3(.201f,-.107f,.425f):new Vector3(-.155f,-.105f,.467f);
@@ -618,7 +619,7 @@ public sealed class FirstPersonMotion : MonoBehaviour
             var reach=Vector3.Lerp(target+new Vector3(s*.072f,.016f,-.087f),
                 new Vector3(.31f,-.091f,.405f),back);
             Vector3 follow=Curve(arm.releasePoint,arc,reach,target,thrust);
-            follow+=new Vector3(s*.025f,-.034f,-.021f)*relax;
+            follow+=new Vector3(s*.025f,-.034f,-.021f)*relax*(rightHand?.16f:1);
             if(!rightHand)
             {
                 float flick=Sin(PI*Ease(.046f,.247f,age));
@@ -626,7 +627,9 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 follow+=new Vector3(.014f*flick,.014f*flick-.011f*recoil,.043f*flick-.012f*recoil);
             }
             p=Vector3.Lerp(follow,p,recovery);
-            var aim=Quaternion.LookRotation(new Vector3(-s,-.24f,-.31f),new Vector3(-s*.32f,.168f,1));
+            // Keep the release-frame palm and cuff in place as the index opens.
+            var aim=rightHand?Quaternion.LookRotation(new Vector3(-.969f,-.185f,.164f),new Vector3(.093f,.344f,.934f)):
+                Quaternion.LookRotation(new Vector3(1,-.24f,-.31f),new Vector3(.32f,.168f,1));
             var cast=Quaternion.Slerp(arm.releaseRotation,aim,snap);
             if(rightHand)
             {
@@ -642,10 +645,11 @@ public sealed class FirstPersonMotion : MonoBehaviour
                 // release, then settle the extended index onto the aim line.
                 float flick=82*Ease(release-.057f,release+.038f,age)-5*Ease(0,release-.057f,age);
                 var rolled=Quaternion.AngleAxis(flick,Vector3.right)*arm.releaseRotation;
-                cast=Quaternion.Slerp(cast,rolled,back*(1-Ease(release-.005f,release+.085f,age)));
+                cast=Quaternion.Slerp(cast,rolled,back*(1-Ease(release-.003f,release+.022f,age)));
             }
             grip=Quaternion.Slerp(cast,grip,recovery);
             extension=Ease(.02f,.14f,age)*(1-recovery);
+            if(rightHand) extension*=.90f;
             support=1-recovery;
             tilt=Ease(.043f,.126f,age);
         }

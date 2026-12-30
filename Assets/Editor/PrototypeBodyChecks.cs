@@ -235,7 +235,7 @@ public static class PrototypeBodyChecks
         if(step>=ember && step<=ember+7) CheckRelease(false,step-ember);
         if(!taps && !partialDraw && step>=arc && step<=arc+20) CheckRoll(step-arc);
         bool pinch=!taps && !partialDraw && (step>=36 && step<=46 || step>=arc && step<=arc+6);
-        if(pinch || step==arc+15)
+        if(pinch || (step>=arc+10 && step<=arc+15))
         {
             var wrist=player.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>()
                 .Single(r=>r.sharedMesh.name=="ManipulatorRight").bones
@@ -266,9 +266,13 @@ public static class PrototypeBodyChecks
                 var finger=Tip(index)-origin;
                 var aim=lens.transform.TransformPoint(0,0,1)-origin;
                 float deviation=Vector3.Angle(finger,aim);
-                if(deviation>8 || Vector3.Dot(Tip(thumb)-origin,lens.transform.up)<=0)
-                    throw new Exception($"Expected forward index and raised thumb, aim error {deviation:F1} degrees");
-                Debug.Log($"PASS Transfer follow-through, aim error {deviation:F1} degrees");
+                var indexScreen=lens.WorldToViewportPoint(Tip(index));
+                var thumbScreen=lens.WorldToViewportPoint(Tip(thumb));
+                var clearance=indexScreen.y-thumbScreen.y;
+                if(deviation>8 || clearance<.022f)
+                    throw new Exception($"Obstructed Transfer point at {step}, aim error {deviation:F1} degrees, clearance {clearance:F3}");
+                if(step==arc+15)
+                    Debug.Log($"PASS Transfer follow-through, aim error {deviation:F1} degrees, thumb below tip by {clearance:P1} of view");
             }
         }
         if(step==ember+13)

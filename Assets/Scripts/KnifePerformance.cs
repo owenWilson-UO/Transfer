@@ -117,7 +117,13 @@ internal sealed class KnifePerformance
             var key=rest;
             if(attack>=0)
             {
-                var full=channel.Sample(j,right?60:45);
+                var full=channel.Sample(j,45);
+                // Fan the pointing finger towards the reticle and tuck the
+                // thumb below its silhouette, keeping the palm on the cuff.
+                if(right && j==indexRoot)
+                    full=Quaternion.FromToRotation(Vector3.up,new Vector3(.085f,.87f,.495f))*full;
+                if(right && j==thumbRoot)
+                    full=Quaternion.AngleAxis(-15,Vector3.right)*full;
                 key=Quaternion.Slerp(snapshot[j],full,point);
                 key=Quaternion.Slerp(key,rest,recovery);
             }
