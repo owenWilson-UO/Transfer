@@ -116,7 +116,7 @@ public class IgnitionThrowable : MonoBehaviour
 
     private bool PerformThrow()
     {
-        Vector3 spawnPoint = playerCamera.ViewportToWorldPoint(new Vector3(0.1f, 0.5f, 0.5f));
+        Vector3 spawnPoint = playerCamera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, 0.5f));
         var owner = GetComponent<Rigidbody>();
         if (!KnifePhysics.CanLaunch(owner, spawnPoint, objectToThrow)) return false;
 

@@ -64,7 +64,8 @@ public class ThrowableDetection : MonoBehaviour
     Transform model,castingHand;
     Vector3 origin,rest;
     Quaternion orientation,localRest;
-    float released,detach,playback;
+    float released,detach,playback,draw;
+    Quaternion launchView;
     Vector3 launchScale,flightScale;
     Renderer shell,metal;
     MaterialPropertyBlock surface;
@@ -98,6 +99,11 @@ public class ThrowableDetection : MonoBehaviour
         localRest=model.localRotation;
         detach=motion.DetachTime(transfer);
         playback=motion.ReleaseRate(transfer);
+        if(transfer)
+        {
+            draw=motion.DrawAtRelease;
+            launchView=motion.ViewRotation;
+        }
         effect.TrailDelay=(detach+.012f)/playback;
         released=Time.time;
 
@@ -132,17 +138,29 @@ public class ThrowableDetection : MonoBehaviour
             bladeFX.Formed=stage.y;
             if(advance>=1) shell.enabled=false;
         }
+        var flight=model.parent.rotation*localRest;
+        if(draw>0 && t>0)
+        {
+            // Physical spin began on button-up. Give the mesh its own phase
+            // starting at finger separation, then carry that offset in flight.
+            float pitch=KnifePerformance.ReleasePitch+spinSpeed*(age-detach)/playback;
+            var rolled=launchView*KnifePerformance.ThrowPlane(pitch);
+            flight=rolled;
+        }
         if(t>=1 || targetHit)
         {
             model.localScale=flightScale;
-            model.SetLocalPositionAndRotation(rest,localRest);
+            model.SetLocalPositionAndRotation(rest,Quaternion.Inverse(model.parent.rotation)*flight);
             castingHand=model=null;
             return;
         }
         float blend=t*t*(3-2*t);
         model.localScale=Vector3.Lerp(launchScale,flightScale,blend);
+        // A full draw is already in plane. Give interrupted draws more time
+        // to align, always starting at the last finger pose.
+        float turn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(detach,detach+Mathf.Lerp(.073f,.017f,draw),age));
         model.SetPositionAndRotation(Vector3.Lerp(origin,model.parent.TransformPoint(rest),blend),
-            Quaternion.Slerp(orientation,model.parent.rotation*localRest,blend));
+            Quaternion.Slerp(orientation,flight,turn));
     }
 
     void Awake()
@@ -160,7 +178,7 @@ public class ThrowableDetection : MonoBehaviour
     {
         if (isSpinning)
         {
-            // rotate around the blade’s length axis in local space
+            // Transfer spins end over end. Ignition rolls along its length.
             
             transform.Rotate(spinAxis * spinSpeed * Time.deltaTime, Space.Self);
         }

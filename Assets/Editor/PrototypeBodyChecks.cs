@@ -26,7 +26,8 @@ public static class PrototypeBodyChecks
     static int frame,step;
     static bool failed;
     static readonly bool taps=Environment.GetCommandLineArgs().Contains("-quickKnives");
-    static readonly bool knives=taps || Environment.GetCommandLineArgs().Contains("-knifePreview");
+    static readonly bool partialDraw=Environment.GetCommandLineArgs().Contains("-partialKnives");
+    static readonly bool knives=taps || partialDraw || Environment.GetCommandLineArgs().Contains("-knifePreview");
     static readonly bool movie=Environment.GetCommandLineArgs().Contains("-bodyPreview");
     static readonly FieldInfo Pitch=typeof(PlayerLook).GetField("xRotation",BindingFlags.NonPublic|BindingFlags.Instance);
 
@@ -169,11 +170,30 @@ public static class PrototypeBodyChecks
 
     // Capture on the same frame as the input. Waiting a tick would hide
     // a projectile that was drawn at the physics origin for one frame.
+    static ThrowableDetection LiveBlade(bool right)=>Object.FindObjectsByType<ThrowableDetection>()
+        .Single(b=>b.TryGetComponent<IgnitionDetection>(out _)!=right);
+    static Transform Projectile(bool right)=>LiveBlade(right).GetComponentInChildren<AbilityFX>().transform;
+
+    static Vector3 previousAxis;
+    static void CheckRoll(int elapsed)
+    {
+        var knife=Projectile(true);
+        var view=lens.transform;
+        if(Vector3.Dot(knife.forward,-view.right)<.99f)
+            throw new Exception($"Transfer rolled out of plane at frame {step}");
+        if(elapsed>=7)
+        {
+            float angle=Vector3.SignedAngle(previousAxis,knife.up,view.right);
+            if(angle<10 || angle>26) throw new Exception($"Unexpected Transfer rotation {angle} at {step}");
+            if(elapsed==20) Debug.Log($"PASS Transfer spins forward at {angle:F1} degrees per frame");
+        }
+        previousAxis=knife.up;
+    }
+
     static void CheckRelease(bool right,int elapsed)
     {
         var grip=right?tool.GripModel:player.GetComponent<IgnitionThrowable>().GripModel;
-        var blade=Object.FindObjectsByType<ThrowableDetection>(FindObjectsSortMode.None)
-            .Single(b=>b.TryGetComponent<IgnitionDetection>(out _)!=right);
+        var blade=LiveBlade(right);
         var model=blade.GetComponentInChildren<AbilityFX>().transform;
         if(grip.gameObject.activeInHierarchy || !blade.rb || blade.rb.isKinematic)
             throw new Exception($"Invalid handoff at {step}, grip visible {grip.gameObject.activeInHierarchy}, projectile dynamic {blade.rb && !blade.rb.isKinematic}");
@@ -196,15 +216,24 @@ public static class PrototypeBodyChecks
             Pitch.SetValue(look,0f);
         }
         const int arc=86,ember=111;
-        int beginRight=taps?arc-1:15,beginLeft=taps?ember-1:21;
+        int beginRight=taps?arc-1:partialDraw?arc-28:15,beginLeft=taps?ember-1:partialDraw?ember-26:21;
         if(step==beginRight || step==arc)
             tool.SendMessage(step==beginRight?"OnThrowStarted":"OnThrowEnded",default(InputAction.CallbackContext));
         if(step==beginLeft || step==ember)
             typeof(IgnitionThrowable).GetMethod("HandleInput",BindingFlags.Instance|BindingFlags.NonPublic)
                 .Invoke(fire,new object[]{step==beginLeft,step==ember});
-        if(step>=arc && step<=arc+(taps?3:5)) CheckRelease(true,step-arc);
-        if(step>=ember && step<=ember+4) CheckRelease(false,step-ember);
-        if(step>=(taps?78:8)) RelayChecks.Capture(lens,(taps?"Tap":"Cast")+$"Frame{step:D3}");
+        if(step>=arc && step<=arc+(taps?3:partialDraw?4:6)) CheckRelease(true,step-arc);
+        if(step>=ember && step<=ember+7) CheckRelease(false,step-ember);
+        if(!taps && !partialDraw && step>=arc && step<=arc+20) CheckRoll(step-arc);
+        if(step==ember+13)
+        {
+            var shot=Projectile(false);
+            float x=lens.WorldToViewportPoint(shot.position).x;
+            if(Mathf.Abs(x-.5f)>.01f) throw new Exception($"Off-centre Ignition at {x}");
+            Debug.Log($"PASS Ignition crosses centre column at {x:F3}");
+        }
+        string prefix=taps?"Tap":partialDraw?"Partial":"Cast";
+        if(step>=(taps?78:8)) RelayChecks.Capture(lens,$"{prefix}Frame{step:D3}");
         if(step==132) Finish();
     }
 

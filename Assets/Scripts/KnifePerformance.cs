@@ -63,7 +63,14 @@ internal sealed class KnifePerformance
 
     static float Ease(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
 
-    public Vector3 BladeAxis(Quaternion hand)=>hand*catchPoint.localRotation*Vector3.up;
+    // Solve from the actual pinch socket. Roll the flat into the vertical
+    // flight plane, then pitch about camera right without unwinding the wrist.
+    public static Quaternion ThrowPlane(float pitch)=>
+        Quaternion.AngleAxis(pitch,Vector3.right)*Quaternion.LookRotation(Vector3.left,Vector3.forward);
+
+    public Quaternion ThrowWrist(float pitch)=>ThrowPlane(pitch)*Quaternion.Inverse(catchPoint.localRotation);
+
+    public const float ReleasePitch=67f;
 
     public Quaternion Wrist(float wind,float age)
     {
