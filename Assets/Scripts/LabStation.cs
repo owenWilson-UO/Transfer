@@ -181,11 +181,10 @@ public sealed class LabStation : MonoBehaviour
             var signal=type==Effect.Transfer?Effect.Arrival:type==Effect.Psylink?Effect.LinkPulse:Effect.Scorch;
             Burst(signal,point,Vector3.up,.61f,.32f);
         }
-        var beep=new GameObject("Pickup latch").AddComponent<AudioSource>();
-        beep.clip=Resources.Load<AudioClip>("Cues/Latch");
-        beep.pitch=type==Effect.Transfer?1.13f:type==Effect.Ignition?.81f:1;
-        beep.volume=.64f;
-        beep.Play();
-        Destroy(beep.gameObject,.5f);
+        var audio=TransferAudio.Current;
+        audio.ReleaseModule(type,point);
+        // Relay and legacy rigs have no hand animation to signal contact.
+        if(!actor || !actor.Motion || actor.gameObject.scene.name=="Relay07")
+            audio.SeatModule(type,StationField.ContactTime(type));
     }
 }

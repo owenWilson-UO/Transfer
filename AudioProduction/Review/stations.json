@@ -1,0 +1,119 @@
+{
+  "DockTransferRelease": {
+    "seconds": 0.679,
+    "dBTP": -7.0,
+    "LUFS": -18.0,
+    "rmsDB": -22.84,
+    "crestDB": 15.84,
+    "bandPercent": [
+      0.05,
+      92.68,
+      7.27
+    ],
+    "seamJump": 0.0
+  },
+  "DockTransferSeat": {
+    "seconds": 0.58,
+    "dBTP": -6.9,
+    "LUFS": -18.7,
+    "rmsDB": -22.52,
+    "crestDB": 15.52,
+    "bandPercent": [
+      0.07,
+      93.21,
+      6.72
+    ],
+    "seamJump": 0.0
+  },
+  "Transfer": {
+    "seconds": 2.12,
+    "dBTP": -6.9,
+    "LUFS": -18.2,
+    "rmsDB": -24.96,
+    "crestDB": 17.96,
+    "bandPercent": [
+      0.2,
+      92.68,
+      7.12
+    ],
+    "seamJump": 0.0
+  },
+  "DockIgnitionRelease": {
+    "seconds": 0.74,
+    "dBTP": -7.0,
+    "LUFS": -19.6,
+    "rmsDB": -23.48,
+    "crestDB": 16.48,
+    "bandPercent": [
+      24.73,
+      73.08,
+      2.19
+    ],
+    "seamJump": 0.0
+  },
+  "DockIgnitionSeat": {
+    "seconds": 0.689,
+    "dBTP": -7.0,
+    "LUFS": -17.9,
+    "rmsDB": -21.25,
+    "crestDB": 14.25,
+    "bandPercent": [
+      16.8,
+      82.2,
+      1.0
+    ],
+    "seamJump": 0.0
+  },
+  "Ignition": {
+    "seconds": 2.12,
+    "dBTP": -5.7,
+    "LUFS": -18.3,
+    "rmsDB": -23.84,
+    "crestDB": 18.12,
+    "bandPercent": [
+      16.94,
+      82.22,
+      0.84
+    ],
+    "seamJump": 0.0
+  },
+  "DockPsylinkRelease": {
+    "seconds": 1.038,
+    "dBTP": -9.4,
+    "LUFS": -18.5,
+    "rmsDB": -22.0,
+    "crestDB": 12.58,
+    "bandPercent": [
+      0.12,
+      99.53,
+      0.35
+    ],
+    "seamJump": 0.0
+  },
+  "DockPsylinkSeat": {
+    "seconds": 0.845,
+    "dBTP": -7.6,
+    "LUFS": -18.0,
+    "rmsDB": -21.0,
+    "crestDB": 13.36,
+    "bandPercent": [
+      0.79,
+      99.13,
+      0.08
+    ],
+    "seamJump": 0.0
+  },
+  "Psylink": {
+    "seconds": 2.12,
+    "dBTP": -7.0,
+    "LUFS": -17.9,
+    "rmsDB": -22.1,
+    "crestDB": 15.14,
+    "bandPercent": [
+      1.26,
+      98.62,
+      0.12
+    ],
+    "seamJump": 0.0
+  }
+}

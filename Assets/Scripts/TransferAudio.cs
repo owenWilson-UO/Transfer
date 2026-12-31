@@ -53,6 +53,7 @@ public sealed class TransferAudio : MonoBehaviour
     public int Launches {get;private set;}
     internal AudioSource WristConfirmation {get;private set;}
     AudioSource shutdown;
+    readonly Dictionary<AbilityFX.Effect,(AudioSource dock,AudioSource hand)> modules=new();
     VisorFailure visor;
 
     void Awake()
@@ -241,6 +242,9 @@ public sealed class TransferAudio : MonoBehaviour
     public void Equip(TransferThrowable tool)
     {
         blade=tool;
+        PrepareModule(AbilityFX.Effect.Transfer);
+        PrepareModule(AbilityFX.Effect.Ignition);
+        PrepareModule(AbilityFX.Effect.Psylink);
         foreach(var key in electric) Get(key);
         foreach(var key in thermal) Get(key);
         foreach(var key in new[]{"Timber","FlareHit","Splinter","Buckle","Char"}) Get(key);
@@ -253,6 +257,37 @@ public sealed class TransferAudio : MonoBehaviour
                 v.enabled=false;
             }
     }
+    // Each dock can issue once. Separate voices let several elevator
+    // unlocks overlap without cutting off an earlier module's decay.
+    (AudioSource dock,AudioSource hand) PrepareModule(AbilityFX.Effect kind)
+    {
+        if(modules.TryGetValue(kind,out var pair)) return pair;
+        var dock=Voice(Bus.Weapons);
+        dock.clip=Get("Dock"+kind+"Release");
+        dock.spatialBlend=.6f;
+        dock.minDistance=2.5f;
+        dock.maxDistance=14;
+        dock.dopplerLevel=0;
+        dock.volume=.38f;
+        var hand=Voice(Bus.Weapons);
+        hand.clip=Get("Dock"+kind+"Seat");
+        hand.panStereo=kind==AbilityFX.Effect.Transfer?.21f:-.21f;
+        hand.volume=.4f;
+        return modules[kind]=(dock,hand);
+    }
+    internal void ReleaseModule(AbilityFX.Effect kind,Vector3 point)
+    {
+        var source=PrepareModule(kind).dock;
+        source.transform.position=point;
+        source.Play();
+    }
+    internal void SeatModule(AbilityFX.Effect kind,float delay=0)
+    {
+        var source=PrepareModule(kind).hand;
+        if(delay>0) source.PlayDelayed(delay);
+        else source.Play();
+    }
+
     // Future zones can supply aligned exports. Never derive pseudo-stems from
     // the stereo menu master. Silent layers stay in phase on the DSP clock.
     public void PlayAdaptiveScore(AudioClip bed, AudioClip detail)

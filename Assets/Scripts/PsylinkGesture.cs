@@ -194,10 +194,10 @@ internal sealed class PsylinkGesture
         if(!present)
         {
             if(before>=PopAt && phase<PopAt) { align.Stop(); eject.Stop(); }
-            if(before>=.37f && phase<.37f) { unlock.Stop(); seal.Play(); }
+            if(before>=.37f && phase<.37f) { unlock.Stop(); if(!Installing) seal.Play(); }
             return;
         }
-        if(before<OpenAt && phase>=OpenAt && Time.time>=nextUnlock)
+        if(!Docking && before<OpenAt && phase>=OpenAt && Time.time>=nextUnlock)
         {
             unlock.Play();
             nextUnlock=Time.time+.48f;

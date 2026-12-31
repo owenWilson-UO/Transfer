@@ -10,7 +10,6 @@ public sealed class StationField : MonoBehaviour
     AbilityFX.Effect kind;
     Vector3 start,scale,centre;
     Quaternion facing;
-    AudioSource catchSound;
     bool seated;
     float birth;
     Color tint;
@@ -46,18 +45,15 @@ public sealed class StationField : MonoBehaviour
         field.tint=kind==AbilityFX.Effect.Transfer?new(.08f,.79f,1.8f):
             kind==AbilityFX.Effect.Psylink?new(.85f,.22f,1.8f):new(1.8f,.42f,.07f);
         field.rings=new SignalMesh(field.transform);
-        field.catchSound=field.gameObject.AddComponent<AudioSource>();
-        field.catchSound.clip=Resources.Load<AudioClip>("Cues/"+(kind==AbilityFX.Effect.Transfer?"Contact":
-            kind==AbilityFX.Effect.Ignition?"Tick":"Link"));
-        field.catchSound.volume=.31f;
-        field.catchSound.pitch=kind==AbilityFX.Effect.Ignition?.74f:1.16f;
     }
+    internal static float ContactTime(AbilityFX.Effect module)=>
+        module==AbilityFX.Effect.Transfer?.482f:module==AbilityFX.Effect.Ignition?.47f:PsylinkGesture.SeatAt;
     static float Rise(float a,float b,float t)=>SmoothStep(0,1,InverseLerp(a,b,t));
     void Intake(float age)
     {
         bool arc=kind==AbilityFX.Effect.Transfer, heat=kind==AbilityFX.Effect.Ignition;
         bool link=kind==AbilityFX.Effect.Psylink;
-        float contact=arc?.482f:heat?.47f:PsylinkGesture.SeatAt;
+        float contact=ContactTime(kind);
         float approach=link?contact-.24f:contact;
         float u=Rise(.036f,approach,age);
         var end=motion.IssueContact;
@@ -81,7 +77,7 @@ public sealed class StationField : MonoBehaviour
         if(!seated && age>=contact)
         {
             seated=true;
-            if(catchSound.clip) catchSound.Play();
+            TransferAudio.Current.SeatModule(kind);
         }
         float fade=1-Rise(contact+.045f,contact+.37f,age);
         if(link) fade*=1-Rise(.29f,contact,age);
